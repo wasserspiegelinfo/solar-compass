@@ -227,10 +227,12 @@ Taskfile.yml                     # root forwarding tasks (delegates to apps/sail
   together). Corrupt saved bytes are never silently overwritten: switching
   locations/active keys preserves them, and an explicit confirmed Save/Reset is
   required before replacing them. Missing/malformed/non-numeric/invalid active
-  selection falls back concretely to **Berlin** (`52.52, 13.405`,
-  `Europe/Berlin`), with no stale numeric state. Location selection returns
-  success to QML so the picker stays open on persistence failure. Initial
-  date/minute are computed via `local_now(activeTz, now)` (not device time zone).
+  selection opens the dedicated startup location flow (see
+  `add-gps-first-startup`) with no stale numeric state; Berlin (`52.52, 13.405`,
+  `Europe/Berlin`) is used only if the user explicitly chooses Continue with
+  Berlin. Location selection returns success to QML so the picker/startup flow
+  stays open on persistence failure. Initial date/minute are computed via
+  `local_now(activeTz, now)` (not device time zone).
 - GPS stays in C++ `Qt Positioning` on the controller's event-loop thread:
   `QGeoPositionInfoSource::requestUpdate()` is already asynchronous and must not
   be moved into `QtConcurrent::run` (workers lack the event loop for signals/
