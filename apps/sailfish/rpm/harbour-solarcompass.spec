@@ -34,6 +34,7 @@ hour windows for a selected location and time, fully offline.
 %{__strip} --strip-unneeded %{buildroot}%{_bindir}/%{name}
 
 mkdir -p %{buildroot}%{_datadir}/%{name}
+cp -f LICENSE %{buildroot}%{_datadir}/%{name}/LICENSE
 cp -f THIRD_PARTY_NOTICES.md %{buildroot}%{_datadir}/%{name}/THIRD_PARTY_NOTICES.md
 cp -f LICENSE-SOLUNATUS %{buildroot}%{_datadir}/%{name}/LICENSE-SOLUNATUS
 

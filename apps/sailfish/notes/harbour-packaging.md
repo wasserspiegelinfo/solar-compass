@@ -18,7 +18,9 @@ Architectures: `aarch64`, `armv7hl`, `i486`, `noarch`. MVP supports `aarch64` de
 | main QML | `qml/harbour-solarcompass.qml` |
 | desktop | `harbour-solarcompass.desktop` (`Exec`, `Icon`, `Name`, `[X-Sailjail]`) |
 | icons | `icons/<size>/harbour-solarcompass.png` (86/108/128/172) |
-| translations | `translations/harbour-solarcompass-de.ts` |
+| translations | `translations/harbour-solarcompass.ts`, `translations/harbour-solarcompass-de.ts`, `translations/harbour-solarcompass-de.qm` |
+| app license | `LICENSE` (MIT, packaged as `/usr/share/harbour-solarcompass/LICENSE`) |
+| About identity | `qml/pages/AboutPage.qml` package/version `harbour-solarcompass 0.1-1` and changelog matching spec `Version`/`Release` and `%changelog` |
 | runtime org/app | `setOrganizationName("org.timgluz")`, `setApplicationName("harbour-solarcompass")` set **before** constructing `SolarController` |
 
 `[X-Sailjail]` uses `OrganizationName=org.timgluz`,
@@ -60,9 +62,16 @@ task deploy          # install RPM, kill/relaunch app on device
   fallback: adjust the spec `%setup`/subdirectory or add an explicit archive
   staging step so the nested project builds deterministically, then update these
   notes and task 4.5/7.2.
-- The spec packages `core/THIRD_PARTY_NOTICES.md` and
-  `core/LICENSE-SOLUNATUS` under `%{_datadir}/harbour-solarcompass/` for MIT
+- The spec packages the app `LICENSE` plus `THIRD_PARTY_NOTICES.md` and
+  `LICENSE-SOLUNATUS` (sourced from files in `apps/sailfish/`, the nested
+  archive directory) under `%{_datadir}/harbour-solarcompass/` for MIT
   attribution. Do not add sibling leftovers (`libkeepalive`, `WASSERSPIEGEL_API`).
+- About page release upkeep: bump spec `Version`/`Release` and `%changelog`
+  together with the package/version and changelog text in
+  `qml/pages/AboutPage.qml`; final checks compare the displayed identity and
+  newest highlights with the built RPM. External links use
+  `Qt.openUrlExternally` under `Permissions=Location` only; verify both exact
+  URLs from a normal launcher start of the installed RPM under Sailjail.
 - Qt target is 5.6.3: avoid Qt 5.7+ APIs and cast 64-bit FFI epoch integers to
   `qlonglong` before wrapping in `QVariant`/`QVariantMap`.
 

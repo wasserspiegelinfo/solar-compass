@@ -14,7 +14,7 @@ RPM declaring `License: MIT`.
   with:
   - short description, offline/True North calculation note, and ~570-city gazetteer
     limitation (case folding only; accented names need accented queries);
-  - app version/package identity (`0.1`, `harbour-solarcompass`);
+  - package identity (`harbour-solarcompass 0.1-1`);
   - links to the GitHub repository and GitHub Issues feedback (opened externally);
   - bundled highlights/changelog matching the RPM `%changelog`;
   - MIT attribution for Solar Compass plus the vendored solunatus 0.2.0 subset and
@@ -51,7 +51,7 @@ RPM declaring `License: MIT`.
 
 - Sailfish app only: new `qml/pages/AboutPage.qml`, `CompassPage.qml` menu item,
   `harbour-solarcompass.pro` `DISTFILES`, German translation catalog, RPM spec
-  packaging/attribution, root `LICENSE`, README/packaging notes, and MVP `sun-compass-ui`
+  packaging/attribution, `apps/sailfish/LICENSE`, README/packaging notes, and MVP `sun-compass-ui`
   spec delta.
 - No Rust core, FFI, C++ controller, dependency, network permission, or settings-schema
   changes.
