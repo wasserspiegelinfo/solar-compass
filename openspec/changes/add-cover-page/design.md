@@ -66,43 +66,65 @@ stale calculations are never presented. When a location is resolved, show
 `dayLoading`/`dayError` or `hasSun`/sun values explicitly; avoid showing zero
 azimuth/elevation when sun data is unavailable.
 
-### Current/next light-window selection
-Read `appController.windows` and ignore unavailable entries. Parse `startTime`
-and `endTime` (`HH:MM`) to minute-of-day, compare with `selectedMinute`: show the
-window containing the selected minute as current (title and `start – end`),
-otherwise the earliest available window starting after the selected minute as
-next (title and start time), and otherwise a translated no-light-window label.
-Use the same four window id titles/colors as the main screen. Since core marks
-midnight-crossing windows unavailable, no midnight wrapping is needed; invalid
-or missing times are skipped safely.
+### Current/next light-window selection by UTC instant
+The FFI `FfiBoundary` already carries `instant_utc_ms` for window start/end and
+`FfiSunResult.resolved` carries `instant_utc_ms` for the resolved selected time.
+Extend `WindowUiData`/`windowsVariant()` to expose `startEpochMs`/`endEpochMs`
+(cast to `qlonglong` before `QVariant`), and expose the resolved selected UTC
+milliseconds (for example `selectedEpochMs`) from `SolarController`, updated
+with sun/minute state. Do not compare `HH:MM` display strings.
+
+Add a Qt-free helper in `src/solarstate.h/.cpp` (the existing host-test seam)
+that selects the cover window from the selected UTC instant and available
+window boundaries:
+- current when `start <= selected < end` (explicit half-open `[start, end)`),
+- otherwise the earliest available window with `start > selected` as next,
+- invalid boundary/epoch pairs and unavailable windows are skipped.
+Host-test deterministic exact start/end boundaries, a spring-forward/fall-back
+DST transition, and no-window cases via `state_smoke`. Cover display keeps the
+local `HH:MM` strings from controller only for presentation.
+
+Precedence for the cover window row: while `dayLoading` is true show a loading
+label; when `dayError` is non-empty show an explicit schedule-unavailable label;
+only after a successful calculation with no current or later window show the
+translated no-light-window state. An empty `windows` array during a request must
+not be misreported as “no light window”.
 
 ### Cover reset action
 Add a `CoverActionList` with `enabled: !appController.startupLocationRequired &&
 !appController.liveMode` and one `CoverAction` calling
 `appController.resetToNow()`. Use a verified theme icon (`icon-cover-refresh` or
-sibling's `icon-s-sync`; confirm on device); if no suitable icon renders, the
-action is optional and may be omitted, but the spec currently includes it and
-the device check must verify it.
+sibling's `icon-s-sync`; confirm on device) and keep the action required in the
+spec. Activating it resets in place without foregrounding the app, disables the
+action immediately when `liveMode` becomes true, and leaves the live timer
+stopped until normal foreground resume (`shouldRunTimer()` remains false while
+inactive).
 
 ### Localization and docs
 Translate all new strings in `harbour-solarcompass-de.ts` using formal *Sie*;
-refresh both tracked catalogs; ensure zero `unfinished` and a clean build leaves
-them unchanged. Update README/packaging notes with cover behavior, activation
-snapshot limitation, no KeepAlive, and unchanged `Permissions=Location`.
+refresh both tracked catalogs before the final commit. The German catalog must
+have zero `unfinished` entries; the source template intentionally keeps
+`unfinished` entries. Verify after the final clean build that both tracked
+catalogs are unchanged. Update README/packaging notes with cover behavior,
+activation snapshot limitation, no KeepAlive, and unchanged
+`Permissions=Location`.
 
 ## Risks / Trade-offs
 
 - [Cover snapshot ages while left open on home screen] -> Refresh on cover
   activation and app resume; document limitation; no false per-minute claim.
-- [Small cover text clipping] -> Compact labels/font sizes and verify both
-  cover sizes on device.
-- [Window selection edge cases near exact start/end or DST] -> Use inclusive
-  minute comparisons and skip invalid/unavailable entries; verify live/scrubbed
-  and polar/no-window cases on device or fixture state.
-- [Cover activation hook accidentally starts a timer] -> Guard startup/live state
-  and rely on `LiveSession::shouldRunTimer()` while inactive; verify no timer
-  runs while minimized.
+- [Small cover text clipping] -> Compact labels/font sizes and verify both cover
+  sizes, including long German labels, on device.
+- [Window selection boundary/DST errors] -> Select by UTC instants with `[start,
+  end)`, add host-tested exact-boundary and DST cases, and skip invalid data.
+- [Loading/error state misreported as no light window] -> Apply explicit
+  loading/error/no-window precedence and never infer no-window from empty
+  `windows` mid-request.
+- [Cover activation hook or reset action starts a timer or foregrounds app] ->
+  Guard startup/live state, verify action resets in place without foregrounding,
+  and use the existing `live_timer_start` trace to confirm no timer while
+  minimized.
 - [Theme icon availability] -> Check device theme assets and verify action
-  rendering; fallback/omit action only if required and keep spec aligned.
+  rendering; keep the action required and use a verified theme icon.
 - [Qt 5.6.3/Silica compatibility] -> Use existing cover/label/action patterns
   from sibling app and no newer Qt APIs.
