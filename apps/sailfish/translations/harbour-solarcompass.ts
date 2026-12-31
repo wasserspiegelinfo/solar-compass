@@ -97,37 +97,42 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="85"/>
+        <location filename="../qml/pages/CompassPage.qml" line="84"/>
+        <source>Time zone: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/CompassPage.qml" line="94"/>
         <source>Calculating solar schedule…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="126"/>
+        <location filename="../qml/pages/CompassPage.qml" line="135"/>
         <source>Selected time does not exist in this time zone; using %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="146"/>
+        <location filename="../qml/pages/CompassPage.qml" line="155"/>
         <source>Schedule</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="150"/>
+        <location filename="../qml/pages/CompassPage.qml" line="159"/>
         <source>Sunrise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="157"/>
+        <location filename="../qml/pages/CompassPage.qml" line="166"/>
         <source>Sunset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="165"/>
+        <location filename="../qml/pages/CompassPage.qml" line="174"/>
         <source>Solar noon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="195"/>
+        <location filename="../qml/pages/CompassPage.qml" line="204"/>
         <source>Azimuths relative to True North • Offline calculations</source>
         <translation type="unfinished"></translation>
     </message>
@@ -155,114 +160,114 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="55"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="94"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="65"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="104"/>
         <source>Use current location (GPS)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="59"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="316"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="330"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="69"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="320"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="334"/>
         <source>Save current location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="63"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="230"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="377"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="73"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="237"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="387"/>
         <source>Reset saved locations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="74"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="84"/>
         <source>Select location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="83"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="93"/>
         <source>Current: %1 • %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="101"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="111"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="122"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="132"/>
         <source>Locating…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="141"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="151"/>
         <source>Search city offline, e.g. Berlin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="154"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="164"/>
         <source>Searching cities…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="175"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="185"/>
         <source>No matching cities. Search uses accents as written (e.g. Zürich).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="214"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="221"/>
         <source>Saved locations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="224"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="231"/>
         <source>Saved locations data is corrupt: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="241"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="248"/>
         <source>No saved locations yet. Save the current location from the menu.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="298"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="355"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="302"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="362"/>
         <source>Rename</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="306"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="310"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="331"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="335"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="337"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="361"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="341"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="368"/>
         <source>Location name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="338"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="342"/>
         <source>e.g. My photopoint</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="354"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="361"/>
         <source>Rename location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="378"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="388"/>
         <source>Reset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="385"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="395"/>
         <source>This permanently removes all saved locations and replaces corrupt saved data with an empty list.</source>
         <translation type="unfinished"></translation>
     </message>
