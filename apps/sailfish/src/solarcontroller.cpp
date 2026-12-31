@@ -161,6 +161,8 @@ WindowUiData windowFromFfi(const FfiWindow &window) {
     out.endTime = window.has_end ? localHhMm(fromRust(window.end.local_datetime)) : QString();
     out.startAzimuth = window.start.azimuth_deg;
     out.endAzimuth = window.end.azimuth_deg;
+    out.hasStart = window.has_start;
+    out.hasEnd = window.has_end;
     out.startEpochMs = window.has_start ? static_cast<qint64>(window.start.instant_utc_ms) : 0;
     out.endEpochMs = window.has_end ? static_cast<qint64>(window.end.instant_utc_ms) : 0;
     return out;
@@ -260,6 +262,7 @@ void traceStartup(const QString &event, const QString &detail = QString()) {
 } // namespace
 
 SolarController::SolarController(QObject *parent) : QObject(parent) {
+    m_coverWindow.insert(QStringLiteral("found"), false);
     m_locationName = QStringLiteral("Berlin");
     m_locationLat = 52.52;
     m_locationLon = 13.405;
@@ -358,6 +361,8 @@ void SolarController::initialize() {
     m_resolvedLocalTime.clear();
     m_resolvedOffsetText.clear();
     m_hasSun = false;
+    m_hasSelectedEpoch = false;
+    m_selectedEpochMs = 0;
     m_lastLiveRefreshMs = 0;
     m_lastLiveOffsetSeconds = 0;
     m_startupError.clear();
@@ -468,6 +473,7 @@ bool SolarController::applyActiveLocation(const QString &name, double lat, doubl
         m_liveSession.manualScrub();
         stopLiveTimer();
         m_hasSun = false;
+        clearSelectedEpoch();
         clearDayData();
         m_dayError.clear();
         m_dayErrorKind.clear();
@@ -582,14 +588,17 @@ void SolarController::applyDayData(const DayUiData &data) {
 void SolarController::refreshCoverWindow() {
     QVariantMap map;
     map.insert(QStringLiteral("found"), false);
+    const QVector<WindowUiData> &windows = m_windowData;
     if (!m_startup.required && !m_dayLoading && m_dayError.isEmpty()
-        && m_selectedEpochMs > 0 && !m_windowData.isEmpty()) {
+        && m_hasSun && m_hasSelectedEpoch && !windows.isEmpty()) {
         std::vector<CoverWindowInput> inputs;
-        inputs.reserve(static_cast<std::size_t>(m_windowData.size()));
-        for (const auto &window : m_windowData) {
+        inputs.reserve(static_cast<std::size_t>(windows.size()));
+        for (const auto &window : windows) {
             CoverWindowInput input;
             input.id = window.id.toStdString();
             input.available = window.available;
+            input.hasStart = window.hasStart;
+            input.hasEnd = window.hasEnd;
             input.startEpochMs = static_cast<int64_t>(window.startEpochMs);
             input.endEpochMs = static_cast<int64_t>(window.endEpochMs);
             inputs.push_back(input);
@@ -598,7 +607,7 @@ void SolarController::refreshCoverWindow() {
             select_cover_window(static_cast<int64_t>(m_selectedEpochMs), inputs);
         if (selection.found) {
             const QString selectedId = QString::fromStdString(selection.id);
-            for (const auto &window : m_windowData) {
+            for (const auto &window : windows) {
                 if (window.id != selectedId) {
                     continue;
                 }
@@ -620,6 +629,15 @@ void SolarController::refreshCoverWindow() {
     if (m_coverWindow != map) {
         m_coverWindow = map;
         emit coverWindowChanged();
+    }
+}
+
+void SolarController::clearSelectedEpoch() {
+    const bool changed = m_hasSelectedEpoch || m_selectedEpochMs != 0;
+    m_hasSelectedEpoch = false;
+    m_selectedEpochMs = 0;
+    if (changed) {
+        emit selectedEpochChanged();
     }
 }
 
@@ -655,9 +673,11 @@ void SolarController::requestDayCompute() {
             m_dayError = result.error;
             m_dayErrorKind = result.errorKind;
             m_hasSun = false;
+            clearSelectedEpoch();
             emit sunChanged();
             emit dayChanged();
             emit dayStateChanged();
+            refreshCoverWindow();
             return;
         }
         applyDayData(result);
@@ -684,13 +704,9 @@ void SolarController::updateSunForCurrentState() {
     }
     if (!sun.ok) {
         m_hasSun = false;
-        const bool epochChanged = m_selectedEpochMs != 0;
-        m_selectedEpochMs = 0;
         m_dayError = fromRust(sun.error_message);
         m_dayErrorKind = errorKindString(sun.error_kind);
-        if (epochChanged) {
-            emit selectedEpochChanged();
-        }
+        clearSelectedEpoch();
         emit sunChanged();
         emit dayStateChanged();
         refreshCoverWindow();
@@ -700,7 +716,8 @@ void SolarController::updateSunForCurrentState() {
     m_sunElevation = sun.elevation_deg;
     m_hasSun = true;
     const qint64 epochMs = static_cast<qint64>(sun.resolved.instant_utc_ms);
-    const bool epochChanged = epochMs != m_selectedEpochMs;
+    const bool epochChanged = !m_hasSelectedEpoch || epochMs != m_selectedEpochMs;
+    m_hasSelectedEpoch = true;
     m_selectedEpochMs = epochMs;
     const QString resolved = fromRust(sun.resolved.resolved_local);
     m_resolvedLocalTime = localHhMm(resolved);
@@ -796,6 +813,7 @@ void SolarController::applyLiveCurrentEpoch(qint64 epochMs, bool forceDayRequest
         m_dayErrorKind = errorKindString(now.error_kind);
         stopLiveTimer();
         emit dayStateChanged();
+        refreshCoverWindow();
         return;
     }
     const QString local = fromRust(now.time.resolved_local);
@@ -819,6 +837,7 @@ void SolarController::applyLiveCurrentEpoch(qint64 epochMs, bool forceDayRequest
     m_lastLiveRefreshMs = epochMs;
     m_lastLiveOffsetSeconds = now.time.offset_seconds;
     if (localDateChanged) {
+        clearDayData();
         emit dateChanged();
     }
     updateSunForCurrentState();
@@ -870,6 +889,7 @@ void SolarController::setDateFromPicker(int year, int month, int day) {
     }
     m_date = date;
     m_hasSun = false;
+    clearSelectedEpoch();
     emit dateChanged();
     emit sunChanged();
     requestDayCompute();

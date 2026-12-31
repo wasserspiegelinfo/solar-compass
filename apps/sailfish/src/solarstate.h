@@ -113,6 +113,8 @@ bool should_request_day(bool local_date_changed, bool location_changed);
 struct CoverWindowInput {
     std::string id;
     bool available = false;
+    bool hasStart = false;
+    bool hasEnd = false;
     int64_t startEpochMs = 0;
     int64_t endEpochMs = 0;
 };

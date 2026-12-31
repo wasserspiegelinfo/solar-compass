@@ -292,11 +292,11 @@ int main() {
     const int64_t fallStart = 1792888200000LL;   // 2026-10-25 00:30Z, first 02:30 in Berlin
     const int64_t fallEnd = 1792891800000LL;     // 2026-10-25 01:30Z, second 02:30 in Berlin
     const std::vector<CoverWindowInput> coverWindows = {
-        {"morning_blue", true, springStart, springEnd},
-        {"morning_golden", false, fallStart, fallEnd},
-        {"evening_golden", true, fallStart, fallEnd},
-        {"broken", true, springEnd, springEnd},
-        {"missing", true, 0, springEnd},
+        {"morning_blue", true, true, true, springStart, springEnd},
+        {"morning_golden", false, true, true, fallStart, fallEnd},
+        {"evening_golden", true, true, true, fallStart, fallEnd},
+        {"broken", true, true, true, springEnd, springEnd},
+        {"missing", true, false, false, 0, 0},
     };
     CoverWindowSelection sel = select_cover_window(springStart, coverWindows);
     check(sel.found && sel.current && sel.id == "morning_blue",
@@ -320,8 +320,36 @@ int main() {
     check(!sel.found, "cover window after final end has no window");
     sel = select_cover_window(0, {});
     check(!sel.found, "empty cover window list has no window");
-    sel = select_cover_window(springStart, {{"invalid", true, springEnd, springStart}});
+    sel = select_cover_window(springStart,
+                              {{"invalid", true, true, true, springEnd, springStart}});
     check(!sel.found, "cover window invalid boundary is skipped");
+    sel = select_cover_window(springEnd - 1,
+                              {{"broken", true, true, true, springEnd, springEnd}});
+    check(!sel.found, "cover window zero-length boundary is skipped");
+    sel = select_cover_window(springStart - 1,
+                              {{"evening_golden", true, true, true, fallStart, fallEnd},
+                               {"morning_blue", true, true, true, springStart, springEnd}});
+    check(sel.found && !sel.current && sel.id == "morning_blue",
+          "unsorted windows select earliest later start");
+    sel = select_cover_window(springStart,
+                              {{"future", true, true, true, springEnd, fallStart},
+                               {"current", true, true, true, springStart, springEnd}});
+    check(sel.found && sel.current && sel.id == "current",
+          "current window found after an earlier-listed future window");
+    sel = select_cover_window(springStart,
+                              {{"previous", true, true, true, springStart - 1000, springEnd},
+                               {"adjacent", true, true, true, springEnd, fallStart}});
+    check(sel.found && sel.current && sel.id == "previous",
+          "adjacent boundary before end selects previous current window");
+    sel = select_cover_window(springEnd,
+                              {{"previous", true, true, true, springStart, springEnd},
+                               {"adjacent", true, true, true, springEnd, fallStart}});
+    check(sel.found && sel.current && sel.id == "adjacent",
+          "adjacent boundary selects next window as current");
+    sel = select_cover_window(-5000000,
+                              {{"past", true, true, true, -7200000, -3600000}});
+    check(sel.found && sel.current && sel.id == "past",
+          "negative pre-1970 epoch window is selectable");
 
     std::cout << "state smoke OK\n";
     return 0;

@@ -154,7 +154,7 @@ CoverWindowSelection select_cover_window(int64_t selectedEpochMs,
     CoverWindowSelection next;
     int64_t nextStart = 0;
     for (const auto &window : windows) {
-        if (!window.available || window.startEpochMs <= 0
+        if (!window.available || !window.hasStart || !window.hasEnd
             || window.endEpochMs <= window.startEpochMs) {
             continue;
         }

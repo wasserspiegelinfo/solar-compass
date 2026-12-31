@@ -36,6 +36,8 @@ struct WindowUiData {
     QString endTime;
     double startAzimuth = 0.0;
     double endAzimuth = 0.0;
+    bool hasStart = false;
+    bool hasEnd = false;
     qint64 startEpochMs = 0;
     qint64 endEpochMs = 0;
 };
@@ -259,6 +261,7 @@ private:
     void onLiveTimerTimeout();
     void applyDayData(const DayUiData &data);
     void refreshCoverWindow();
+    void clearSelectedEpoch();
     void clearSearchState();
 
     void handleGpsPosition(const QGeoPositionInfo &info, quint64 generation);
@@ -286,6 +289,7 @@ private:
     bool m_timeAdjusted = false;
     bool m_explicitInstantActive = false;
     qint64 m_explicitInstantMs = 0;
+    bool m_hasSelectedEpoch = false;
     qint64 m_selectedEpochMs = 0;
     QVariantMap m_coverWindow;
 
