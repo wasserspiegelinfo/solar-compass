@@ -242,4 +242,123 @@
         <translation>Dadurch werden alle gespeicherten Orte dauerhaft entfernt und beschädigte Daten durch eine leere Liste ersetzt.</translation>
     </message>
 </context>
+<context>
+    <name>StartupLocationPage</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Cancel location lookup</source>
+        <translation>Standortsuche abbrechen</translation>
+    </message>
+    <message>
+        <source>Choose a location first.</source>
+        <translation>Bitte zuerst einen Ort auswählen.</translation>
+    </message>
+    <message>
+        <source>Choose location</source>
+        <translation>Ort auswählen</translation>
+    </message>
+    <message>
+        <source>City search is unavailable. Try again or use another option below.</source>
+        <translation>Die Stadtsuche ist nicht verfügbar. Versuchen Sie es erneut oder nutzen Sie eine andere Option unten.</translation>
+    </message>
+    <message>
+        <source>Continue with Berlin</source>
+        <translation>Mit Berlin fortfahren</translation>
+    </message>
+    <message>
+        <source>Continue with Berlin as last resort</source>
+        <translation>Als letzten Ausweg mit Berlin fortfahren</translation>
+    </message>
+    <message>
+        <source>Could not save the location. Check available storage and try again.</source>
+        <translation>Der Ort konnte nicht gespeichert werden. Prüfen Sie den verfügbaren Speicher und versuchen Sie es erneut.</translation>
+    </message>
+    <message>
+        <source>Could not use this location. Try again or choose another location.</source>
+        <translation>Dieser Ort konnte nicht verwendet werden. Versuchen Sie es erneut oder wählen Sie einen anderen Ort.</translation>
+    </message>
+    <message>
+        <source>If you cannot determine a location, continue with Berlin. Berlin will be saved as your active location.</source>
+        <translation>Wenn Sie keinen Ort bestimmen können, fahren Sie mit Berlin fort. Berlin wird als aktiver Ort gespeichert.</translation>
+    </message>
+    <message>
+        <source>Last resort</source>
+        <translation>Letzter Ausweg</translation>
+    </message>
+    <message>
+        <source>Locating…</source>
+        <translation>Ort wird bestimmt…</translation>
+    </message>
+    <message>
+        <source>Location is unavailable. Check Positioning in Sailfish Settings, then tap Retry.</source>
+        <translation>Der Standort ist nicht verfügbar. Prüfen Sie die Ortung in den Sailfish-Einstellungen und tippen Sie dann auf Wiederholen.</translation>
+    </message>
+    <message>
+        <source>Location lookup cancelled. Tap Retry or choose a city below.</source>
+        <translation>Die Standortsuche wurde abgebrochen. Tippen Sie auf Wiederholen oder wählen Sie unten eine Stadt.</translation>
+    </message>
+    <message>
+        <source>Location lookup timed out. Tap Retry or choose a city below.</source>
+        <translation>Die Standortsuche hat zu lange gedauert. Tippen Sie auf Wiederholen oder wählen Sie unten eine Stadt.</translation>
+    </message>
+    <message>
+        <source>Location permission is denied. Enable Positioning for Solar Compass in Sailfish Settings, then tap Retry.</source>
+        <translation>Die Standortberechtigung wurde verweigert. Aktivieren Sie Ortung für Sonnenkompass in den Sailfish-Einstellungen und tippen Sie dann auf Wiederholen.</translation>
+    </message>
+    <message>
+        <source>No matching cities. Search uses accents as written (e.g. Zürich).</source>
+        <translation>Keine passenden Städte. Die Suche verlangt Akzente wie geschrieben (z. B. Zürich).</translation>
+    </message>
+    <message>
+        <source>No saved locations yet.</source>
+        <translation>Noch keine gespeicherten Orte.</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Wiederholen</translation>
+    </message>
+    <message>
+        <source>Saved locations</source>
+        <translation>Gespeicherte Orte</translation>
+    </message>
+    <message>
+        <source>Saved locations could not be updated.</source>
+        <translation>Gespeicherte Orte konnten nicht aktualisiert werden.</translation>
+    </message>
+    <message>
+        <source>Saved locations data is corrupt. You can still choose a city, retry GPS, or continue with Berlin.</source>
+        <translation>Die Daten der gespeicherten Orte sind beschädigt. Sie können trotzdem eine Stadt wählen, GPS erneut versuchen oder mit Berlin fortfahren.</translation>
+    </message>
+    <message>
+        <source>Search city offline, e.g. Berlin</source>
+        <translation>Stadt offline suchen, z. B. Berlin</translation>
+    </message>
+    <message>
+        <source>Searching cities…</source>
+        <translation>Städte werden gesucht…</translation>
+    </message>
+    <message>
+        <source>Select or locate a place</source>
+        <translation>Ort auswählen oder bestimmen</translation>
+    </message>
+    <message>
+        <source>The device time zone is unavailable. Set a time zone in Sailfish Settings, then tap Retry.</source>
+        <translation>Die Gerätezeitzone ist nicht verfügbar. Legen Sie eine Zeitzone in den Sailfish-Einstellungen fest und tippen Sie dann auf Wiederholen.</translation>
+    </message>
+    <message>
+        <source>This location could not be used. Try again or choose another location.</source>
+        <translation>Dieser Ort konnte nicht verwendet werden. Versuchen Sie es erneut oder wählen Sie einen anderen Ort.</translation>
+    </message>
+    <message>
+        <source>Use current location (GPS)</source>
+        <translation>Aktuellen Standort verwenden (GPS)</translation>
+    </message>
+    <message>
+        <source>We try your current location first. You can also search offline, pick a saved location, or continue with Berlin as a last resort.</source>
+        <translation>Wir versuchen zuerst, Ihren aktuellen Standort zu bestimmen. Sie können auch offline suchen, einen gespeicherten Ort wählen oder als letzten Ausweg mit Berlin fortfahren.</translation>
+    </message>
+</context>
 </TS>

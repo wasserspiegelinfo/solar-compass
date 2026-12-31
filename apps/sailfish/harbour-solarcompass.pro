@@ -14,6 +14,7 @@ HEADERS += src/solarcontroller.h \
 DISTFILES += qml/harbour-solarcompass.qml \
     qml/pages/CompassPage.qml \
     qml/pages/LocationsPage.qml \
+    qml/pages/StartupLocationPage.qml \
     qml/components/CompassDial.qml \
     rpm/harbour-solarcompass.changes.in \
     rpm/harbour-solarcompass.changes.run.in \

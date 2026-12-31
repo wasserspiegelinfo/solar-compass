@@ -528,3 +528,44 @@ lessons into the plan/specs/tasks, and add new reusable findings after each revi
   conflates duplicate callbacks with NTP/manual clock adjustments; treat only
   equality as duplicate and treat `now < lastRefresh` as due so live mode
   resynchronizes instead of freezing at a future timestamp.
+
+
+## From GPS-first startup implementation (2026-12-31)
+
+- **Gate live/day/timer on a real active location:** startup without a valid stored
+  active location must not calculate Berlin, request a day snapshot, start the live
+  timer, or persist the fallback. Complete startup in one atomic transition: validate +
+  persist first; on write failure keep the flow open with unchanged state; on success
+  adopt the location, initialize live from one exact epoch, issue one day request/timer
+  according to app activity, then notify QML once.
+- **Own the startup GPS attempt explicitly:** dispatch auto GPS only after the startup
+  page is visible/current and the app is active; recheck at dispatch and mark the
+  attempted flag/generation before calling the provider. Background, Cancel, page exit,
+  and any competing location choice must invalidate the generation and discard stale
+  callbacks; resume must show Retry without auto-requesting again.
+- **Keep startup saved lists selection-only:** controller actions that persist `active/*`
+  must be guarded while no active location exists; loading saved locations must be
+  independent of corrupt/active data, and selecting a new active must preserve corrupt
+  saved bytes until an explicit reset.
+- **Map startup errors by typed kind and prioritize them:** translate
+  `permission_denied`/`timeout`/`unavailable`/`invalid_timezone`/`persist_failed`/
+  `cancelled` into actionable UI text instead of appending raw provider guidance; show
+  the startup selection error ahead of generic saved/GPS notices.
+- **Sailfish UI/device gotchas:** pick the initial startup/main page once from a
+  constant context value and replace to the main page on completion (avoid reactive
+  double-routing); Sailfish `PageHeader` descriptions are single-line and truncate, so
+  put long explanations in a wrapped label below. `qInfo`/booster launch paths can hide
+  trace output; for guarded device traces use flushed `fprintf(stderr, ...)` and launch
+  directly via `sailjail` with the trace env var.
+- **Align QML property NOTIFY/handler names and clear transient startup errors:**
+  name a startup completion signal to match the property's `on<Property>Changed` QML
+  handler, and clear stale startup GPS/saved error fields on successful completion so
+  later LocationsPage banners do not show cancelled/startup errors.
+- **Keep German translations in one register:** match the existing catalog's formal
+  `Sie` form and shared terminology (for example `Ort wird bestimmt…`, `Sonnenkompass`,
+  `Stadtsuche`) when adding new pages/messages.
+
+- **Empty saved-location settings value is not corrupt JSON:** persistence writes an
+  empty `saved_locations_json` value when no saved locations exist; startup decoding must
+  treat an empty/whitespace value as an empty saved list rather than surfacing a corrupt
+  data error after the first saved selection/relaunch.

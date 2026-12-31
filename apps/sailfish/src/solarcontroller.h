@@ -78,6 +78,9 @@ class SolarController : public QObject
     Q_PROPERTY(bool timeAdjusted READ timeAdjusted NOTIFY minuteChanged)
     Q_PROPERTY(bool usesExplicitInstant READ usesExplicitInstant NOTIFY minuteChanged)
     Q_PROPERTY(bool liveMode READ liveMode NOTIFY liveModeChanged)
+    Q_PROPERTY(bool startupLocationRequired READ startupLocationRequired NOTIFY startupLocationRequiredChanged)
+    Q_PROPERTY(QString startupError READ startupError NOTIFY startupErrorChanged)
+    Q_PROPERTY(QString startupErrorKind READ startupErrorKind NOTIFY startupErrorChanged)
 
     Q_PROPERTY(bool hasSun READ hasSun NOTIFY sunChanged)
     Q_PROPERTY(double sunAzimuth READ sunAzimuth NOTIFY sunChanged)
@@ -137,6 +140,9 @@ public:
     bool timeAdjusted() const { return m_timeAdjusted; }
     bool usesExplicitInstant() const { return m_explicitInstantActive; }
     bool liveMode() const { return m_liveSession.live; }
+    bool startupLocationRequired() const { return m_startup.required; }
+    QString startupError() const { return m_startupError; }
+    QString startupErrorKind() const { return m_startupErrorKind; }
 
     bool hasSun() const { return m_hasSun; }
     double sunAzimuth() const { return m_sunAzimuth; }
@@ -180,6 +186,8 @@ public:
 
     Q_INVOKABLE void requestCurrentLocation();
     Q_INVOKABLE void cancelGpsLookup();
+    Q_INVOKABLE void setStartupPageVisible(bool visible);
+    Q_INVOKABLE bool continueWithBerlin();
 
     Q_INVOKABLE void searchCities(const QString &query);
     Q_INVOKABLE void clearSearch();
@@ -199,6 +207,8 @@ signals:
     void dayChanged();
     void dayStateChanged();
     void liveModeChanged();
+    void startupLocationRequiredChanged();
+    void startupErrorChanged();
     void savedChanged();
     void searchChanged();
     void gpsChanged();
@@ -215,7 +225,14 @@ private:
     bool persistState(const QString &name, double lat, double lon, const QString &tz,
                       const QString &savedJson, QString *error);
     bool applyActiveLocation(const QString &name, double lat, double lon, const QString &tz,
-                             QString *error, QString *errorKind, bool persist = true);
+                             QString *error, QString *errorKind, bool persist = true,
+                             StartupSelection startupSelection = StartupSelection::Search);
+    bool completeStartupLocation(const QString &name, double lat, double lon, const QString &tz,
+                                 QString *error, QString *errorKind,
+                                 StartupSelection startupSelection);
+    void setStartupError(const QString &kind, const QString &message);
+    void clearStartupError();
+    bool guardActiveLocationForSavedAction(const QString &message);
     void refreshSavedVariants();
     bool decodeIntoList(const QString &json, QVector<SavedLocationUi> *out,
                         QString *error, QString *errorKind) const;
@@ -237,6 +254,10 @@ private:
     void scheduleGpsRetry(quint64 generation);
     void finishGpsWithError(const QString &kind, const QString &message);
     void cleanupGps();
+    void requestCurrentLocationInternal(bool startupAuto);
+    void scheduleStartupGpsDispatch();
+    void cancelStartupGpsDispatch();
+    void tryStartStartupGps();
 
     std::unique_ptr<QSettings> m_settings;
 
@@ -269,6 +290,10 @@ private:
     DayTracker m_dayTracker;
 
     LiveSession m_liveSession;
+    StartupSession m_startup;
+    QString m_startupError;
+    QString m_startupErrorKind;
+    QTimer *m_startupGpsDispatchTimer = nullptr;
     QTimer *m_liveTimer = nullptr;
     qint64 m_lastLiveRefreshMs = 0;
     int m_lastLiveOffsetSeconds = 0;

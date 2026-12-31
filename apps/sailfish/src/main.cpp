@@ -21,6 +21,10 @@ int main(int argc, char *argv[])
 
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     view->rootContext()->setContextProperty(QStringLiteral("appController"), &controller);
+    const QString initialPage = controller.startupLocationRequired()
+        ? QStringLiteral("pages/StartupLocationPage.qml")
+        : QStringLiteral("pages/CompassPage.qml");
+    view->rootContext()->setContextProperty(QStringLiteral("startupInitialPage"), initialPage);
     view->setSource(SailfishApp::pathToMainQml());
     view->show();
 

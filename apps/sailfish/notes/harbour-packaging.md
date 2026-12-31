@@ -99,8 +99,9 @@ See also: https://docs.sailfishos.org/Develop/Apps/Harbour/
   errors in journalctl.
 - A deliberately corrupt `settings.ini` (invalid active location + non-JSON
   `saved_locations_json`) was left byte-identical after launch (SHA-256 unchanged), and
-  the app still launched without QML errors (safe Berlin fallback, corrupt saved data
-  preserved until explicit reset).
+  the app still launched without QML errors; this historical Berlin fallback is now
+  superseded by the GPS-first startup flow below (corrupt saved data is still preserved
+  until explicit reset).
 - QML gotcha found on device: `DatePickerDialog` in `Sailfish.Silica 1.0` has no
   `title` property and `year`/`month`/`day` are read-only; set writable `date` to a
   local-noon JS Date for the initial selection, and read `year`/`month`/`day` on accept.
@@ -133,8 +134,9 @@ in-flight page-exit cancellation paths, and toggling airplane mode on the device
 
 - Settings now write a complete temp INI (`settings.ini.tmp`) and atomically
   rename it over `settings.ini`; active + saved changes commit together, failed
-  writes leave in-memory state unchanged, malformed active coordinates fall back
-  to Berlin, and selecting a location keeps the picker open on write failure.
+  writes leave in-memory state unchanged, and selecting a location keeps the
+  picker open on write failure. Malformed/missing active coordinates now open the
+  GPS-first startup flow instead of silently falling back to Berlin.
 - DST notices distinguish spring-forward gaps, fall-back ambiguous times, and
   Jump to Now explicit instants; each shows the resolved local time and UTC offset.
 - `task deploy` selects the latest non-debug RPM, pipes `JOLLA_SSH_PASSWORD` via
@@ -153,3 +155,54 @@ Verified on device:
 - Location change while live (Berlin → Tokyo) jumped to Tokyo's current local date/time (21:28) and schedule with Live retained.
 - Location change while scrubbed (Tokyo → Berlin) preserved selected wall-clock time (14:36), recalculated Berlin schedule, and kept Reset to Now visible.
 - DST occurrence metadata (unique vs first/second overlap) and skipped-date errors are covered by core/FFI host tests; German translation catalog has 0 unfinished entries. Manual device date-flip for DST overlap/German locale was not exercised.
+
+
+## GPS-first startup device checks (2026-12-31)
+
+Verified on device:
+- Fresh launch with no `settings.ini` opened `StartupLocationPage` (no dial or Berlin
+  calculations) and auto-requested GPS once when the page was visible/active. A fresh
+  fix persisted `Current location` + device zone, entered live main mode, and issued one
+  day request/timer. Trace: `gps_request_start auto`, `day_request`, `live_timer_start`,
+  `gps_request_result success`.
+- Stored Berlin relaunch opened live main directly; trace showed `day_request` and
+  `live_timer_start` with no `gps_request_start`.
+- Temporarily disabling the GeoClue D-Bus services produced localized
+  `Location is unavailable...` error with Retry/fallbacks. Restoring the provider and
+  tapping Retry started a fresh request and completed into live main mode.
+- Saved Tallinn entry appeared under Saved locations without an active location,
+  selection persisted Tallinn + `Europe/Tallinn` and entered live main mode, preserving
+  the saved JSON. Corrupt active data still showed the saved list; corrupt saved JSON
+  stayed `not-json` while Continue with Berlin persisted Berlin as active.
+- Backgrounding during pending startup GPS via the home gesture cancelled the request;
+  returning showed localized `Location lookup cancelled...` + Retry with no settings
+  persisted and no automatic retry.
+- `Continue with Berlin` persisted Berlin (`52.52, 13.405`, `Europe/Berlin`) and
+  entered live main mode; next launch used stored Berlin directly.
+- Failed write (temporarily read-only config directory) stayed on the startup page with
+  localized `Could not save the location...` + Retry; trace showed `persist_failure`
+  and no day/timer events. Directory permissions restored; relaunch still opened
+  startup flow.
+- Startup header description was shortened to fit Silica `PageHeader` without clipping;
+  German catalog has 0 unfinished entries.
+- Explicit `Cancel` during a pending startup GPS lookup left the startup page open with
+  localized `Location lookup cancelled...` + Retry and no settings persisted.
+- Temporarily revoking the `Location` grant through `org.sailfishos.sailjaild1`
+  (`SetGrantedPermissions`) and relaunching produced localized Settings/Retry guidance
+  without crashing; restoring the grant and relaunching auto-GPS success persisted
+  `Current location` again. (Permission changes require relaunch because the running
+  Sailjail profile keeps the old grant.)
+- Startup offline search with the on-screen keyboard open worked (typed `v`, selected
+  `Vancouver, WA, US` from results); keyboard hid after page transition and active
+  location/time zone persisted. German locale startup and main screens were verified
+  visually (`Ort auswählen`, formal `Sie` labels, `Sonnenkompass`).
+- Manual LocationsPage regression: pull-down `Select location` opened normally, empty
+  saved list displayed cleanly after the empty `saved_locations_json` fix (previously
+  empty QSettings value was misclassified as corrupt), and manual `Use current location
+  (GPS)` completed/persisted. Saved selection and search share the controller APIs.
+
+Not manually exercised: fresh Sailjail permission prompt (grant via system prompt) and
+screen-reader accessibility activation. Device trace output used
+`SOLARCOMPASS_TRACE_STARTUP=1` with direct `sailjail -- /usr/bin/harbour-solarcompass
+>/tmp/trace.log 2>&1 &`; `qInfo` output was not visible through the invoker/booster
+launch path, so trace uses flushed `stderr`.

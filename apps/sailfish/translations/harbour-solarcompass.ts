@@ -308,4 +308,153 @@
         <translation type="unfinished"></translation>
     </message>
 </context>
+<context>
+    <name>StartupLocationPage</name>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="103"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="104"/>
+        <source>Cancel location lookup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="28"/>
+        <source>Choose a location first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="74"/>
+        <source>Choose location</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="165"/>
+        <source>City search is unavailable. Try again or use another option below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="300"/>
+        <source>Continue with Berlin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="301"/>
+        <source>Continue with Berlin as last resort</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="24"/>
+        <source>Could not save the location. Check available storage and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="29"/>
+        <source>Could not use this location. Try again or choose another location.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="295"/>
+        <source>If you cannot determine a location, continue with Berlin. Berlin will be saved as your active location.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="286"/>
+        <source>Last resort</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="94"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="125"/>
+        <source>Locating…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="20"/>
+        <source>Location is unavailable. Check Positioning in Sailfish Settings, then tap Retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="18"/>
+        <source>Location lookup cancelled. Tap Retry or choose a city below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="16"/>
+        <source>Location lookup timed out. Tap Retry or choose a city below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="14"/>
+        <source>Location permission is denied. Enable Positioning for Solar Compass in Sailfish Settings, then tap Retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="176"/>
+        <source>No matching cities. Search uses accents as written (e.g. Zürich).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="235"/>
+        <source>No saved locations yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="95"/>
+        <source>Retry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="215"/>
+        <source>Saved locations</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="246"/>
+        <source>Saved locations could not be updated.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="225"/>
+        <source>Saved locations data is corrupt. You can still choose a city, retry GPS, or continue with Berlin.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="142"/>
+        <source>Search city offline, e.g. Berlin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="155"/>
+        <source>Searching cities…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="75"/>
+        <source>Select or locate a place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="22"/>
+        <source>The device time zone is unavailable. Set a time zone in Sailfish Settings, then tap Retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="26"/>
+        <source>This location could not be used. Try again or choose another location.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="95"/>
+        <source>Use current location (GPS)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="84"/>
+        <source>We try your current location first. You can also search offline, pick a saved location, or continue with Berlin as a last resort.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>
