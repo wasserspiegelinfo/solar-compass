@@ -618,7 +618,7 @@ void SolarController::applyLiveCurrentEpoch(qint64 epochMs, bool forceDayRequest
     const int newMinute =
         qBound(0, local.mid(11, 2).toInt() * 60 + local.mid(14, 2).toInt(), 1439);
     const bool wasLive = m_liveSession.live;
-    const bool dateChanged = newDate != m_date;
+    const bool localDateChanged = newDate != m_date;
     const bool liveChanged = m_liveSession.resetToLive();
     m_explicitInstantActive = true;
     m_explicitInstantMs = epochMs;
@@ -627,14 +627,14 @@ void SolarController::applyLiveCurrentEpoch(qint64 epochMs, bool forceDayRequest
     m_dayTracker.setLatestMinute(newMinute);
     m_lastLiveRefreshMs = epochMs;
     m_lastLiveOffsetSeconds = now.time.offset_seconds;
-    if (dateChanged) {
+    if (localDateChanged) {
         emit dateChanged();
     }
     updateSunForCurrentState();
     if (liveChanged && !wasLive) {
         emit liveModeChanged();
     }
-    if (forceDayRequest || dateChanged) {
+    if (forceDayRequest || localDateChanged) {
         requestDayCompute();
     }
     scheduleLiveTimer(epochMs, now.time.offset_seconds);
