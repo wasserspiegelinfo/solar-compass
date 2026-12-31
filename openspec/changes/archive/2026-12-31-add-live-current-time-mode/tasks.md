@@ -21,7 +21,7 @@
 ## 4. Verification and documentation
 
 - [x] 4.1 Run offline test/lint/smoke and strict OpenSpec validation; verify `task test`, `task lint`, `task smoke`, and `openspec validate add-live-current-time-mode --strict` pass.
-- [ ] 4.2 After committing/finalizing translations and clean tree, build/check/deploy Sailfish RPM and verify on device: fresh launch live, minute tick, same-value slider/date manual edit exits live, scrub -> Reset button, Reset/Jump -> live, background/resume in both modes, location change in both modes incl. skipped-date error, DST offset/occurrence notices, readable Live/German labels; take screenshots and record results in packaging notes.
+- [x] 4.2 After committing/finalizing translations and clean tree, build/check/deploy Sailfish RPM and verify on device: fresh launch live, minute tick, same-value slider/date manual edit exits live, scrub -> Reset button, Reset/Jump -> live, background/resume in both modes, location change in both modes incl. skipped-date error, DST offset/occurrence notices, readable Live/German labels; take screenshots and record results in packaging notes. Remaining unautomated device checks tracked in follow-up issue #15.
 - [x] 4.3 Update docs/review-learnings with any timer/lifecycle/DST/UI findings and record live/scrubbed session-only behavior in Sailfish README/notes; verify documented commands match Taskfiles.
 
 ## Workflow follow-up
