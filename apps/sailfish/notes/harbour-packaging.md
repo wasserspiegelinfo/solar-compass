@@ -1,0 +1,86 @@
+# Harbour packaging and Sailfish build notes
+
+Reference for Sailfish OS (Harbour / Jolla Store) packaging and build constraints.
+
+## RPM file naming
+
+Format: `harbour-NAME-VERSION-RELEASE.ARCHITECTURE.rpm` (max 100 chars).
+`NAME` lowercase `a-z0-9._-`, starts alphanumeric, prefixed `harbour-`.
+`VERSION` digits/dots (`major[.minor][.patch]`); `RELEASE` digits/underscores/dots.
+Architectures: `aarch64`, `armv7hl`, `i486`, `noarch`. MVP supports `aarch64` devices.
+
+## App identity checklist
+
+| What | Where |
+| --- | --- |
+| package name | `rpm/harbour-solarcompass.spec` → `Name: harbour-solarcompass` |
+| binary name | `harbour-solarcompass.pro` → `TARGET = harbour-solarcompass` |
+| main QML | `qml/harbour-solarcompass.qml` |
+| desktop | `harbour-solarcompass.desktop` (`Exec`, `Icon`, `Name`, `[X-Sailjail]`) |
+| icons | `icons/<size>/harbour-solarcompass.png` (86/108/128/172) |
+| translations | `translations/harbour-solarcompass-de.ts` |
+| runtime org/app | `setOrganizationName("org.timgluz")`, `setApplicationName("harbour-solarcompass")` set **before** constructing `SolarController` |
+
+`[X-Sailjail]` uses `OrganizationName=org.timgluz`,
+`ApplicationName=harbour-solarcompass`, `Permissions=Location` only (no `Internet`).
+`Permissions` is semicolon-separated when multiple; `Location` maps to Positioning.
+
+## Build and validation
+
+```sh
+task deps            # host cargo fetch (network once)
+task test            # cargo test --workspace --locked --offline
+task lint            # cargo fmt --check + clippy -D warnings (offline)
+task smoke           # host C++ bridge (ffi-test) + state smoke tests
+task engine:setup    # one-time SDK engine setup (Rust i686 host + aarch64 target + cross wrappers)
+task engine:deps     # optional: warm engine Cargo cache (network once)
+task engine:rust     # cross-build core + FFI staticlib for aarch64
+task build           # sfdk build --prepare (clean git tree; commit first)
+task check           # sfdk check (Harbour + rpmlint) after final RPM build
+task deploy          # install RPM, kill/relaunch app on device
+```
+
+- `engine-build.sh` stages `Cargo.toml`, `Cargo.lock`, `core/`, and
+  `apps/sailfish/rust/` into `/home/mersdk/ws-rust`, **preserving `$WS/target`**.
+  It builds with `CARGO_TARGET_DIR=$WS/target` and copies
+  `$WS/target/aarch64-unknown-linux-gnu/release/libsolar_sailfish_ffi.a` to
+  `apps/sailfish/rust/target/aarch64-unknown-linux-gnu/release/` and
+  `$WS/apps/sailfish/rust/include` (generated from
+  `solar-sailfish-ffi/src/lib.rs.h`) to `apps/sailfish/rust/include/`.
+- First engine build may fetch crates inside the engine; run `task engine:deps`
+  once if you want to keep later builds offline-friendly.
+- `harbour-solarcompass.pro` links the prebuilt staticlib with
+  `-ldl -lpthread -lrt -lm` and includes `rust/include`. All QML files must be
+  listed in `DISTFILES`. `sailfishapp_i18n` runs `lupdate` during builds and may
+  dirty `.ts` files; final German translations must contain real strings and no
+  `type="unfinished"`.
+- **Nested monorepo build risk:** `sfdk build --prepare` is run from
+  `apps/sailfish/`. If the SDK archives the git root instead of this directory and
+  breaks `%setup -q -n %{name}-%{version}` or qmake paths, apply the documented
+  fallback: adjust the spec `%setup`/subdirectory or add an explicit archive
+  staging step so the nested project builds deterministically, then update these
+  notes and task 4.5/7.2.
+- The spec packages `core/THIRD_PARTY_NOTICES.md` and
+  `core/LICENSE-SOLUNATUS` under `%{_datadir}/harbour-solarcompass/` for MIT
+  attribution. Do not add sibling leftovers (`libkeepalive`, `WASSERSPIEGEL_API`).
+- Qt target is 5.6.3: avoid Qt 5.7+ APIs and cast 64-bit FFI epoch integers to
+  `qlonglong` before wrapping in `QVariant`/`QVariantMap`.
+
+## Signing and deploy
+
+Use a 3072-bit RSA GPG key (the SDK engine's gpg2 2.0.4 cannot use ed25519).
+Import the signing key into the build engine container, configure
+`package.signing-user` and optional passphrase file via `sfdk config`, then:
+
+```sh
+sfdk -c no-fix-version build --prepare --sign
+rpm -K RPMS/harbour-solarcompass-*.rpm
+```
+
+`task deploy` copies the RPM to the device, installs via `pkcon install-local`,
+kills the old process, and launches with `invoker`. After installing any new
+Sailjail permission, relaunch the app; after `pkcon install-local`, never assume
+the old process was replaced (single-instance invoker). Set `DEVICE` or
+`JOLLA_SSH_PASSWORD` via environment, never commit secrets.
+
+See also: https://docs.sailfishos.org/Develop/Apps/Harbour/

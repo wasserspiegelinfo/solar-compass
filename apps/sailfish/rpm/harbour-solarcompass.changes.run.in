@@ -1,0 +1,3 @@
+#!/bin/sh
+# Use the shared chlog tool if available; otherwise keep committed history.
+git-change-log harbour-solarcompass 2>/dev/null || true

@@ -1,0 +1,6 @@
+# Rename this file as harbour-solarcompass.changes to include changelog
+# entries in your RPM file.
+# Add newest entries to the top of the list.
+
+* Thu Dec 31 2026 Timo Sulg <timgluz@gmail.com> - 0.1-1
+- Initial Sailfish Solar Compass MVP with offline solar position, sunrise/sunset bearings, and golden/blue hour windows

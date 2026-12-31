@@ -1,0 +1,24 @@
+# dotenv files
+.env*
+
+# Qt Creator / IDE
+*.pro.user
+
+# Rust
+target/
+apps/sailfish/rust/target/
+apps/sailfish/rust/include/
+
+# build artifacts (qmake + sfdk shadow build)
+rpm/.build*
+RPMS/
+.sfdk/
+*.rpm
+*.trs
+Makefile
+*.o
+moc_*.cpp
+documentation.list
+harbour-solarcompass
+translations/*.qm
+screenshots/

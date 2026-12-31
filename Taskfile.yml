@@ -1,0 +1,78 @@
+# https://taskfile.dev
+version: "3"
+
+vars:
+  DEVICE: defaultuser@192.168.2.15
+
+tasks:
+  default:
+    desc: Show available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  deps:
+    desc: Fetch workspace Rust dependencies into host cache
+    silent: true
+    cmds:
+      - task -d apps/sailfish deps
+
+  test:
+    desc: Run offline Rust workspace tests
+    silent: true
+    cmds:
+      - task -d apps/sailfish test
+
+  lint:
+    desc: Check formatting and clippy offline
+    silent: true
+    cmds:
+      - task -d apps/sailfish lint
+
+  fmt:
+    desc: Auto-format Rust workspace
+    silent: true
+    cmds:
+      - task -d apps/sailfish fmt
+
+  smoke:
+    desc: Host C++ bridge + state smoke tests
+    silent: true
+    cmds:
+      - task -d apps/sailfish smoke
+
+  engine:setup:
+    desc: One-time SDK build engine setup
+    silent: true
+    cmds:
+      - task -d apps/sailfish engine:setup
+
+  engine:deps:
+    desc: Warm SDK engine Cargo cache
+    silent: true
+    cmds:
+      - task -d apps/sailfish engine:deps
+
+  engine:rust:
+    desc: Cross-compile Rust core + Sailfish FFI for aarch64
+    silent: true
+    cmds:
+      - task -d apps/sailfish engine:rust
+
+  build:
+    desc: Build Sailfish RPM
+    silent: true
+    cmds:
+      - task -d apps/sailfish build
+
+  check:
+    desc: Run Harbour + rpmlint checks
+    silent: true
+    cmds:
+      - task -d apps/sailfish check
+
+  deploy:
+    desc: Deploy RPM to phone
+    silent: true
+    cmds:
+      - task -d apps/sailfish deploy DEVICE="{{.DEVICE}}"

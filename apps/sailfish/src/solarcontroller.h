@@ -1,0 +1,279 @@
+#ifndef SOLARCONTROLLER_H
+#define SOLARCONTROLLER_H
+
+#include <QDate>
+#include <QFutureWatcher>
+#include <QGeoPositionInfo>
+#include <QList>
+#include <QObject>
+#include <QSettings>
+#include <QString>
+#include <QVariantList>
+#include <QVector>
+#include <memory>
+
+#include "solarcompass_core.h"
+#include "solarstate.h"
+
+class QGeoPositionInfoSource;
+class QTimer;
+
+struct EventUiData {
+    bool available = false;
+    bool hasReason = false;
+    QString reason;
+    QString localTime;
+    double azimuth = 0.0;
+};
+
+struct WindowUiData {
+    QString id;
+    bool available = false;
+    bool hasReason = false;
+    QString reason;
+    QString startTime;
+    QString endTime;
+    double startAzimuth = 0.0;
+    double endAzimuth = 0.0;
+};
+
+struct DayUiData {
+    bool ok = false;
+    QString errorKind;
+    QString error;
+    EventUiData sunrise;
+    EventUiData sunset;
+    EventUiData solarNoon;
+    QVector<WindowUiData> windows;
+};
+
+struct CityUiData {
+    QString name;
+    double lat = 0.0;
+    double lon = 0.0;
+    QString tz;
+    bool hasState = false;
+    QString state;
+    QString country;
+};
+
+class SolarController : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QString locationName READ locationName NOTIFY locationChanged)
+    Q_PROPERTY(double locationLat READ locationLat NOTIFY locationChanged)
+    Q_PROPERTY(double locationLon READ locationLon NOTIFY locationChanged)
+    Q_PROPERTY(QString locationTz READ locationTz NOTIFY locationChanged)
+
+    Q_PROPERTY(QString dateText READ dateText NOTIFY dateChanged)
+    Q_PROPERTY(int selectedYear READ selectedYear NOTIFY dateChanged)
+    Q_PROPERTY(int selectedMonth READ selectedMonth NOTIFY dateChanged)
+    Q_PROPERTY(int selectedDay READ selectedDay NOTIFY dateChanged)
+    Q_PROPERTY(int selectedMinute READ selectedMinute NOTIFY minuteChanged)
+    Q_PROPERTY(QString timeText READ timeText NOTIFY minuteChanged)
+    Q_PROPERTY(QString resolvedLocalTime READ resolvedLocalTime NOTIFY minuteChanged)
+    Q_PROPERTY(QString resolutionKind READ resolutionKind NOTIFY minuteChanged)
+    Q_PROPERTY(bool timeAdjusted READ timeAdjusted NOTIFY minuteChanged)
+
+    Q_PROPERTY(bool hasSun READ hasSun NOTIFY sunChanged)
+    Q_PROPERTY(double sunAzimuth READ sunAzimuth NOTIFY sunChanged)
+    Q_PROPERTY(double sunElevation READ sunElevation NOTIFY sunChanged)
+    Q_PROPERTY(bool sunBelowHorizon READ sunBelowHorizon NOTIFY sunChanged)
+
+    Q_PROPERTY(bool sunriseAvailable READ sunriseAvailable NOTIFY dayChanged)
+    Q_PROPERTY(QString sunriseTime READ sunriseTime NOTIFY dayChanged)
+    Q_PROPERTY(double sunriseAzimuth READ sunriseAzimuth NOTIFY dayChanged)
+    Q_PROPERTY(QString sunriseReason READ sunriseReason NOTIFY dayChanged)
+    Q_PROPERTY(bool sunsetAvailable READ sunsetAvailable NOTIFY dayChanged)
+    Q_PROPERTY(QString sunsetTime READ sunsetTime NOTIFY dayChanged)
+    Q_PROPERTY(double sunsetAzimuth READ sunsetAzimuth NOTIFY dayChanged)
+    Q_PROPERTY(QString sunsetReason READ sunsetReason NOTIFY dayChanged)
+    Q_PROPERTY(bool solarNoonAvailable READ solarNoonAvailable NOTIFY dayChanged)
+    Q_PROPERTY(QString solarNoonTime READ solarNoonTime NOTIFY dayChanged)
+    Q_PROPERTY(QString solarNoonReason READ solarNoonReason NOTIFY dayChanged)
+    Q_PROPERTY(QVariantList windows READ windows NOTIFY dayChanged)
+    Q_PROPERTY(bool dayLoading READ dayLoading NOTIFY dayStateChanged)
+    Q_PROPERTY(QString dayError READ dayError NOTIFY dayStateChanged)
+    Q_PROPERTY(QString dayErrorKind READ dayErrorKind NOTIFY dayStateChanged)
+
+    Q_PROPERTY(QVariantList savedLocations READ savedLocations NOTIFY savedChanged)
+    Q_PROPERTY(bool savedCorrupt READ savedCorrupt NOTIFY savedChanged)
+    Q_PROPERTY(QString savedError READ savedError NOTIFY savedChanged)
+
+    Q_PROPERTY(QVariantList searchResults READ searchResults NOTIFY searchChanged)
+    Q_PROPERTY(bool searchLoading READ searchLoading NOTIFY searchChanged)
+    Q_PROPERTY(QString searchError READ searchError NOTIFY searchChanged)
+    Q_PROPERTY(QString searchErrorKind READ searchErrorKind NOTIFY searchChanged)
+
+    Q_PROPERTY(bool gpsLoading READ gpsLoading NOTIFY gpsChanged)
+    Q_PROPERTY(QString gpsError READ gpsError NOTIFY gpsChanged)
+    Q_PROPERTY(QString gpsErrorKind READ gpsErrorKind NOTIFY gpsChanged)
+
+public:
+    explicit SolarController(QObject *parent = nullptr);
+    ~SolarController() override;
+
+    void initialize();
+
+    QString locationName() const { return m_locationName; }
+    double locationLat() const { return m_locationLat; }
+    double locationLon() const { return m_locationLon; }
+    QString locationTz() const { return m_locationTz; }
+
+    QString dateText() const { return m_date.toString(QStringLiteral("yyyy-MM-dd")); }
+    int selectedYear() const { return m_date.year(); }
+    int selectedMonth() const { return m_date.month(); }
+    int selectedDay() const { return m_date.day(); }
+    int selectedMinute() const { return m_minute; }
+    QString timeText() const;
+    QString resolvedLocalTime() const { return m_resolvedLocalTime; }
+    QString resolutionKind() const { return m_resolutionKind; }
+    bool timeAdjusted() const { return m_timeAdjusted; }
+
+    bool hasSun() const { return m_hasSun; }
+    double sunAzimuth() const { return m_sunAzimuth; }
+    double sunElevation() const { return m_sunElevation; }
+    bool sunBelowHorizon() const { return m_sunElevation < 0.0; }
+
+    bool sunriseAvailable() const { return m_sunrise.available; }
+    QString sunriseTime() const { return m_sunrise.localTime; }
+    double sunriseAzimuth() const { return m_sunrise.azimuth; }
+    QString sunriseReason() const { return m_sunrise.reason; }
+    bool sunsetAvailable() const { return m_sunset.available; }
+    QString sunsetTime() const { return m_sunset.localTime; }
+    double sunsetAzimuth() const { return m_sunset.azimuth; }
+    QString sunsetReason() const { return m_sunset.reason; }
+    bool solarNoonAvailable() const { return m_solarNoon.available; }
+    QString solarNoonTime() const { return m_solarNoon.localTime; }
+    QString solarNoonReason() const { return m_solarNoon.reason; }
+    QVariantList windows() const { return m_windows; }
+    bool dayLoading() const { return m_dayLoading; }
+    QString dayError() const { return m_dayError; }
+    QString dayErrorKind() const { return m_dayErrorKind; }
+
+    QVariantList savedLocations() const { return m_savedLocationsVariant; }
+    bool savedCorrupt() const { return m_savedCorrupt; }
+    QString savedError() const { return m_savedError; }
+
+    QVariantList searchResults() const { return m_searchResultsVariant; }
+    bool searchLoading() const { return m_searchLoading; }
+    QString searchError() const { return m_searchError; }
+    QString searchErrorKind() const { return m_searchErrorKind; }
+
+    bool gpsLoading() const { return m_gpsLoading; }
+    QString gpsError() const { return m_gpsError; }
+    QString gpsErrorKind() const { return m_gpsErrorKind; }
+
+    Q_INVOKABLE void setMinute(int minute);
+    Q_INVOKABLE void setDateFromPicker(int year, int month, int day);
+    Q_INVOKABLE void jumpToNow();
+
+    Q_INVOKABLE void requestCurrentLocation();
+    Q_INVOKABLE void cancelGpsLookup();
+
+    Q_INVOKABLE void searchCities(const QString &query);
+    Q_INVOKABLE void clearSearch();
+    Q_INVOKABLE void selectSearchResult(int index);
+    Q_INVOKABLE void selectSavedLocation(int index);
+
+    Q_INVOKABLE void saveCurrentLocation(const QString &name);
+    Q_INVOKABLE void renameSavedLocation(int index, const QString &newName);
+    Q_INVOKABLE void deleteSavedLocation(int index);
+    Q_INVOKABLE void resetSavedLocations();
+
+signals:
+    void locationChanged();
+    void dateChanged();
+    void minuteChanged();
+    void sunChanged();
+    void dayChanged();
+    void dayStateChanged();
+    void savedChanged();
+    void searchChanged();
+    void gpsChanged();
+
+private:
+    struct SavedLocationUi {
+        QString name;
+        double lat = 0.0;
+        double lon = 0.0;
+        QString tz;
+    };
+
+    QString settingsFilePath() const;
+    void loadSettings();
+    bool writeActiveSettings(const QString &name, double lat, double lon, const QString &tz,
+                             QString *error);
+    bool applyActiveLocation(const QString &name, double lat, double lon, const QString &tz,
+                             QString *error, QString *errorKind, bool persist = true);
+    void refreshSavedVariants();
+    bool persistSavedJson(const QString &json, const QVector<SavedLocationUi> &list,
+                          QString *error);
+    bool decodeIntoList(const QString &json, QVector<SavedLocationUi> *out,
+                        QString *error, QString *errorKind) const;
+
+    void requestDayCompute();
+    void clearDayData();
+    void updateSunForCurrentState();
+    void applyDayData(const DayUiData &data);
+    void clearSearchState();
+
+    void startGpsRequest();
+    void handleGpsPosition(const QGeoPositionInfo &info, quint64 generation);
+    void scheduleGpsRetry(quint64 generation);
+    void finishGpsWithError(const QString &kind, const QString &message);
+    void cleanupGps();
+
+    std::unique_ptr<QSettings> m_settings;
+
+    QString m_locationName;
+    double m_locationLat = 52.52;
+    double m_locationLon = 13.405;
+    QString m_locationTz = QStringLiteral("Europe/Berlin");
+
+    QDate m_date;
+    int m_minute = 0;
+    QString m_resolvedLocalTime;
+    QString m_resolutionKind = QStringLiteral("exact");
+    bool m_timeAdjusted = false;
+    bool m_explicitInstantActive = false;
+    qint64 m_explicitInstantMs = 0;
+
+    bool m_hasSun = false;
+    double m_sunAzimuth = 0.0;
+    double m_sunElevation = 0.0;
+
+    EventUiData m_sunrise;
+    EventUiData m_sunset;
+    EventUiData m_solarNoon;
+    QVariantList m_windows;
+    bool m_dayLoading = false;
+    QString m_dayError;
+    QString m_dayErrorKind;
+    DayTracker m_dayTracker;
+
+    QString m_savedJson;
+    QVector<SavedLocationUi> m_savedList;
+    QVariantList m_savedLocationsVariant;
+    bool m_savedCorrupt = false;
+    QString m_savedError;
+
+    RequestGate m_searchGate;
+    QVector<CityUiData> m_searchCities;
+    QVariantList m_searchResultsVariant;
+    bool m_searchLoading = false;
+    QString m_searchError;
+    QString m_searchErrorKind;
+
+    RequestGate m_gpsGate;
+    bool m_gpsLoading = false;
+    QString m_gpsError;
+    QString m_gpsErrorKind;
+    qint64 m_gpsStartedMs = 0;
+    QGeoPositionInfoSource *m_gpsSource = nullptr;
+    QTimer *m_gpsDeadlineTimer = nullptr;
+    QTimer *m_gpsRetryTimer = nullptr;
+    bool m_gpsRetryPending = false;
+};
+
+#endif // SOLARCONTROLLER_H
