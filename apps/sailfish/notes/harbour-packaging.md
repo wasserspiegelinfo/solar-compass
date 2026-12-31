@@ -258,3 +258,47 @@ launch path, so trace uses flushed `stderr`.
   attribution/privacy text with no unfinished placeholders.
 - Follow-up issue #23 notes that the minimized app still shows the generic
   `Default cover` placeholder; no cover page is included in this change.
+
+## Cover page device checks (2026-12-31)
+
+- `task -d apps/sailfish build` and `task check` passed (Harbour + rpmlint 0
+  errors/0 warnings); RPM contains `qml/cover/CoverPage.qml`, desktop keeps
+  `Permissions=Location` only, and both tracked translation catalogs are
+  unchanged after the build.
+- Cover replaces `Default cover`: verified at the large app-switcher/card cover
+  size and the small home cover size. With resolved location it shows location,
+  date, time + `Live`/`Selected`, sun azimuth/elevation with above/below-horizon
+  wording, current/next window (color swatch + title + time range) or
+  `No light window today`; at 08:24 it showed `Now: Morning golden hour`
+  `07:58 – 09:18`, and at 09:31 on Longyearbyen `2026-02-10` it showed
+  `Jetzt: Morgendliche blaue Stunde` `09:07 – 10:13` (wrapped without clipping).
+- Live activation refresh: minimized at 18:13 `Live`; activated the cover again
+  at 18:14 without foregrounding the app and the snapshot updated to `18:14 · Live`
+  with `251.9° · -15.0°`. Startup trace showed no extra `live_timer_start` on
+  cover activation.
+- Scrubbed state preserved: slider set to `08:24` (`Selected`), cover showed
+  `08:24 · Selected` and the reset action; tapping the cover action reset in
+  place to live/current time, disabled the action, did not foreground the app,
+  and trace showed no timer start while minimized; foreground resume started the
+  live timer and returned to live mode.
+- No-location startup placeholder: backed up/removed `settings.ini`, launched
+  through the app grid (GPS-first startup page), minimized and opened the cover;
+  cover showed `Solar Compass` + `Choose a location` with no solar/window values.
+  Settings restored afterward.
+- German locale: verified `Sonnenkompass`, `Ausgewählt`, `Live`, `unter dem
+  Horizont`, `Kein Lichtfenster heute`, and polar/main-schedule labels;
+  `2026-02-10` Longyearbyen showed sunrise/sunset `Sonne immer unter dem
+  Schwellenwert` with the morning blue window available.
+- Polar checks via offline Longyearbyen: `2026-06-21` showed above-horizon sun
+  and `always_above` reasons with cover `Kein Lichtfenster heute`; `2026-12-31`
+  showed below-horizon sun and `always_below` with cover no-light-window;
+  `2026-02-10` showed sunrise/sunset `always_below` while morning blue was
+  available (cover shows the current window when scrubbed inside it). Exact-pole
+  behavior remains covered by host fixtures (no manual coordinate entry UI).
+- Local-date rollover: temporarily moved the device clock to cross local midnight
+  while minimized (no foregrounding); cover activation triggered
+  `day_request 2027-01-01` and displayed `2027-01-01 00:59 · Live` with new sun
+  values, no stale window, and no timer start; device clock and original
+  `settings.ini` restored afterward.
+- Loading/error cover states were not separately captured on device because
+  local day computation is near-instant; no-window was verified on polar dates.
