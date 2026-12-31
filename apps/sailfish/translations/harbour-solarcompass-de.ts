@@ -91,8 +91,24 @@
         <translation>Die gewählte Zeit kommt zweimal vor; verwende das erste Vorkommen %1 (%2)</translation>
     </message>
     <message>
-        <source>Current instant: %1 (%2)</source>
-        <translation>Aktueller Zeitpunkt: %1 (%2)</translation>
+        <source>Current time occurs twice; using first occurrence %1 (%2)</source>
+        <translation>Die aktuelle Zeit kommt zweimal vor; verwende das erste Vorkommen %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Current time occurs twice; using second occurrence %1 (%2)</source>
+        <translation>Die aktuelle Zeit kommt zweimal vor; verwende das zweite Vorkommen %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>Live</translation>
+    </message>
+    <message>
+        <source>Live mode active</source>
+        <translation>Live-Modus aktiv</translation>
+    </message>
+    <message>
+        <source>Reset to Now</source>
+        <translation>Auf Jetzt zurücksetzen</translation>
     </message>
     <message>
         <source>Time zone: %1</source>

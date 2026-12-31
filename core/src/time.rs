@@ -22,6 +22,24 @@ impl TimeResolutionKind {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LocalOccurrence {
+    Unique,
+    AmbiguousFirst,
+    AmbiguousSecond,
+}
+
+impl LocalOccurrence {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            LocalOccurrence::Unique => "unique",
+            LocalOccurrence::AmbiguousFirst => "ambiguous_first",
+            LocalOccurrence::AmbiguousSecond => "ambiguous_second",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ResolvedTime {
     pub requested_local: NaiveDateTime,
@@ -29,6 +47,7 @@ pub struct ResolvedTime {
     pub instant_utc_ms: i64,
     pub offset_seconds: i32,
     pub kind: TimeResolutionKind,
+    pub occurrence: LocalOccurrence,
 }
 
 pub fn parse_tz(tz: &str) -> CoreResult<Tz> {
@@ -112,6 +131,7 @@ pub fn resolve_local_minute(
             instant_utc_ms: dt.timestamp_millis(),
             offset_seconds: offset_seconds(&dt),
             kind: TimeResolutionKind::Exact,
+            occurrence: LocalOccurrence::Unique,
         }),
         LocalResult::Ambiguous(earliest, _latest) => Ok(ResolvedTime {
             requested_local,
@@ -119,6 +139,7 @@ pub fn resolve_local_minute(
             instant_utc_ms: earliest.timestamp_millis(),
             offset_seconds: offset_seconds(&earliest),
             kind: TimeResolutionKind::AmbiguousEarliest,
+            occurrence: LocalOccurrence::AmbiguousFirst,
         }),
         LocalResult::None => {
             if !date_has_valid_local_time(&tz, date) {
@@ -141,6 +162,7 @@ pub fn resolve_local_minute(
                         instant_utc_ms: dt.timestamp_millis(),
                         offset_seconds: offset_seconds(&dt),
                         kind: TimeResolutionKind::GapShifted,
+                        occurrence: LocalOccurrence::Unique,
                     });
                 }
             }
@@ -157,12 +179,27 @@ pub fn resolve_explicit_instant(tz_str: &str, epoch_ms: i64) -> CoreResult<Resol
         CoreError::invalid_input(format!("invalid epoch milliseconds: {epoch_ms}"))
     })?;
     let local = utc.with_timezone(&tz);
+    let local_naive = local.naive_local();
+    let occurrence = match tz.from_local_datetime(&local_naive) {
+        LocalResult::Ambiguous(earliest, latest) => {
+            let ms = local.timestamp_millis();
+            if ms == earliest.timestamp_millis() {
+                LocalOccurrence::AmbiguousFirst
+            } else if ms == latest.timestamp_millis() {
+                LocalOccurrence::AmbiguousSecond
+            } else {
+                LocalOccurrence::Unique
+            }
+        }
+        _ => LocalOccurrence::Unique,
+    };
     Ok(ResolvedTime {
-        requested_local: local.naive_local(),
-        resolved_local: local.naive_local(),
+        requested_local: local_naive,
+        resolved_local: local_naive,
         instant_utc_ms: epoch_ms,
         offset_seconds: offset_seconds(&local),
         kind: TimeResolutionKind::Exact,
+        occurrence,
     })
 }
 

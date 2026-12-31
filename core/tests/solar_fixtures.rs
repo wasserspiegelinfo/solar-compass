@@ -376,6 +376,7 @@ fn local_day_bounds_cover_dst_offsets_and_skipped_dates() {
 fn dst_wall_clock_resolution_is_deterministic_and_preserves_explicit_instant() {
     let ambiguous = resolve_local_minute("Europe/Berlin", date("2026-10-25"), 150).unwrap();
     assert_eq!(ambiguous.kind, TimeResolutionKind::AmbiguousEarliest);
+    assert_eq!(ambiguous.occurrence, LocalOccurrence::AmbiguousFirst);
     assert_eq!(
         ambiguous.resolved_local,
         NaiveDateTime::parse_from_str("2026-10-25T02:30:00", "%Y-%m-%dT%H:%M:%S").unwrap()
@@ -384,6 +385,7 @@ fn dst_wall_clock_resolution_is_deterministic_and_preserves_explicit_instant() {
 
     let gap = resolve_local_minute("Europe/Berlin", date("2026-03-29"), 150).unwrap();
     assert_eq!(gap.kind, TimeResolutionKind::GapShifted);
+    assert_eq!(gap.occurrence, LocalOccurrence::Unique);
     assert_eq!(
         gap.requested_local,
         NaiveDateTime::parse_from_str("2026-03-29T02:30:00", "%Y-%m-%dT%H:%M:%S").unwrap()
@@ -400,10 +402,31 @@ fn dst_wall_clock_resolution_is_deterministic_and_preserves_explicit_instant() {
         .timestamp_millis();
     let explicit = resolve_explicit_instant("Europe/Berlin", second_occurrence_ms).unwrap();
     assert_eq!(explicit.kind, TimeResolutionKind::Exact);
+    assert_eq!(explicit.occurrence, LocalOccurrence::AmbiguousSecond);
     assert_eq!(explicit.offset_seconds, 3600);
     assert_eq!(explicit.instant_utc_ms, second_occurrence_ms);
     assert_eq!(explicit.resolved_local.hour(), 2);
     assert_eq!(explicit.resolved_local.minute(), 30);
+
+    let first_occurrence_ms = Utc
+        .with_ymd_and_hms(2026, 10, 25, 0, 30, 0)
+        .unwrap()
+        .timestamp_millis();
+    let first_explicit = resolve_explicit_instant("Europe/Berlin", first_occurrence_ms).unwrap();
+    assert_eq!(first_explicit.kind, TimeResolutionKind::Exact);
+    assert_eq!(first_explicit.occurrence, LocalOccurrence::AmbiguousFirst);
+    assert_eq!(first_explicit.offset_seconds, 7200);
+
+    let ordinary_ms = Utc
+        .with_ymd_and_hms(2026, 6, 21, 10, 0, 0)
+        .unwrap()
+        .timestamp_millis();
+    assert_eq!(
+        resolve_explicit_instant("Europe/Berlin", ordinary_ms)
+            .unwrap()
+            .occurrence,
+        LocalOccurrence::Unique
+    );
 }
 
 #[test]

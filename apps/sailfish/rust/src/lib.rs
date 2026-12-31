@@ -13,8 +13,8 @@ use solar_core::{
     search_cities as core_search_cities, sun_position, sun_position_at_local,
     validate_saved_locations as core_validate_saved_locations,
     AvailabilityReason as CoreAvailabilityReason, CoreError, ErrorKind as CoreErrorKind,
-    EventTime as CoreEventTime, Location, TimeResolutionKind as CoreTimeResolutionKind,
-    Window as CoreWindow, WindowId as CoreWindowId,
+    EventTime as CoreEventTime, LocalOccurrence as CoreLocalOccurrence, Location,
+    TimeResolutionKind as CoreTimeResolutionKind, Window as CoreWindow, WindowId as CoreWindowId,
 };
 
 #[cfg(feature = "ffi-test")]
@@ -46,6 +46,12 @@ mod ffi {
         GapShifted,
     }
 
+    enum LocalOccurrence {
+        Unique,
+        AmbiguousFirst,
+        AmbiguousSecond,
+    }
+
     enum WindowId {
         MorningBlue,
         MorningGolden,
@@ -59,6 +65,7 @@ mod ffi {
         instant_utc_ms: i64,
         offset_seconds: i32,
         kind: TimeResolutionKind,
+        occurrence: LocalOccurrence,
     }
 
     struct FfiBoundary {
@@ -233,6 +240,14 @@ fn map_resolution_kind(kind: CoreTimeResolutionKind) -> TimeResolutionKind {
     }
 }
 
+fn map_occurrence(occurrence: CoreLocalOccurrence) -> LocalOccurrence {
+    match occurrence {
+        CoreLocalOccurrence::Unique => LocalOccurrence::Unique,
+        CoreLocalOccurrence::AmbiguousFirst => LocalOccurrence::AmbiguousFirst,
+        CoreLocalOccurrence::AmbiguousSecond => LocalOccurrence::AmbiguousSecond,
+    }
+}
+
 fn map_window_id(id: CoreWindowId) -> WindowId {
     match id {
         CoreWindowId::MorningBlue => WindowId::MorningBlue,
@@ -249,6 +264,7 @@ fn empty_resolved() -> FfiResolvedTime {
         instant_utc_ms: 0,
         offset_seconds: 0,
         kind: TimeResolutionKind::Exact,
+        occurrence: LocalOccurrence::Unique,
     }
 }
 
@@ -311,6 +327,7 @@ fn map_resolved(r: solar_core::ResolvedTime) -> FfiResolvedTime {
         instant_utc_ms: r.instant_utc_ms,
         offset_seconds: r.offset_seconds,
         kind: map_resolution_kind(r.kind),
+        occurrence: map_occurrence(r.occurrence),
     }
 }
 
@@ -848,6 +865,14 @@ mod tests {
         assert!(now.ok);
         assert_eq!(now.time.requested_local, "2026-10-25T02:30:00");
         assert_eq!(now.time.offset_seconds, 7200);
+        assert!(now.time.occurrence == LocalOccurrence::AmbiguousFirst);
+        let second = local_now("Europe/Berlin".into(), 1_792_891_800_000);
+        assert!(second.ok);
+        assert_eq!(second.time.offset_seconds, 3600);
+        assert!(second.time.occurrence == LocalOccurrence::AmbiguousSecond);
+        let ordinary = local_now("Europe/Berlin".into(), 1_782_028_800_000);
+        assert!(ordinary.ok);
+        assert!(ordinary.time.occurrence == LocalOccurrence::Unique);
 
         let search = search_cities("Portland".into());
         assert!(search.ok);
