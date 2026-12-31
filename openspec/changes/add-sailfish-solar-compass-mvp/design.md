@@ -321,6 +321,13 @@ Taskfile.yml                     # root forwarding tasks (delegates to apps/sail
     coordinates and date; a separate label shows the visible IANA time zone
     (avoids truncation on long names).
   - Footer `Label`: `Azimuths relative to True North`.
+  - UX polish (Gemini Helium review): dial uses non-overlapping radial bands
+    (cardinal labels outside the outer ring, light-hour wedges in a dedicated
+    track, sun marker/shaft starting outside the center readout safe zone with a
+    wedge-track alignment tick); time shown once above the slider with
+    `00:00`/`23:59` edge markers; schedule uses left/right event rows and
+    two-line window rows with color pills from the dial palette (wrapping
+    gracefully); GPS/Cancel controls flow-wrap for long German labels.
 - `LocationsPage.qml` (opened by `Select location`): GPS action with progress,
   timeout/error, retry/settings guidance, and enabled Cancel; selecting a city or
   saved location while GPS is busy cancels GPS and proceeds; search field kept
