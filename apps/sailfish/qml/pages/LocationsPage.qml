@@ -95,7 +95,7 @@ Page {
                     .arg(appController.locationTz)
             }
 
-            Row {
+            Flow {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 spacing: Theme.paddingSmall

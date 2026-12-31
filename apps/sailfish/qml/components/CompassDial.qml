@@ -41,45 +41,60 @@ Item {
             ctx.clearRect(0, 0, width, height)
             var cx = width / 2
             var cy = height / 2
-            var outer = Math.min(width, height) * 0.46
-            var inner = outer * 0.78
-            var r = outer
+            // Outer-to-inner radial bands avoid any collision between cardinal labels,
+            // light-window wedges, the sun marker/shaft, and the center readout.
+            var outer = Math.min(width, height) * 0.48
+            var ringOuter = outer * 0.83
+            var wedgeOuter = outer * 0.81
+            var wedgeInner = outer * 0.70
+            var ringInner = outer * 0.68
+            var labelR = outer * 0.93
 
-            // Dial background ring and cardinal ticks.
+            // Outer dial ring and degree ticks pointing inward.
+            ctx.globalAlpha = 0.55
             ctx.strokeStyle = Theme.secondaryColor
-            ctx.lineWidth = Math.max(1, outer * 0.012)
+            ctx.lineWidth = Math.max(1, outer * 0.01)
             ctx.beginPath()
-            ctx.arc(cx, cy, r, 0, Math.PI * 2, false)
+            ctx.arc(cx, cy, ringOuter, 0, Math.PI * 2, false)
             ctx.stroke()
 
+            // Inner dial ring framing the photographic light-window track.
+            ctx.globalAlpha = 0.45
+            ctx.lineWidth = Math.max(1, outer * 0.008)
             ctx.beginPath()
-            ctx.arc(cx, cy, inner, 0, Math.PI * 2, false)
+            ctx.arc(cx, cy, ringInner, 0, Math.PI * 2, false)
             ctx.stroke()
+            ctx.globalAlpha = 1.0
 
             for (var deg = 0; deg < 360; deg += 15) {
                 var a = degToRad(deg)
                 var major = (deg % 90) === 0
-                var tickLen = major ? outer * 0.11 : outer * 0.05
-                ctx.strokeStyle = major ? Theme.primaryColor : Theme.secondaryColor
-                ctx.lineWidth = major ? Math.max(2, outer * 0.02) : Math.max(1, outer * 0.01)
+                var tickLen = major ? outer * 0.06 : outer * 0.035
+                ctx.globalAlpha = major ? 0.9 : 0.45
+                ctx.strokeStyle = (deg === 0) ? Theme.primaryColor : Theme.secondaryColor
+                ctx.lineWidth = major ? Math.max(2, outer * 0.018) : Math.max(1, outer * 0.008)
                 ctx.beginPath()
-                ctx.moveTo(cx + Math.cos(a) * (r - tickLen), cy + Math.sin(a) * (r - tickLen))
-                ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r)
+                ctx.moveTo(cx + Math.cos(a) * (ringOuter - tickLen), cy + Math.sin(a) * (ringOuter - tickLen))
+                ctx.lineTo(cx + Math.cos(a) * ringOuter, cy + Math.sin(a) * ringOuter)
                 ctx.stroke()
             }
+            ctx.globalAlpha = 1.0
 
-            ctx.fillStyle = Theme.primaryColor
-            ctx.font = "bold " + Math.max(12, Math.round(outer * 0.14)) + "px sans-serif"
+            // Cardinal labels outside the dial ring so rings and sun marker never cross them.
+            var labelSize = Math.max(11, Math.round(outer * 0.10))
             ctx.textAlign = "center"
             ctx.textBaseline = "middle"
             var labels = [["N", 0], ["E", 90], ["S", 180], ["W", 270]]
             for (var i = 0; i < labels.length; ++i) {
                 var la = degToRad(labels[i][1])
-                ctx.fillText(labels[i][0], cx + Math.cos(la) * (r - outer * 0.24),
-                             cy + Math.sin(la) * (r - outer * 0.24))
+                var isNorth = labels[i][1] === 0
+                ctx.fillStyle = isNorth ? Theme.primaryColor : Theme.secondaryColor
+                ctx.font = (isNorth ? "bold " : "") + labelSize + "px sans-serif"
+                ctx.fillText(labels[i][0], cx + Math.cos(la) * labelR,
+                             cy + Math.sin(la) * labelR)
             }
 
-            // Photographic light window wedges (ring sectors).
+            // Photographic light window wedges (dedicated track between ringInner and ringOuter).
             for (var w = 0; w < windows.length; ++w) {
                 var win = windows[w]
                 if (!win || !win.available)
@@ -99,59 +114,70 @@ Item {
                 var eEnd = degToRad(startDeg + delta)
                 var anticlockwise = delta < 0
                 ctx.beginPath()
-                ctx.arc(cx, cy, outer * 0.96, s, eEnd, anticlockwise)
-                ctx.arc(cx, cy, inner + outer * 0.02, eEnd, s, !anticlockwise)
+                ctx.arc(cx, cy, wedgeOuter, s, eEnd, anticlockwise)
+                ctx.arc(cx, cy, wedgeInner, eEnd, s, !anticlockwise)
                 ctx.closePath()
-                ctx.globalAlpha = 0.55
+                ctx.globalAlpha = 0.78
                 ctx.fillStyle = windowColor(win.id)
                 ctx.fill()
                 ctx.globalAlpha = 1.0
             }
 
-            // Sun azimuth indicator.
+            // Sun azimuth indicator: starts outside the center readout zone and ends cleanly
+            // at the inner sun dot, with a thin alignment tick across the wedge track.
             if (hasSun) {
                 var sa = degToRad(azimuth)
-                var sx = cx + Math.cos(sa) * (inner - outer * 0.14)
-                var sy = cy + Math.sin(sa) * (inner - outer * 0.14)
-                ctx.strokeStyle = belowHorizon ? Theme.secondaryColor : Theme.highlightColor
-                ctx.lineWidth = Math.max(2, outer * 0.025)
+                var cosA = Math.cos(sa)
+                var sinA = Math.sin(sa)
+                var safeStartR = outer * 0.43
+                var dotR = outer * 0.60
+                var dotSize = outer * 0.052
+                var shaftEndR = dotR - dotSize
+                var sx = cx + cosA * dotR
+                var sy = cy + sinA * dotR
+                var indicatorColor = belowHorizon ? Theme.secondaryColor : Theme.highlightColor
+
+                ctx.strokeStyle = indicatorColor
+                ctx.lineWidth = Math.max(2, outer * 0.022)
+                ctx.lineCap = "round"
                 if (belowHorizon) {
                     // Manual dashes: Qt 5.6 Canvas has no setLineDash().
-                    var dx = sx - cx
-                    var dy = sy - cy
-                    var total = Math.sqrt(dx * dx + dy * dy)
-                    if (total > 0) {
-                        var ux = dx / total
-                        var uy = dy / total
-                        var dash = outer * 0.045
-                        var gap = outer * 0.03
-                        var pos = 0
-                        while (pos < total) {
-                            var segEnd = Math.min(pos + dash, total)
-                            ctx.beginPath()
-                            ctx.moveTo(cx + ux * pos, cy + uy * pos)
-                            ctx.lineTo(cx + ux * segEnd, cy + uy * segEnd)
-                            ctx.stroke()
-                            pos = segEnd + gap
-                        }
+                    var dash = outer * 0.04
+                    var gap = outer * 0.028
+                    var pos = safeStartR
+                    while (pos < shaftEndR) {
+                        var segEnd = Math.min(pos + dash, shaftEndR)
+                        ctx.beginPath()
+                        ctx.moveTo(cx + cosA * pos, cy + sinA * pos)
+                        ctx.lineTo(cx + cosA * segEnd, cy + sinA * segEnd)
+                        ctx.stroke()
+                        pos = segEnd + gap
                     }
                 } else {
                     ctx.beginPath()
-                    ctx.moveTo(cx, cy)
-                    ctx.lineTo(sx, sy)
+                    ctx.moveTo(cx + cosA * safeStartR, cy + sinA * safeStartR)
+                    ctx.lineTo(cx + cosA * shaftEndR, cy + sinA * shaftEndR)
                     ctx.stroke()
                 }
 
+                // Track alignment tick linking the dot to its exact position on the wedge band.
+                ctx.lineWidth = Math.max(2, outer * 0.015)
                 ctx.beginPath()
-                ctx.arc(sx, sy, outer * 0.065, 0, Math.PI * 2, false)
+                ctx.moveTo(cx + cosA * ringInner, cy + sinA * ringInner)
+                ctx.lineTo(cx + cosA * ringOuter, cy + sinA * ringOuter)
+                ctx.stroke()
+
+                ctx.beginPath()
+                ctx.arc(sx, sy, dotSize, 0, Math.PI * 2, false)
                 if (belowHorizon) {
                     ctx.strokeStyle = Theme.secondaryColor
-                    ctx.lineWidth = Math.max(2, outer * 0.02)
+                    ctx.lineWidth = Math.max(2, outer * 0.018)
                     ctx.stroke()
                 } else {
                     ctx.fillStyle = Theme.highlightColor
                     ctx.fill()
                 }
+                ctx.lineCap = "butt"
             }
         }
 
@@ -175,7 +201,8 @@ Item {
 
     Column {
         anchors.centerIn: parent
-        spacing: Theme.paddingSmall
+        width: Math.min(dial.width, dial.height) * 0.34
+        spacing: Theme.paddingSmall / 2
         visible: dial.hasSun
 
         Label {
@@ -190,11 +217,13 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: (dial.elevation >= 0 ? "+" : "") + dial.elevation.toFixed(1) + "°"
             font.pixelSize: Theme.fontSizeMedium
-            color: Theme.highlightColor
+            color: dial.belowHorizon ? Theme.secondaryColor : Theme.highlightColor
         }
 
         Label {
-            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
             font.pixelSize: Theme.fontSizeExtraSmall
             color: Theme.secondaryColor
             text: dial.belowHorizon ? qsTr("below horizon") : qsTr("above horizon")

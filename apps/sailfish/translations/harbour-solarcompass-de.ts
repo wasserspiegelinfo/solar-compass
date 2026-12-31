@@ -99,6 +99,10 @@
         <translation>Zeitzone: %1</translation>
     </message>
     <message>
+        <source>Time of day</source>
+        <translation>Tageszeit</translation>
+    </message>
+    <message>
         <source>Schedule</source>
         <translation>Zeitplan</translation>
     </message>
