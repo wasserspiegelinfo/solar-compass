@@ -7,11 +7,11 @@ Define the Sailfish OS main screen that visualizes sun direction and photographi
 ## ADDED Requirements
 
 ### Requirement: Main screen header and menu
-The main screen SHALL show a `PageHeader` titled `Solar Compass` with a description containing the active location name, coordinates, selected date, and visible IANA time zone. A `PullDownMenu` in a `SilicaFlickable` MUST offer `Select location`, `Switch date`, and `Jump to Now`.
+The main screen SHALL show a `PageHeader` titled `Solar Compass` with a description containing the active location name, coordinates, selected date, and visible IANA time zone. A `PullDownMenu` in a `SilicaFlickable` MUST offer `Select location`, `Switch date`, `Jump to Now`, and `About`.
 
 #### Scenario: Initial screen content
 - **WHEN** the main screen opens with a valid active location and date
-- **THEN** the header shows the location name, latitude/longitude, selected date, and local time zone, and the pull-down menu offers the three actions
+- **THEN** the header shows the location name, latitude/longitude, selected date, and local time zone, and the pull-down menu offers the four actions
 
 #### Scenario: Jump to now
 - **WHEN** the user chooses `Jump to Now`
