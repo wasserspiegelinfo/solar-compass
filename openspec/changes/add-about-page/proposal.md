@@ -19,14 +19,17 @@ RPM declaring `License: MIT`.
   - bundled highlights/changelog matching the RPM `%changelog`;
   - MIT attribution for Solar Compass plus the vendored solunatus 0.2.0 subset and
     embedded city database notice;
-  - accurate privacy note: offline calculations, no network/logging/telemetry, GPS
-    uses the device-configured IANA time zone, and active/saved locations are stored
-    locally in `settings.ini` (not claimed to be unsaved).
+  - accurate privacy note: offline calculations, no network/telemetry or coordinate
+    logging (opt-in startup tracing logs events without coordinates), automatic
+    startup GPS only when no valid stored active location exists, GPS uses the
+    device-configured IANA time zone, and active/saved locations are stored locally in
+    `settings.ini` (not claimed to be unsaved).
 - Keep `Permissions=Location` only; external links use `Qt.openUrlExternally`, which
   delegates to the browser/launcher and does not grant app network access. Verify on
   device.
-- Add a root MIT `LICENSE` file for Solar Compass and package it alongside the existing
-  `THIRD_PARTY_NOTICES.md` and `LICENSE-SOLUNATUS`.
+- Add an app-local MIT `LICENSE` at `apps/sailfish/LICENSE` (the nested `sfdk` archive
+  source directory) and package it alongside the existing `THIRD_PARTY_NOTICES.md` and
+  `LICENSE-SOLUNATUS`.
 - Add real German translations for all new strings and document version/changelog sync
   with the RPM spec.
 - Reconcile the pending MVP `sun-compass-ui` menu requirement in place to include the
