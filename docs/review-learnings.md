@@ -443,3 +443,23 @@ lessons into the plan/specs/tasks, and add new reusable findings after each revi
   after Sailjail permission changes.
 - **Nested app build risk:** `sfdk build --prepare` from `apps/<app>` in a monorepo may
   archive the repo root; verify early and keep a documented `%setup`/subdir/archive fallback.
+
+## From solar-compass device acceptance (2026-12-31)
+
+- **Qt 5.6.3 Canvas has no `setLineDash()`:** calling it throws a QML TypeError and aborts
+  drawing after that line (the sun indicator disappeared). Draw dashed lines as manual
+  segments with `moveTo`/`lineTo`.
+- **Repeater delegates cannot see `pageStack` directly:** use a Page-level helper function
+  (`page.selectCity(index)`) that calls `pageStack.pop()`; direct `pageStack.pop()` inside a
+  delegate raises `ReferenceError: pageStack is not defined`.
+- **Check Silica spacing tokens:** `Theme.paddingExtraSmall` does not exist and binds as
+  `undefined` (spams "Unable to assign [undefined] to double"); use `Theme.paddingSmall / 2`
+  or another real token.
+- **`DatePickerDialog` properties:** `year`/`month`/`day` are read-only; set writable `date`
+  to a local-noon JS Date for initial selection, then read `year`/`month`/`day` on accept.
+  It has no `title` property.
+- **Hide the keyboard after dialog accept:** clear `TextField.focus = false` in
+  `onAccepted`; otherwise the virtual keyboard can remain after the dialog closes.
+- **QML binding side effects:** clearing controller search results on selection updates the
+  results model while the page is popping; use Page-level selection helpers and pop
+  immediately after selecting so the page does not remain with stale input.

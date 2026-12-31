@@ -104,3 +104,27 @@ See also: https://docs.sailfishos.org/Develop/Apps/Harbour/
 - QML gotcha found on device: `DatePickerDialog` in `Sailfish.Silica 1.0` has no
   `title` property and `year`/`month`/`day` are read-only; set writable `date` to a
   local-noon JS Date for the initial selection, and read `year`/`month`/`day` on accept.
+
+## Device UI acceptance checks (2026-12-31, unlocked Jolla Phone 2026)
+
+Verified by touch injection and screenshots on device:
+- Main dial renders cardinal ticks, four light-window wedges, radial sun indicator
+  (solid above horizon, manually dashed when below horizon), center azimuth/elevation,
+  slider, schedule with sunrise/sunset bearings, solar noon, all four windows and True North
+  footer; vertical scrolling works.
+- Slider drag updates time, azimuth/elevation, below-horizon style, and leaves schedule
+  unchanged; horizontal slider drag vs flickable works.
+- Pull-down menu opens; `Select location`, `Switch date` and `Jump to Now` work.
+- Locations page: GPS request shows disabled button + Cancel + Locating and adopted a fix
+  (device zone `Europe/Berlin`, active location persisted); offline search for `Berlin`
+  returns `Berlin, DE / Europe/Berlin` and selects/pops back; save current location dialog
+  works, saved list shows edit/delete icon buttons, rename (including active saved name)
+  and delete update `settings.ini`; saved selection pops back and updates header.
+- DatePickerDialog opens at current selected date, selecting Dec 30 + Accept updates header
+  date and schedule while keeping selected minute; Jump to Now restores current date/time.
+- Keyboard hides after dialog accept once field focus is cleared.
+- Restart restores active location from `settings.ini`; corrupt settings file remained
+  byte-identical and app launched safely (see earlier note).
+
+Not automated/remaining for manual pass: GPS permission-denied, lookup timeout and
+in-flight page-exit cancellation paths, and toggling airplane mode on the device.
