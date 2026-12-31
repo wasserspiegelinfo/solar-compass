@@ -112,15 +112,31 @@ Item {
                 ctx.strokeStyle = belowHorizon ? Theme.secondaryColor : Theme.highlightColor
                 ctx.lineWidth = Math.max(2, outer * 0.025)
                 if (belowHorizon) {
-                    ctx.setLineDash([Math.max(3, outer * 0.03), Math.max(3, outer * 0.03)])
+                    // Manual dashes: Qt 5.6 Canvas has no setLineDash().
+                    var dx = sx - cx
+                    var dy = sy - cy
+                    var total = Math.sqrt(dx * dx + dy * dy)
+                    if (total > 0) {
+                        var ux = dx / total
+                        var uy = dy / total
+                        var dash = outer * 0.045
+                        var gap = outer * 0.03
+                        var pos = 0
+                        while (pos < total) {
+                            var segEnd = Math.min(pos + dash, total)
+                            ctx.beginPath()
+                            ctx.moveTo(cx + ux * pos, cy + uy * pos)
+                            ctx.lineTo(cx + ux * segEnd, cy + uy * segEnd)
+                            ctx.stroke()
+                            pos = segEnd + gap
+                        }
+                    }
                 } else {
-                    ctx.setLineDash([])
+                    ctx.beginPath()
+                    ctx.moveTo(cx, cy)
+                    ctx.lineTo(sx, sy)
+                    ctx.stroke()
                 }
-                ctx.beginPath()
-                ctx.moveTo(cx, cy)
-                ctx.lineTo(sx, sy)
-                ctx.stroke()
-                ctx.setLineDash([])
 
                 ctx.beginPath()
                 ctx.arc(sx, sy, outer * 0.065, 0, Math.PI * 2, false)
