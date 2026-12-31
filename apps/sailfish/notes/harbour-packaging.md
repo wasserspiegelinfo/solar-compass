@@ -185,10 +185,24 @@ Verified on device:
   startup flow.
 - Startup header description was shortened to fit Silica `PageHeader` without clipping;
   German catalog has 0 unfinished entries.
+- Explicit `Cancel` during a pending startup GPS lookup left the startup page open with
+  localized `Location lookup cancelled...` + Retry and no settings persisted.
+- Temporarily revoking the `Location` grant through `org.sailfishos.sailjaild1`
+  (`SetGrantedPermissions`) and relaunching produced localized Settings/Retry guidance
+  without crashing; restoring the grant and relaunching auto-GPS success persisted
+  `Current location` again. (Permission changes require relaunch because the running
+  Sailjail profile keeps the old grant.)
+- Startup offline search with the on-screen keyboard open worked (typed `v`, selected
+  `Vancouver, WA, US` from results); keyboard hid after page transition and active
+  location/time zone persisted. German locale startup and main screens were verified
+  visually (`Ort auswählen`, formal `Sie` labels, `Sonnenkompass`).
+- Manual LocationsPage regression: pull-down `Select location` opened normally, empty
+  saved list displayed cleanly after the empty `saved_locations_json` fix (previously
+  empty QSettings value was misclassified as corrupt), and manual `Use current location
+  (GPS)` completed/persisted. Saved selection and search share the controller APIs.
 
-Not manually exercised: fresh Sailjail permission prompt grant/deny/revoke, startup
-keyboard/search text entry and accessibility screen-reader activation. Search and saved
-selection use the existing controller APIs; manual LocationsPage search/GPS flows were
-previously verified. Device trace output used `SOLARCOMPASS_TRACE_STARTUP=1` with direct
-`sailjail -- /usr/bin/harbour-solarcompass >/tmp/trace.log 2>&1 &`; `qInfo` output was
-not visible through the invoker/booster launch path, so trace uses flushed `stderr`.
+Not manually exercised: fresh Sailjail permission prompt (grant via system prompt) and
+screen-reader accessibility activation. Device trace output used
+`SOLARCOMPASS_TRACE_STARTUP=1` with direct `sailjail -- /usr/bin/harbour-solarcompass
+>/tmp/trace.log 2>&1 &`; `qInfo` output was not visible through the invoker/booster
+launch path, so trace uses flushed `stderr`.
