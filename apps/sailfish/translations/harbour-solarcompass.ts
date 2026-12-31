@@ -87,52 +87,52 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="60"/>
+        <location filename="../qml/pages/CompassPage.qml" line="61"/>
         <source>Jump to Now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="71"/>
+        <location filename="../qml/pages/CompassPage.qml" line="72"/>
         <source>Solar Compass</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="84"/>
+        <location filename="../qml/pages/CompassPage.qml" line="85"/>
         <source>Time zone: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="94"/>
+        <location filename="../qml/pages/CompassPage.qml" line="95"/>
         <source>Calculating solar schedule…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="135"/>
+        <location filename="../qml/pages/CompassPage.qml" line="136"/>
         <source>Selected time does not exist in this time zone; using %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="155"/>
+        <location filename="../qml/pages/CompassPage.qml" line="156"/>
         <source>Schedule</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="159"/>
+        <location filename="../qml/pages/CompassPage.qml" line="160"/>
         <source>Sunrise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="166"/>
+        <location filename="../qml/pages/CompassPage.qml" line="167"/>
         <source>Sunset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="174"/>
+        <location filename="../qml/pages/CompassPage.qml" line="175"/>
         <source>Solar noon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="204"/>
+        <location filename="../qml/pages/CompassPage.qml" line="205"/>
         <source>Azimuths relative to True North • Offline calculations</source>
         <translation type="unfinished"></translation>
     </message>
