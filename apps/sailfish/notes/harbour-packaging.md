@@ -215,3 +215,31 @@ screen-reader accessibility activation. Device trace output used
 `SOLARCOMPASS_TRACE_STARTUP=1` with direct `sailjail -- /usr/bin/harbour-solarcompass
 >/tmp/trace.log 2>&1 &`; `qInfo` output was not visible through the invoker/booster
 launch path, so trace uses flushed `stderr`.
+
+## About page build and device checks (2026-12-31)
+
+- `task -d apps/sailfish build` produced `harbour-solarcompass-0.1-1.aarch64.rpm`;
+  `task check` passed Harbour validation and rpmlint with 0 errors/0 warnings.
+  Packaged `/usr/share/harbour-solarcompass/` contains `LICENSE`,
+  `THIRD_PARTY_NOTICES.md`, `LICENSE-SOLUNATUS`, `qml/pages/AboutPage.qml`, and
+  `translations/harbour-solarcompass-de.qm`; packaged desktop keeps
+  `Permissions=Location` only; packaged identity `harbour-solarcompass 0.1-1`
+  and `%changelog` match the About page.
+- `lupdate` updated both tracked catalogs during the build and left them
+  unchanged in the clean tree; German catalog has 0 unfinished entries.
+- Deployed with `task deploy` (via direnv-loaded `JOLLA_SSH_PASSWORD`), launched
+  from the home-screen icon under Sailjail (Base + Location profiles only).
+  Pull-down menu shows `About`; About page renders description, offline limits,
+  `harbour-solarcompass 0.1-1`, privacy, links, changelog, and attribution.
+- Live-mode Back: opened About at 17:30 and returned with the inner back swipe at
+  17:32; main stayed `Live` with current local time and same location.
+- Scrubbed Back: slider set to 08:24 (`Reset to Now` visible), opened About and
+  returned; screenshot was byte-identical with same date/time/location.
+- Links: `Source code and releases (GitHub)` opened the external browser at
+  `github.com/wasserspiegelinfo/solar-compass`; `Roadmap and feedback (GitHub
+  Issues)` opened the repository Issues page, with `Permissions=Location` only.
+- German locale (`LANG=de_DE.UTF-8 LANGUAGE=de` via `sailjail --`) showed `Über`,
+  `Offline-Grenzen`, `Datenschutz`, `Änderungsprotokoll`, and translated
+  attribution/privacy text with no unfinished placeholders.
+- Follow-up issue #23 notes that the minimized app still shows the generic
+  `Default cover` placeholder; no cover page is included in this change.
