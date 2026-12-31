@@ -199,7 +199,6 @@ Page {
 
     DatePickerDialog {
         id: dateDialog
-        title: qsTr("Switch date")
         acceptDestinationAction: PageStackAction.Pop
         onAccepted: appController.setDateFromPicker(year, month, day)
     }
