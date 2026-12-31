@@ -42,44 +42,63 @@ the slider, schedule rows, and `Jump to Now` in the pull-down menu.
      `m_explicitInstantMs = epoch`) so DST overlap/offset is preserved.
   3. Update sun position from the exact instant, recompute the day schedule, and
      start/reschedule the live timer.
-- `setMinute()` and `setDateFromPicker()` are manual edits: they set
-  `m_liveMode = false`, stop the live timer, clear the explicit instant as today,
-  and emit `liveModeChanged` only if the state changed. The existing early return
-  for `setMinute(same)` prevents programmatic slider binding updates from exiting
-  live mode.
+- Manual intent must be explicit and separate from programmatic updates:
+  - Add `Q_INVOKABLE void beginManualScrub()` called when the user presses/touches
+    the Silica slider (`down`/`pressed` state), so even a press that ends on the
+    same minute exits live mode.
+  - `setMinute(int)` and `setDateFromPicker(y,m,d)` are manual edits: they MUST
+    NOT early-return solely because the value matches current. They set
+    `m_liveMode = false`, stop the live timer, clear the explicit instant, update
+    the value, recalculate the sun (re-resolving wall time at the same minute,
+    important for DST overlaps), and emit `liveModeChanged` if changed.
+  - Programmatic updates from reset/live ticks update controller fields directly
+    and suppress the QML slider callback (e.g. comparison guard + internal update
+    flag); they never route through `setMinute`/`setDateFromPicker`.
 - `resetToNow()` is also the handler for the pull-down `Jump to Now` action, so
   both reset paths share exact-instant and DST behavior.
 
 ### Minute-boundary timer and lifecycle
 
-- Reuse a single-shot `QTimer` owned by the controller. Schedule the next tick to
-  the next UTC minute boundary (`delayMs = 60000 - (nowMs % 60000)`, clamped to a
-  small positive minimum) and start it only when `m_liveMode` and the app is
-  active. This aligns with local minute boundaries for modern IANA offsets (whole
-  minutes; supported range 1900–2100) and avoids drift from repeated fixed 60s
-  intervals.
+- Reuse a single-shot `QTimer` with `Qt::PreciseTimer` owned by the controller.
+  Compute the next local minute boundary using the active location's current
+  offset from core/local_now (`localMs = nowMs + offsetSeconds*1000; delayMs =
+  60000 - (localMs % 60000)`), not `nowMs % 60000`, so historical second-level
+  offsets remain correct. Clamp to a small positive minimum and verify on timeout
+  that the next local minute was actually reached (if Qt fires early, reschedule
+  for the remaining time instead of publishing a duplicate minute). Start it only
+  when `m_liveMode` and the app is active; expose the alignment/state decisions
+  through a testable helper.
 - On tick: if still live and app active, call an internal live refresh that
   resolves `local_now`/exact instant for the current epoch, updates minute/date,
   updates sun position, recomputes the day only when the local date changed (or
   location changed), and schedules the next tick. No tick while inactive.
-- Lifecycle: controller listens to `QGuiApplication::applicationStateChanged`
-  (via the application instance) or main forwards state changes; on leaving
-  `Qt.ApplicationActive` stop the timer; on becoming active, if `m_liveMode`
-  refresh immediately and reschedule, otherwise leave scrubbed state untouched.
+- Lifecycle: `initialize()` runs before `view->show()` in `main.cpp`, so it must
+  read `QGuiApplication::applicationState()` (or accept a forwarded state) and
+  only start the timer when already `Qt::ApplicationActive`; otherwise start it
+  on the initial active-state change. Controller listens to
+  `QGuiApplication::applicationStateChanged` (via the application instance) or
+  main forwards state changes; on leaving `Qt.ApplicationActive` stop the timer
+  and ignore any queued tick; on becoming active, if `m_liveMode` refresh once
+  immediately from the latest real epoch and reschedule, otherwise leave scrubbed
+  state untouched.
 - Fresh launch starts live; live/scrubbed state is not persisted, so every launch
   starts live at current time for the restored active location.
 
 ### Location changes
 
-- `applyActiveLocation()` remembers `wasLive = m_liveMode` before switching.
-  After applying the new location:
-  - if `wasLive`, call `resetToNow()` (without re-persisting active location) so
-    the dial jumps to the new location's current local date/time and schedule;
+- `applyActiveLocation()` remembers `wasLive = m_liveMode` before switching and
+  must issue exactly **one** day request after the final state is applied:
+  - persist/validate the new location once (no persistence during live ticks);
+  - if `wasLive`, resolve current local date/minute/instant for the new location
+    using the same epoch, set live state, then request the day once for that
+    final `(location,date)`;
   - if scrubbed, keep the selected wall-clock date/minute, remain scrubbed, and
-    recompute day/sun as today (Reset remains visible).
-- `resetToNow()` should take an internal `persist=false` path or separate helper
-  so it does not rewrite `settings.ini` during live ticks/location switches;
-  persistence only happens for explicit active-location changes.
+    request the day once. If that date is skipped in the new zone, keep the
+    selected date/time visible, surface the typed skipped-date error in the
+    schedule, and keep Reset available.
+- Separate helper functions ensure `resetToNow()` and `applyActiveLocation()` do
+  not each independently call `requestDayCompute()`; persistence only happens for
+  explicit active-location changes, never during live ticks or reset.
 
 ### DST and exact instant behavior
 
@@ -91,19 +110,30 @@ the slider, schedule rows, and `Jump to Now` in the pull-down menu.
 - Manual scrubbing still clears the explicit instant and resolves wall time
   deterministically as before. Reset uses the exact current instant and returns
   to live mode.
-- To avoid showing an odd/confusing notice during ordinary live tracking, the
-  existing explicit-instant notice should be shown when the resolved time/offset
-  needs distinguishing (DST adjustment/overlap or when the user lands on a
-  non-current explicit instant); live mode has its own subtle Live indicator.
-  Preserve the existing offset information for `Jump to Now`/Reset in overlaps.
+- Add typed local-occurrence metadata to core/FFI results so UI can distinguish
+  ordinary unique explicit instants from DST overlaps instead of guessing from
+  `usesExplicitInstant`: extend `ResolvedTime`/FFI resolution data with occurrence
+  information (`unique`, `ambiguous_first`, `ambiguous_second` / equivalent
+  shared enum) computed for explicit instants by comparing against the zone's
+  earliest/latest local times. Manual ambiguous wall-time selection remains
+  `ambiguous_earliest`; gap remains `gap_shifted`.
+- UI notice rule: show the resolution/offset notice when resolution kind is
+  non-exact (manual gap/overlap) or when explicit occurrence is ambiguous
+  (first/second); hide the ordinary "Current instant" notice during normal unique
+  live minutes, which are represented by the Live indicator. Tests must cover
+  both occurrences of Berlin 2026-10-25 02:30 and an ordinary live minute.
 
 ### QML/UI
 
 - `CompassPage.qml` near the large time:
-  - while `appController.liveMode`, show a compact subtle `Live` indicator
-    (e.g. small highlighted dot/label) with accessible name;
+  - while `appController.liveMode`, show a compact subtle `Live` indicator with
+    readable `Live` text (not a dot alone) and accessible name;
   - while not live, show an inline `Reset to Now` button (`Button` or compact
-    action) that calls `appController.resetToNow()`; hide the Live indicator.
+    accessible action with `Accessible.role`/`onPressAction`) that calls
+    `appController.resetToNow()`; hide the Live indicator.
+  - wire `beginManualScrub()` on slider press (`down`/`pressed` state) so a
+    same-minute touch/drag exits live even when value does not change, and guard
+    programmatic reset/live assignments so they never invoke manual edits.
   - `PullDownMenu` `Jump to Now` remains and calls `appController.resetToNow()`.
 - Prevent programmatic slider updates from being interpreted as manual scrub:
   existing equality check in `setMinute()` already handles same-minute binding
@@ -114,15 +144,20 @@ the slider, schedule rows, and `Jump to Now` in the pull-down menu.
 
 ### Testability
 
-- Put pure timer/state helpers (next-minute delay calculation, live/scrub state
-  transition, date-rollover decision) in Qt-free `solarstate.h/.cpp` or directly
-  testable controller helpers and cover them in `smoke/state_smoke.cpp`:
-  - next minute boundary delay for arbitrary epoch ms;
-  - manual scrub exits live; reset enters live; location change behavior flags;
-  - background/resume live vs scrubbed decisions.
-- Controller-level checks: ensure reset/live refresh uses explicit epoch and does
-  not mutate persistence; verify `setMinute` early return; verify live timer is
-  stopped when inactive.
+- Put the live decision/timer alignment logic in Qt-free `solarstate.h/.cpp` so
+  host tests can drive a fake clock and controlled timeout events:
+  - local minute-boundary delay using offset seconds for arbitrary/elevated epoch
+    and historical second-offset examples;
+  - manual scrub exits live; reset enters live; same-value manual scrub still
+    exits live; location change behavior flags; live/scrub background/resume;
+  - queued/early timeout after deactivation ignored; early firing reschedules;
+  - midnight date rollover decision and single day-request decision after
+    location switch/date change (delayed-result supersession).
+- Controller-level checks (host smoke or injectable clock/timer seam): reset/live
+  refresh uses explicit epoch and does not mutate persistence; programmatic
+  updates do not call manual edits; initial inactive state defers timer start;
+  timer stops while inactive and resumes with the latest epoch; in-flight day
+  result cannot override a newer location/date request.
 - Device verification: live minute tick, live indicator, scrub -> Reset button,
   reset -> live resumes, background/resume, location change live vs scrubbed,
   DST overlap offset notice, German labels; record in notes.
@@ -131,7 +166,8 @@ the slider, schedule rows, and `Jump to Now` in the pull-down menu.
 
 - **Timer/battery**: minute-boundary wakeups are infrequent, but must pause in
   background; if future platforms expose different lifecycle APIs, keep this in
-  platform glue and reuse core/state decisions.
+  platform glue and reuse core/state decisions. `Qt::PreciseTimer` minimizes
+  early/late drift on Sailfish Qt 5.6.
 - **DST/minutes offset**: minute-boundary alignment assumes whole-minute local
   offsets; supported modern dates satisfy this, and exact epoch is used for
   calculations regardless.
@@ -142,4 +178,5 @@ the slider, schedule rows, and `Jump to Now` in the pull-down menu.
   launch always starts live. Document this so users don't expect a scrubbed state
   to survive restart.
 - **UI crowding**: Live indicator / Reset button must fit near the large time in
-  the polished layout on 1080x2340 and German labels; verify via device screenshot.
+  the polished layout on 1080x2340 including the German label and larger text
+  sizes; use readable Live text + accessible Reset, and verify via device screenshot.
