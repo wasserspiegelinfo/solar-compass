@@ -242,11 +242,14 @@ void traceStartup(const QString &event, const QString &detail = QString()) {
     if (qgetenv("SOLARCOMPASS_TRACE_STARTUP") != "1") {
         return;
     }
-    if (detail.isEmpty()) {
-        qInfo().noquote() << "[startup-trace]" << event;
+    const QByteArray ev = event.toUtf8();
+    const QByteArray det = detail.toUtf8();
+    if (det.isEmpty()) {
+        std::fprintf(stderr, "[startup-trace] %s\n", ev.constData());
     } else {
-        qInfo().noquote() << "[startup-trace]" << event << detail;
+        std::fprintf(stderr, "[startup-trace] %s %s\n", ev.constData(), det.constData());
     }
+    std::fflush(stderr);
 }
 
 } // namespace

@@ -341,8 +341,8 @@
         <translation>Städte werden gesucht…</translation>
     </message>
     <message>
-        <source>Solar Compass needs a location to calculate the sun's position.</source>
-        <translation>Solar Compass benötigt einen Ort, um die Sonnenposition zu berechnen.</translation>
+        <source>Select or locate a place</source>
+        <translation>Ort auswählen oder bestimmen</translation>
     </message>
     <message>
         <source>The device time zone is unavailable. Set a time zone in Sailfish Settings, then tap Retry.</source>

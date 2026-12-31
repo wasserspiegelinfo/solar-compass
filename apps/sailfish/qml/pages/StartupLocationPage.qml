@@ -72,7 +72,7 @@ Page {
 
             PageHeader {
                 title: qsTr("Choose location")
-                description: qsTr("Solar Compass needs a location to calculate the sun's position.")
+                description: qsTr("Select or locate a place")
             }
 
             Label {
