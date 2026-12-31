@@ -148,3 +148,99 @@ bool live_tick_is_due(int64_t last_refresh_ms, int last_offset_seconds, int64_t 
 bool should_request_day(bool local_date_changed, bool location_changed) {
     return local_date_changed || location_changed;
 }
+
+void StartupSession::initialize(bool hasValidStoredActive, bool activeNow) {
+    required = !hasValidStoredActive;
+    pageVisible = false;
+    appActive = activeNow;
+    gpsAttempted = false;
+    gpsPending = false;
+    gpsToken = 0;
+    liveActive = hasValidStoredActive;
+    dayRequests = hasValidStoredActive ? 1 : 0;
+    timerStarts = (hasValidStoredActive && activeNow) ? 1 : 0;
+    hasCompletedSelection = false;
+}
+
+bool StartupSession::shouldAutoStartGps() const {
+    return required && pageVisible && appActive && !gpsAttempted && !gpsPending;
+}
+
+bool StartupSession::beginAutoGps(uint64_t *token) {
+    if (!shouldAutoStartGps()) {
+        return false;
+    }
+    gpsAttempted = true;
+    gpsPending = true;
+    ++gpsToken;
+    if (token) {
+        *token = gpsToken;
+    }
+    return true;
+}
+
+bool StartupSession::beginManualGps(uint64_t *token) {
+    if (!required) {
+        return false;
+    }
+    gpsAttempted = true;
+    gpsPending = true;
+    ++gpsToken;
+    if (token) {
+        *token = gpsToken;
+    }
+    return true;
+}
+
+bool StartupSession::isCurrentGps(uint64_t token) const {
+    return gpsPending && token != 0 && token == gpsToken;
+}
+
+bool StartupSession::cancelGps() {
+    const bool wasPending = gpsPending;
+    gpsPending = false;
+    ++gpsToken;
+    return wasPending;
+}
+
+void StartupSession::setPageVisible(bool visible) {
+    pageVisible = visible;
+    if (!visible && gpsPending) {
+        cancelGps();
+    }
+}
+
+void StartupSession::setAppActive(bool active) {
+    appActive = active;
+    if (!active && gpsPending) {
+        cancelGps();
+    }
+}
+
+bool StartupSession::finishGps(uint64_t token, bool /*success*/) {
+    if (!isCurrentGps(token)) {
+        return false;
+    }
+    gpsPending = false;
+    return true;
+}
+
+void StartupSession::selectionSupersedesGps() {
+    cancelGps();
+}
+
+bool StartupSession::completeStartup(StartupSelection selection, bool persistedOk) {
+    if (!required || !persistedOk) {
+        return false;
+    }
+    selectionSupersedesGps();
+    required = false;
+    liveActive = true;
+    lastSelection = selection;
+    hasCompletedSelection = true;
+    ++dayRequests;
+    if (appActive) {
+        ++timerStarts;
+    }
+    return true;
+}

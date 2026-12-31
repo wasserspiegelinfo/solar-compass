@@ -308,4 +308,123 @@
         <translation type="unfinished"></translation>
     </message>
 </context>
+<context>
+    <name>StartupLocationPage</name>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel location lookup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a location first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose location</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>City search is unavailable. Try again or use another option below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Continue with Berlin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Continue with Berlin as last resort</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not save the location. Check available storage and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not use this location. Try again or choose another location.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>If you cannot determine a location, continue with Berlin. Berlin will be saved as your active location.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last resort</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Locating…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Location is unavailable. Check Positioning in Sailfish Settings, then tap Retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Location lookup cancelled. Tap Retry or choose a city below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Location lookup timed out. Tap Retry or choose a city below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Location permission is denied. Enable Positioning for Solar Compass in Sailfish Settings, then tap Retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No matching cities. Search uses accents as written (e.g. Zürich).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No saved locations yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved locations</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved locations could not be updated.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved locations data is corrupt. You can still choose a city, retry GPS, or continue with Berlin.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search city offline, e.g. Berlin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Searching cities…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Solar Compass needs a location to calculate the sun's position.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The device time zone is unavailable. Set a time zone in Sailfish Settings, then tap Retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This location could not be used. Try again or choose another location.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use current location (GPS)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>We try your current location first. You can also search offline, pick a saved location, or continue with Berlin as a last resort.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>

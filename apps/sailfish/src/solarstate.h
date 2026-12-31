@@ -55,6 +55,44 @@ struct LiveSession {
     void setTimerRunning(bool running);
 };
 
+
+// GPS-first startup state and decisions. Session-only; once a choice is
+// successfully persisted startup is resolved and live mode may start.
+enum class StartupSelection {
+    Gps,
+    Search,
+    Saved,
+    Berlin,
+};
+
+struct StartupSession {
+    bool required = false;
+    bool pageVisible = false;
+    bool appActive = false;
+    bool gpsAttempted = false;
+    bool gpsPending = false;
+    uint64_t gpsToken = 0;
+    bool liveActive = false;
+    int dayRequests = 0;
+    int timerStarts = 0;
+    StartupSelection lastSelection = StartupSelection::Gps;
+    bool hasCompletedSelection = false;
+
+    void initialize(bool hasValidStoredActive, bool activeNow);
+    bool shouldAutoStartGps() const;
+    bool beginAutoGps(uint64_t *token = nullptr);
+    bool beginManualGps(uint64_t *token = nullptr);
+    bool isCurrentGps(uint64_t token) const;
+    bool cancelGps();
+    void setPageVisible(bool visible);
+    void setAppActive(bool active);
+    bool finishGps(uint64_t token, bool success);
+    void selectionSupersedesGps();
+    bool completeStartup(StartupSelection selection, bool persistedOk);
+    bool canEditSavedLocations() const { return !required; }
+    bool canSelectSavedLocations() const { return true; }
+};
+
 // Delay from now_ms to the next local minute boundary using the location's
 // UTC offset in seconds (supports offsets with historical second components).
 int64_t live_next_minute_delay_ms(int64_t now_ms, int offset_seconds);
