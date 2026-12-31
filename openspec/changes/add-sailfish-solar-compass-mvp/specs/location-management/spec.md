@@ -72,7 +72,7 @@ The system SHALL let the user save the active location with a user-provided uniq
 - **THEN** it is removed from the saved list and persisted storage; if it was active, the current location remains valid as an unsaved active location with its coordinates and time zone
 
 ### Requirement: Active location and persistence safety
-The app SHALL maintain one active location (display name, latitude, longitude, IANA time zone) shown in the main screen header, persisted separately from saved-location JSON, and restored after restart with a concrete safe fallback.
+The app SHALL maintain one active location (display name, latitude, longitude, IANA time zone) shown in the main screen header, persisted separately from saved-location JSON, and restored after restart; when missing or invalid, startup obtains an explicit location or last-resort Berlin choice through the startup location flow.
 
 #### Scenario: Switching active location
 - **WHEN** the user selects a GPS, city, or saved location
@@ -80,7 +80,7 @@ The app SHALL maintain one active location (display name, latitude, longitude, I
 
 #### Scenario: Missing or invalid stored active location
 - **WHEN** the persisted active location is missing, has malformed/non-numeric coordinates, or fails validation on startup
-- **THEN** the app falls back to the default Berlin location (`52.52, 13.405`, `Europe/Berlin`) without silently treating malformed coordinates as `0.0`, crashing, or displaying stale numeric data
+- **THEN** the app opens the startup location flow without silently treating malformed coordinates as `0.0`, crashing, displaying stale numeric data, or calculating a silent Berlin fallback; Berlin is used only when the user explicitly chooses Continue with Berlin
 
 #### Scenario: Corrupt saved-location payload
 - **WHEN** stored saved-location JSON fails validation or has an unsupported version
