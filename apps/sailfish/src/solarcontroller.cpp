@@ -915,7 +915,7 @@ void SolarController::requestCurrentLocation() {
     source->requestUpdate(kGpsTimeoutMs);
 }
 
-void SolarController::scheduleGpsRetry(uint64_t generation) {
+void SolarController::scheduleGpsRetry(quint64 generation) {
     if (generation != m_gpsGate.generation || !m_gpsSource || m_gpsRetryPending) {
         return;
     }
@@ -942,7 +942,7 @@ void SolarController::scheduleGpsRetry(uint64_t generation) {
     m_gpsRetryTimer->start(kGpsRetryDelayMs);
 }
 
-void SolarController::handleGpsPosition(const QGeoPositionInfo &info, uint64_t generation) {
+void SolarController::handleGpsPosition(const QGeoPositionInfo &info, quint64 generation) {
     if (generation != m_gpsGate.generation || !m_gpsSource) {
         return;
     }
