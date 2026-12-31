@@ -83,7 +83,6 @@
     </message>
     <message>
         <location filename="../qml/pages/CompassPage.qml" line="51"/>
-        <location filename="../qml/pages/CompassPage.qml" line="202"/>
         <source>Switch date</source>
         <translation type="unfinished"></translation>
     </message>
