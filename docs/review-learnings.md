@@ -433,7 +433,8 @@ lessons into the plan/specs/tasks, and add new reusable findings after each revi
 - **Qt 5.6.3 on Sailfish:** avoid Qt 5.7+ APIs; cast 64-bit FFI epoch `i64` values to
   `qlonglong` before putting them in `QVariant`/`QVariantMap` on aarch64.
 - **Silica QML details:** `DatePickerDialog` lives in `Sailfish.Silica 1.0`; read
-  `year`/`month`/`day` instead of a device-zone-converted date. Canvas `0 rad` points East,
+  `year`/`month`/`day` instead of a device-zone-converted date; it has no `title` property
+  (setting one fails QML loading). Canvas `0 rad` points East,
   so True North is `(az - 90)°`; clear and guard zero-size before painting. Add all QML
   files to `DISTFILES`. Icon-only controls need `Accessible` names/actions.
 - **Translations and installs:** `sailfishapp_i18n` runs `lupdate` during builds (expect

@@ -84,3 +84,22 @@ the old process was replaced (single-instance invoker). Set `DEVICE` or
 `JOLLA_SSH_PASSWORD` via environment, never commit secrets.
 
 See also: https://docs.sailfishos.org/Develop/Apps/Harbour/
+
+## Verified build & device notes (2026-12-31)
+
+- Nested `task -d apps/sailfish build` (`sfdk build --prepare` from `apps/sailfish`)
+  works with this monorepo layout; it archives the nested app directory and finds the
+  prebuilt `rust/target/aarch64-unknown-linux-gnu/release/libsolar_sailfish_ffi.a` and
+  `rust/include/` (gitignored). Keep the fallback above documented for other SDK versions.
+- First build/check passed: `RPMS/harbour-solarcompass-0.1-1.aarch64.rpm`,
+  Harbour validation + rpmlint 0 errors/0 warnings, 50 German translations finished
+  (0 unfinished).
+- Device deploy (`defaultuser@192.168.2.15`, aarch64) installs, relaunches via
+  `invoker -n --type=silica-qt5 /usr/bin/harbour-solarcompass`, and runs with no QML
+  errors in journalctl.
+- A deliberately corrupt `settings.ini` (invalid active location + non-JSON
+  `saved_locations_json`) was left byte-identical after launch (SHA-256 unchanged), and
+  the app still launched without QML errors (safe Berlin fallback, corrupt saved data
+  preserved until explicit reset).
+- QML gotcha found on device: `DatePickerDialog` in `Sailfish.Silica 1.0` has no
+  `title` property; do not set it (dialog header text is not configurable via `title`).
