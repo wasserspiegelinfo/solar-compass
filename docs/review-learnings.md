@@ -557,3 +557,10 @@ lessons into the plan/specs/tasks, and add new reusable findings after each revi
   put long explanations in a wrapped label below. `qInfo`/booster launch paths can hide
   trace output; for guarded device traces use flushed `fprintf(stderr, ...)` and launch
   directly via `sailjail` with the trace env var.
+- **Align QML property NOTIFY/handler names and clear transient startup errors:**
+  name a startup completion signal to match the property's `on<Property>Changed` QML
+  handler, and clear stale startup GPS/saved error fields on successful completion so
+  later LocationsPage banners do not show cancelled/startup errors.
+- **Keep German translations in one register:** match the existing catalog's formal
+  `Sie` form and shared terminology (for example `Ort wird bestimmt…`, `Sonnenkompass`,
+  `Stadtsuche`) when adding new pages/messages.
