@@ -4,17 +4,17 @@
 <context>
     <name>CompassDial</name>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="196"/>
+        <location filename="../qml/components/CompassDial.qml" line="200"/>
         <source>below horizon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="196"/>
+        <location filename="../qml/components/CompassDial.qml" line="200"/>
         <source>above horizon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="203"/>
+        <location filename="../qml/components/CompassDial.qml" line="207"/>
         <source>Loading…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -107,32 +107,42 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="136"/>
-        <source>Selected time does not exist in this time zone; using %1</source>
+        <location filename="../qml/pages/CompassPage.qml" line="139"/>
+        <source>Selected time does not exist in this time zone; using %1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="156"/>
-        <source>Schedule</source>
+        <location filename="../qml/pages/CompassPage.qml" line="143"/>
+        <source>Selected time occurs twice; using first occurrence %1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="160"/>
-        <source>Sunrise</source>
+        <location filename="../qml/pages/CompassPage.qml" line="146"/>
+        <source>Current instant: %1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/CompassPage.qml" line="167"/>
+        <source>Schedule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/CompassPage.qml" line="171"/>
+        <source>Sunrise</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/CompassPage.qml" line="178"/>
         <source>Sunset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="175"/>
+        <location filename="../qml/pages/CompassPage.qml" line="186"/>
         <source>Solar noon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="205"/>
+        <location filename="../qml/pages/CompassPage.qml" line="216"/>
         <source>Azimuths relative to True North • Offline calculations</source>
         <translation type="unfinished"></translation>
     </message>
