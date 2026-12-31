@@ -28,14 +28,14 @@ TRIPLE="aarch64-unknown-linux-gnu"
 WS="/home/mersdk/ws-rust"
 MANIFEST="$WS/apps/sailfish/rust/Cargo.toml"
 
-echo "== staging workspace sources (preserving target/) =="
-docker exec "$CONTAINER" sh -c "rm -rf $WS/Cargo.toml $WS/Cargo.lock $WS/core $WS/apps && mkdir -p $WS"
+echo "== staging workspace sources (preserving target/ and include/) =="
+docker exec "$CONTAINER" sh -c "rm -rf $WS/Cargo.toml $WS/Cargo.lock $WS/core $WS/apps/sailfish/rust/src $WS/apps/sailfish/rust/Cargo.toml $WS/apps/sailfish/rust/build.rs && mkdir -p $WS"
 tar -C "$REPO_ROOT" \
     --exclude='apps/sailfish/rust/target' \
     --exclude='apps/sailfish/rust/include' \
     -cf - Cargo.toml Cargo.lock core apps/sailfish/rust \
     | docker cp - "$CONTAINER:$WS"
-docker exec "$CONTAINER" sh -c "chown -R mersdk:mersdk $WS/Cargo.toml $WS/Cargo.lock $WS/core $WS/apps"
+docker exec "$CONTAINER" sh -c "chown -R mersdk:mersdk $WS/Cargo.toml $WS/Cargo.lock $WS/core $WS/apps/sailfish/rust && touch $WS/apps/sailfish/rust/build.rs"
 
 if [ "${FETCH_ONLY:-0}" = "1" ]; then
     echo "== fetching crates into engine cache =="
