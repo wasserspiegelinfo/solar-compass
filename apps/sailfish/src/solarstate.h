@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 // Qt-free async request state shared by controller code and host tests.
 struct RequestGate {
@@ -105,5 +106,26 @@ bool live_tick_is_due(int64_t last_refresh_ms, int last_offset_seconds, int64_t 
                       int current_offset_seconds);
 
 bool should_request_day(bool local_date_changed, bool location_changed);
+
+// Cover light-window selection and the UTC instants exposed to QML. Selection
+// uses half-open [start, end) for the current window and the earliest later start
+// for the next window; unavailable or invalid boundaries are ignored.
+struct CoverWindowInput {
+    std::string id;
+    bool available = false;
+    bool hasStart = false;
+    bool hasEnd = false;
+    int64_t startEpochMs = 0;
+    int64_t endEpochMs = 0;
+};
+
+struct CoverWindowSelection {
+    bool found = false;
+    bool current = false;
+    std::string id;
+};
+
+CoverWindowSelection select_cover_window(int64_t selectedEpochMs,
+                                         const std::vector<CoverWindowInput> &windows);
 
 #endif // SOLARSTATE_H

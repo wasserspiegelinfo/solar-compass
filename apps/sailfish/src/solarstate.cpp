@@ -149,6 +149,27 @@ bool should_request_day(bool local_date_changed, bool location_changed) {
     return local_date_changed || location_changed;
 }
 
+CoverWindowSelection select_cover_window(int64_t selectedEpochMs,
+                                         const std::vector<CoverWindowInput> &windows) {
+    CoverWindowSelection next;
+    int64_t nextStart = 0;
+    for (const auto &window : windows) {
+        if (!window.available || !window.hasStart || !window.hasEnd
+            || window.endEpochMs <= window.startEpochMs) {
+            continue;
+        }
+        if (selectedEpochMs >= window.startEpochMs && selectedEpochMs < window.endEpochMs) {
+            return CoverWindowSelection{true, true, window.id};
+        }
+        if (window.startEpochMs > selectedEpochMs
+            && (!next.found || window.startEpochMs < nextStart)) {
+            next = CoverWindowSelection{true, false, window.id};
+            nextStart = window.startEpochMs;
+        }
+    }
+    return next;
+}
+
 void StartupSession::initialize(bool hasValidStoredActive, bool activeNow) {
     required = !hasValidStoredActive;
     pageVisible = false;

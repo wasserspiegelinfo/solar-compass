@@ -215,6 +215,77 @@
     </message>
 </context>
 <context>
+    <name>CoverPage</name>
+    <message>
+        <source>Morning blue hour</source>
+        <translation>Morgendliche blaue Stunde</translation>
+    </message>
+    <message>
+        <source>Morning golden hour</source>
+        <translation>Morgendliche goldene Stunde</translation>
+    </message>
+    <message>
+        <source>Evening golden hour</source>
+        <translation>Abendliche goldene Stunde</translation>
+    </message>
+    <message>
+        <source>Evening blue hour</source>
+        <translation>Abendliche blaue Stunde</translation>
+    </message>
+    <message>
+        <source>Loading schedule…</source>
+        <translation>Zeitplan wird geladen…</translation>
+    </message>
+    <message>
+        <source>Schedule unavailable</source>
+        <translation>Zeitplan nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>Now: %1</source>
+        <translation>Jetzt: %1</translation>
+    </message>
+    <message>
+        <source>Next: %1</source>
+        <translation>Als Nächstes: %1</translation>
+    </message>
+    <message>
+        <source>No light window today</source>
+        <translation>Kein Lichtfenster heute</translation>
+    </message>
+    <message>
+        <source>Solar Compass</source>
+        <translation>Sonnenkompass</translation>
+    </message>
+    <message>
+        <source>Choose a location</source>
+        <translation>Ort auswählen</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>Live</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Ausgewählt</translation>
+    </message>
+    <message>
+        <source>below horizon</source>
+        <translation>unter dem Horizont</translation>
+    </message>
+    <message>
+        <source>above horizon</source>
+        <translation>über dem Horizont</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Wird geladen…</translation>
+    </message>
+    <message>
+        <source>Sun unavailable</source>
+        <translation>Sonnenstand nicht verfügbar</translation>
+    </message>
+</context>
+<context>
     <name>LocationsPage</name>
     <message>
         <source>Location permission denied</source>
