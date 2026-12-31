@@ -424,3 +424,75 @@ fn strict_azimuth_normalization_never_returns_360() {
     assert_eq!(normalize_degrees(-360.0), 0.0);
     assert!(normalize_degrees(-1e-16) < 360.0);
 }
+
+#[test]
+fn dst_transition_day_events_use_correct_offsets() {
+    let berlin = loc("Berlin", 52.52, 13.405, "Europe/Berlin");
+    let snapshot = compute_day(&berlin, date("2026-10-25")).unwrap();
+    assert_eq!(
+        snapshot.day_end_utc_ms - snapshot.day_start_utc_ms,
+        25 * 3_600_000
+    );
+    assert!(snapshot.sunrise.available && snapshot.sunset.available);
+    assert_eq!(snapshot.sunrise.offset_seconds, Some(3600));
+    assert_eq!(snapshot.sunset.offset_seconds, Some(3600));
+    assert_eq!(
+        snapshot.sunrise.local_datetime.unwrap().date(),
+        date("2026-10-25")
+    );
+}
+
+#[test]
+fn event_crossing_matches_fine_independent_scan() {
+    use solar_core::vendor::solunatus::sun::solar_position as vendor_position;
+    use solar_core::vendor::solunatus::Location as VendorLocation;
+
+    let berlin = loc("Berlin", 52.52, 13.405, "Europe/Berlin");
+    let snapshot = compute_day(&berlin, date("2026-03-20")).unwrap();
+    let event_ms = snapshot.sunrise.instant_utc_ms.unwrap();
+    let vloc = VendorLocation {
+        lat: berlin.lat,
+        lon: berlin.lon,
+    };
+    let start = event_ms - 120_000;
+    let end = event_ms + 120_000;
+    let threshold = -0.833;
+    let mut prev_t = start;
+    let mut prev_f = vendor_position(&vloc, &Utc.timestamp_millis_opt(prev_t).single().unwrap())
+        .altitude
+        - threshold;
+    let mut crossing_ms = None;
+    let mut t = start + 10_000;
+    while t <= end {
+        let f = vendor_position(&vloc, &Utc.timestamp_millis_opt(t).single().unwrap()).altitude
+            - threshold;
+        if prev_f < 0.0 && f >= 0.0 {
+            let frac = -prev_f / (f - prev_f);
+            crossing_ms = Some(prev_t + ((t - prev_t) as f64 * frac) as i64);
+            break;
+        }
+        prev_t = t;
+        prev_f = f;
+        t += 10_000;
+    }
+    let crossing_ms = crossing_ms.expect("fine scan found sunrise crossing");
+    assert!(
+        (crossing_ms - event_ms).abs() <= 15_000,
+        "event_ms={event_ms} fine_scan={crossing_ms}"
+    );
+}
+
+#[test]
+fn polar_twilight_has_blue_window_without_sunrise() {
+    let longyearbyen = loc("Longyearbyen", 78.2232, 15.6267, "Arctic/Longyearbyen");
+    let snapshot = compute_day(&longyearbyen, date("2026-02-10")).unwrap();
+    assert!(!snapshot.sunrise.available);
+    assert_eq!(
+        snapshot.sunrise.reason,
+        Some(AvailabilityReason::AlwaysBelow)
+    );
+    assert!(snapshot
+        .windows
+        .iter()
+        .any(|w| w.id == WindowId::MorningBlue && w.available));
+}

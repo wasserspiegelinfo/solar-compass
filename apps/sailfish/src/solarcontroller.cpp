@@ -578,6 +578,9 @@ void SolarController::selectSearchResult(int index) {
     if (index < 0 || index >= m_searchCities.size()) {
         return;
     }
+    if (m_gpsGate.loading || m_gpsSource) {
+        cancelGpsLookup();
+    }
     const CityUiData city = m_searchCities[index];
     QString err;
     QString kind;
@@ -591,6 +594,9 @@ void SolarController::selectSearchResult(int index) {
 void SolarController::selectSavedLocation(int index) {
     if (index < 0 || index >= m_savedList.size()) {
         return;
+    }
+    if (m_gpsGate.loading || m_gpsSource) {
+        cancelGpsLookup();
     }
     const SavedLocationUi loc = m_savedList[index];
     QString err;

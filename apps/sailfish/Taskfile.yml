@@ -116,4 +116,4 @@ tasks:
       - scp {{.ROOT_DIR}}/RPMS/harbour-solarcompass-*.rpm "{{.DEVICE}}:/tmp/harbour-solarcompass.rpm"
       - ssh "{{.DEVICE}}" "echo '$JOLLA_SSH_PASSWORD' | devel-su pkcon install-local -y /tmp/harbour-solarcompass.rpm"
       - ssh "{{.DEVICE}}" "pkill harbour-solarcompass || true"
-      - ssh "{{.DEVICE}}" "invoker --type=silica-qt5 /usr/bin/harbour-solarcompass >/dev/null 2>&1 &"
+      - ssh "{{.DEVICE}}" "invoker -n --type=silica-qt5 /usr/bin/harbour-solarcompass >/dev/null 2>&1"
