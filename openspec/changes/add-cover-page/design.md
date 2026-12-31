@@ -120,6 +120,11 @@ activation snapshot limitation, no KeepAlive, and unchanged
 - [Loading/error state misreported as no light window] -> Apply explicit
   loading/error/no-window precedence and never infer no-window from empty
   `windows` mid-request.
+- [Polar day/night/twilight states] -> Use existing core fixtures (Longyearbyen
+  `2026-06-21` always-above, `2026-12-21` always-below, `2026-02-10` twilight
+  with morning blue only, plus exact-pole `no_daily_extremum`) and verify on
+  device that solstice covers show no-light-window while twilight shows the
+  available blue window and localized main-screen reason labels.
 - [Cover activation hook or reset action starts a timer or foregrounds app] ->
   Guard startup/live state, verify action resets in place without foregrounding,
   and use the existing `live_timer_start` trace to confirm no timer while

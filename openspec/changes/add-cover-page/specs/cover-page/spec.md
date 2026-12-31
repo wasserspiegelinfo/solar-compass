@@ -24,6 +24,14 @@ When a location is resolved, the cover SHALL show the app name, active location 
 - **WHEN** the cover is shown while the day calculation is loading or unavailable
 - **THEN** the cover shows an explicit loading/unavailable label rather than zero or stale sun values
 
+#### Scenario: Polar day and polar night
+- **WHEN** the active location is Longyearbyen and the date is the summer solstice or winter solstice
+- **THEN** the cover shows the sun’s above/below-horizon state for that day and an explicit no-light-window state from the successful unavailable-window schedule
+
+#### Scenario: Polar twilight window
+- **WHEN** the active location is Longyearbyen on a polar-twilight day with an available blue window but no sunrise
+- **THEN** the cover shows that available window normally rather than the no-light-window state
+
 ### Requirement: No-location placeholder
 When `startupLocationRequired` is true, the cover SHALL show a localized placeholder asking the user to choose a location and MUST NOT show Berlin defaults, zeros, or stale sun/window values.
 

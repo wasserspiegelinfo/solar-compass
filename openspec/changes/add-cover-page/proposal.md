@@ -30,8 +30,9 @@ offline/no-extra-permission posture and the existing startup/live-mode rules.
 - Add a `CoverActionList` with a `Jump to Now`/reset action enabled only when the
   location is resolved and the app is scrubbed; verify the theme icon on device.
 - Add real German translations, update README/packaging notes, and verify the cover
-  on the device (with location, no-location startup, live/scrubbed, action, and
-  German locale).
+  on the device (with location, no-location startup, live/scrubbed, action,
+  German locale, and Longyearbyen polar solstice/twilight states plus exact-pole
+  fixtures).
 
 Out of scope: continuous per-minute background updates, `Nemo.KeepAlive`
 scheduling, new persistence, network access, new Sailjail permissions, and
