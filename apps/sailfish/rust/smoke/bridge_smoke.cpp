@@ -43,6 +43,8 @@ int main() {
     check(std::string(now.time.requested_local) == "2026-10-25T02:30:00",
           "local_now wall time");
     check(now.time.offset_seconds == 7200, "local_now earliest occurrence offset");
+    check(now.time.occurrence == LocalOccurrence::AmbiguousFirst,
+          "local_now reports first overlap occurrence");
 
     auto ambiguous = sun_at_local(rust::String("Berlin"), 52.52, 13.405,
                                   rust::String("Europe/Berlin"),
@@ -61,6 +63,12 @@ int main() {
           "explicit instant stays exact");
     check(explicit_time.resolved.offset_seconds == 3600,
           "second overlap occurrence keeps CET offset");
+    check(explicit_time.resolved.occurrence == LocalOccurrence::AmbiguousSecond,
+          "explicit instant reports second overlap occurrence");
+    auto ordinary_time = sun_at_instant(rust::String("Berlin"), 52.52, 13.405,
+                                        rust::String("Europe/Berlin"), 1782028800000LL);
+    check(ordinary_time.ok && ordinary_time.resolved.occurrence == LocalOccurrence::Unique,
+          "ordinary explicit instant reports unique occurrence");
 
     auto search = search_cities(rust::String("Portland"));
     check(search.ok && search.cities.size() >= 2, "Portland search returns duplicates");
