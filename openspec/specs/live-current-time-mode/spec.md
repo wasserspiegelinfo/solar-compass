@@ -6,11 +6,15 @@ Define explicit live current-time mode for the Solar Compass main screen, includ
 ## Requirements
 
 ### Requirement: Explicit live and scrubbed modes
-The app SHALL maintain an explicit live/current-time mode as a distinct state. A fresh app start MUST enter live mode. Any manual slider movement or date selection MUST exit live mode immediately; remaining in scrubbed mode even if the displayed date/time later matches current time. Only Reset to Now or Jump to Now MUST return to live mode.
+The app SHALL maintain an explicit live/current-time mode as a distinct state. A start with a valid stored active location or a completed startup location selection MUST enter live mode; while startup location flow is unresolved, the main dial and live mode MUST NOT start. Any manual slider movement or date selection MUST exit live mode immediately, remaining scrubbed even if the displayed date/time later matches current time. Only Reset to Now or Jump to Now MUST return to live mode.
 
 #### Scenario: Fresh launch is live
-- **WHEN** the app starts and the active location is valid
+- **WHEN** the app starts with a valid stored active location or completes startup location selection
 - **THEN** live mode is active and the selected date/time follows the active location's current local time
+
+#### Scenario: Startup flow delays live mode
+- **WHEN** the app starts without a valid stored active location
+- **THEN** the dedicated startup location flow is shown and the main dial/live mode does not start until the user selects a location or continues with Berlin
 
 #### Scenario: Manual scrub exits live mode
 - **WHEN** the user moves the time slider or picks another date
