@@ -71,3 +71,8 @@ device-install gotchas.
   standard refraction + solar radius (`-0.833°`).
 - Settings live in `QStandardPaths::AppConfigLocation/settings.ini` with active
   and saved keys separate; corrupt saved JSON is preserved until explicit reset.
+- Live current-time mode is session-only: fresh launches start live at the active
+  location's current time and refresh at local minute boundaries (paused while
+  backgrounded, refreshed on resume). Manual slider/date edits switch to scrubbed
+  mode with an inline Reset to Now button; `Jump to Now` in the menu performs the
+  same reset. Scrubbed state is not persisted across app restarts.
