@@ -47,6 +47,8 @@ tasks:
     silent: true
     dir: "{{.REPO_ROOT}}"
     cmds:
+      - rm -rf apps/sailfish/rust/include
+      - touch apps/sailfish/rust/build.rs
       - cargo build -p solar-sailfish-ffi --features ffi-test --locked --offline
       - g++ -std=c++17 -DSOLARCOMPASS_FFI_TEST -I apps/sailfish/rust/include apps/sailfish/rust/smoke/bridge_smoke.cpp target/debug/libsolar_sailfish_ffi.a -ldl -pthread -lrt -lm -o target/debug/bridge_smoke
       - target/debug/bridge_smoke

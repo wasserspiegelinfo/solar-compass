@@ -37,6 +37,7 @@ fn main() {
     .expect("write umbrella header");
 
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-env-changed=CARGO_FEATURE_FFI_TEST");
     println!("cargo:rerun-if-changed=src/lib.rs");
     println!("cargo:rerun-if-changed=src/ffi_test.rs");
 }
