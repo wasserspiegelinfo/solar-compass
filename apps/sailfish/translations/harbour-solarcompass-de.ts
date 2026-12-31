@@ -21,7 +21,7 @@
     </message>
     <message>
         <source>City search covers an embedded gazetteer of about 570 major cities. Matching uses case folding only, without accent folding, so names such as Zürich or São Paulo require accents as written. GPS and saved locations cover any place.</source>
-        <translation>Die Stadtsuche nutzt einen eingebetteten Ortskatalog mit etwa 570 Großstädten. Die Zuordnung unterscheidet nur Groß-/Kleinschreibung und nicht Akzente; Namen wie Zürich oder São Paulo müssen daher wie geschrieben mit Akzenten eingegeben werden. GPS und gespeicherte Orte decken jeden Ort ab.</translation>
+        <translation>Die Stadtsuche nutzt einen eingebetteten Ortskatalog mit etwa 570 Großstädten. Die Zuordnung ignoriert Groß-/Kleinschreibung, aber keine Akzente; Namen wie Zürich oder São Paulo müssen daher wie geschrieben mit Akzenten eingegeben werden. GPS und gespeicherte Orte decken jeden Ort ab.</translation>
     </message>
     <message>
         <source>Version</source>
@@ -57,7 +57,7 @@
     </message>
     <message>
         <source>  - Initial Sailfish Solar Compass MVP with offline solar position, sunrise/sunset bearings, and golden/blue hour windows</source>
-        <translation>  - Erster Sailfish-Sonnenkompass-MVP mit Offline-Sonnenstand, Sonnenauf- und -untergangszeiten und -peilungen sowie goldenen und blauen Stunden</translation>
+        <translation>  - Erster Sailfish-Sonnenkompass-MVP mit Offline-Sonnenstand, Sonnenauf- und -untergangspeilungen sowie goldenen und blauen Stunden</translation>
     </message>
     <message>
         <source>License and attribution</source>
