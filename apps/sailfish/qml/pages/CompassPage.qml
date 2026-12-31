@@ -50,9 +50,10 @@ Page {
             MenuItem {
                 text: qsTr("Switch date")
                 onClicked: {
-                    dateDialog.year = appController.selectedYear
-                    dateDialog.month = appController.selectedMonth
-                    dateDialog.day = appController.selectedDay
+                    // Local noon avoids device-zone conversion around midnight/DST.
+                    dateDialog.date = new Date(appController.selectedYear,
+                                               appController.selectedMonth - 1,
+                                               appController.selectedDay, 12, 0, 0)
                     dateDialog.open()
                 }
             }

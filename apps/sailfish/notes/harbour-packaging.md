@@ -102,4 +102,5 @@ See also: https://docs.sailfishos.org/Develop/Apps/Harbour/
   the app still launched without QML errors (safe Berlin fallback, corrupt saved data
   preserved until explicit reset).
 - QML gotcha found on device: `DatePickerDialog` in `Sailfish.Silica 1.0` has no
-  `title` property; do not set it (dialog header text is not configurable via `title`).
+  `title` property and `year`/`month`/`day` are read-only; set writable `date` to a
+  local-noon JS Date for the initial selection, and read `year`/`month`/`day` on accept.
