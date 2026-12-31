@@ -79,6 +79,7 @@ int main() {
     check(!live_tick_is_due(0, 0, 59000, 0), "early timer callback ignored");
     check(live_tick_is_due(0, 0, 60000, 0), "minute boundary callback due");
     check(!live_tick_is_due(60000, 0, 60000, 0), "duplicate callback ignored");
+    check(live_tick_is_due(60000, 0, 59000, 0), "backward clock jump resynchronizes");
     check(live_tick_is_due(0, 0, 1000, 3600), "offset transition triggers refresh");
     check(should_request_day(true, false), "date rollover requests day");
     check(should_request_day(false, true), "location change requests day");

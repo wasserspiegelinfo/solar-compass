@@ -131,8 +131,12 @@ int64_t live_next_minute_delay_ms(int64_t now_ms, int offset_seconds) {
 
 bool live_tick_is_due(int64_t last_refresh_ms, int last_offset_seconds, int64_t now_ms,
                       int current_offset_seconds) {
-    if (now_ms <= last_refresh_ms) {
+    if (now_ms == last_refresh_ms) {
         return false;
+    }
+    if (now_ms < last_refresh_ms) {
+        // Wall clock jumped backward (NTP/manual adjustment): resynchronize now.
+        return true;
     }
     if (current_offset_seconds != last_offset_seconds) {
         return true;

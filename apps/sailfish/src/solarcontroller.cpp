@@ -634,7 +634,7 @@ void SolarController::applyLiveCurrentEpoch(qint64 epochMs, bool forceDayRequest
     if (liveChanged && !wasLive) {
         emit liveModeChanged();
     }
-    if (forceDayRequest || localDateChanged) {
+    if (should_request_day(localDateChanged, forceDayRequest)) {
         requestDayCompute();
     }
     scheduleLiveTimer(epochMs, now.time.offset_seconds);

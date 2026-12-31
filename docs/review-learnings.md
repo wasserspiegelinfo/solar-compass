@@ -523,3 +523,8 @@ lessons into the plan/specs/tasks, and add new reusable findings after each revi
   occurrence during fall-back). Return occurrence metadata from core and test both
   occurrences plus an ordinary instant so the UI shows offset notices only when
   ambiguous and not all day during live mode.
+
+- **Handle backward wall-clock jumps in live timers:** `now <= lastRefresh`
+  conflates duplicate callbacks with NTP/manual clock adjustments; treat only
+  equality as duplicate and treat `now < lastRefresh` as due so live mode
+  resynchronizes instead of freezing at a future timestamp.
