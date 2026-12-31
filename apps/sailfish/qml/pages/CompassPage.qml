@@ -61,6 +61,10 @@ Page {
                 text: qsTr("Jump to Now")
                 onClicked: appController.resetToNow()
             }
+            MenuItem {
+                text: qsTr("About")
+                onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
+            }
         }
 
         Column {

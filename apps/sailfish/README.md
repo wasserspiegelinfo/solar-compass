@@ -23,11 +23,27 @@ declination in MVP).
 - `qml/` — `CompassPage.qml` (`SilicaFlickable`, `PullDownMenu`, `Slider`,
   schedule `DetailItem`s, `DatePickerDialog`), `StartupLocationPage.qml`
   (initial GPS/search/saved/explicit-Berlin flow), `LocationsPage.qml` (manual
-  GPS/search/saved locations/dialogs), `components/CompassDial.qml` (`Canvas`
-  with cardinal ticks, colored hour wedges, sun indicator, center readout).
+  GPS/search/saved locations/dialogs), `AboutPage.qml` (offline limits,
+  version/package identity, privacy, links, changelog, attribution),
+  `components/CompassDial.qml` (`Canvas` with cardinal ticks, colored hour
+  wedges, sun indicator, center readout).
 - `rpm/`, `icons/`, `translations/`, `harbour-solarcompass.desktop` — Harbour
   package `harbour-solarcompass` v0.1 with `Permissions=Location` only; MIT
-  notices packaged under `/usr/share/harbour-solarcompass/`.
+  `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `LICENSE-SOLUNATUS` packaged under
+  `/usr/share/harbour-solarcompass/`.
+
+## About page and privacy
+
+- The main pull-down menu opens `AboutPage.qml`, which shows the offline/True
+  North scope, ~570-city gazetteer limitation, package identity
+  `harbour-solarcompass 0.1-1`, repository and GitHub Issues links (opened
+  externally without app network access), `0.1-1` changelog, MIT attribution,
+  and privacy notes.
+- Privacy wording matches behavior: calculations are offline with no network,
+  telemetry, or coordinate logging (opt-in startup tracing records events
+  without coordinates); startup may request GPS automatically only when no
+  valid stored active location exists; active/saved locations persist locally
+  in `settings.ini`; GPS assumes the device-configured IANA time zone.
 
 ## GPS-first startup
 
@@ -96,6 +112,10 @@ device-install gotchas.
   standard refraction + solar radius (`-0.833°`).
 - Settings live in `QStandardPaths::AppConfigLocation/settings.ini` with active
   and saved keys separate; corrupt saved JSON is preserved until explicit reset.
+- Release upkeep: update `rpm/harbour-solarcompass.spec` `Version`/`Release` and
+  `%changelog`, then update the package/version identity and changelog text in
+  `qml/pages/AboutPage.qml` to match. Verify the About page against the built
+  RPM during final acceptance.
 - Live current-time mode is session-only: fresh launches start live at the active
   location's current time and refresh at local minute boundaries (paused while
   backgrounded, refreshed on resume). Manual slider/date edits switch to scrubbed

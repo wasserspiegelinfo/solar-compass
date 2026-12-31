@@ -2,6 +2,77 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="de_DE">
 <context>
+    <name>AboutPage</name>
+    <message>
+        <source>About</source>
+        <translation>Über</translation>
+    </message>
+    <message>
+        <source>Offline sun position and photographic light planner</source>
+        <translation>Offline-Sonnenstand und Lichtplaner für Fotografie</translation>
+    </message>
+    <message>
+        <source>Solar Compass shows the sun&apos;s azimuth and elevation, sunrise and sunset times and bearings, and morning/evening blue and golden hour windows for a chosen place and local time. All calculations run offline and azimuths are relative to True North.</source>
+        <translation>Sonnenkompass zeigt den Azimut und die Höhe der Sonne, Sonnenauf- und -untergangszeiten und -peilungen sowie die blauen und goldenen Stunden morgens und abends für einen gewählten Ort und eine lokale Uhrzeit. Alle Berechnungen laufen offline und die Azimute beziehen sich auf Wahr Nord.</translation>
+    </message>
+    <message>
+        <source>Offline limits</source>
+        <translation>Offline-Grenzen</translation>
+    </message>
+    <message>
+        <source>City search covers an embedded gazetteer of about 570 major cities. Matching uses case folding only, without accent folding, so names such as Zürich or São Paulo require accents as written. GPS and saved locations cover any place.</source>
+        <translation>Die Stadtsuche nutzt einen eingebetteten Ortskatalog mit etwa 570 Großstädten. Die Zuordnung ignoriert Groß-/Kleinschreibung, aber keine Akzente; Namen wie Zürich oder São Paulo müssen daher wie geschrieben mit Akzenten eingegeben werden. GPS und gespeicherte Orte decken jeden Ort ab.</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Version</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Paket</translation>
+    </message>
+    <message>
+        <source>Privacy</source>
+        <translation>Datenschutz</translation>
+    </message>
+    <message>
+        <source>Solar Compass calculates offline, with no network access or telemetry, and does not log or transmit coordinates. Optional startup tracing (SOLARCOMPASS_TRACE_STARTUP=1) records startup events without coordinates. When no valid stored active location exists, startup may request a GPS fix automatically. GPS uses the device-configured time zone, which you may need to correct in Sailfish Settings. Active and saved locations are stored only locally in settings.ini.</source>
+        <translation>Sonnenkompass berechnet offline, ohne Netzwerkzugriff oder Telemetrie, und protokolliert oder überträgt keine Koordinaten. Die optionale Startdiagnose (SOLARCOMPASS_TRACE_STARTUP=1) protokolliert Startereignisse ohne Koordinaten. Wenn kein gültiger gespeicherter aktiver Ort vorhanden ist, kann beim Start automatisch eine GPS-Position angefordert werden. GPS verwendet die in den Geräteeinstellungen konfigurierte Zeitzone, die Sie möglicherweise in den Sailfish-Einstellungen korrigieren müssen. Aktive und gespeicherte Orte werden nur lokal in settings.ini gespeichert.</translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>Links</translation>
+    </message>
+    <message>
+        <source>Source code and releases (GitHub)</source>
+        <translation>Quellcode und Veröffentlichungen (GitHub)</translation>
+    </message>
+    <message>
+        <source>Roadmap and feedback (GitHub Issues)</source>
+        <translation>Roadmap und Feedback (GitHub Issues)</translation>
+    </message>
+    <message>
+        <source>Changelog</source>
+        <translation>Änderungsprotokoll</translation>
+    </message>
+    <message>
+        <source>  - Initial Sailfish Solar Compass MVP with offline solar position, sunrise/sunset bearings, and golden/blue hour windows</source>
+        <translation>  - Erster Sailfish-Sonnenkompass-MVP mit Offline-Sonnenstand, Sonnenauf- und -untergangspeilungen sowie goldenen und blauen Stunden</translation>
+    </message>
+    <message>
+        <source>License and attribution</source>
+        <translation>Lizenz und Namensnennung</translation>
+    </message>
+    <message>
+        <source>Solar Compass is released under the MIT License. Copyright (c) 2026 Timo Sulg.</source>
+        <translation>Sonnenkompass wird unter der MIT-Lizenz veröffentlicht. Copyright (c) 2026 Timo Sulg.</translation>
+    </message>
+    <message>
+        <source>Solar position formulas and the embedded city database are a minimal vendored subset of solunatus 0.2.0 (https://github.com/FunKite/solunatus), MIT License, Copyright (c) 2025 Michael A. McLarney. The subset is patched for this project. Full license and notice texts are packaged with the app.</source>
+        <translation>Die Sonnenstandformeln und die eingebettete Städtedatenbank stammen aus einem minimalen, für dieses Projekt angepassten Auszug von solunatus 0.2.0 (https://github.com/FunKite/solunatus), MIT-Lizenz, Copyright (c) 2025 Michael A. McLarney. Die vollständigen Lizenz- und Hinweistexte sind in der App enthalten.</translation>
+    </message>
+</context>
+<context>
     <name>CompassDial</name>
     <message>
         <source>below horizon</source>
@@ -73,6 +144,10 @@
     <message>
         <source>Jump to Now</source>
         <translation>Zum Jetzt springen</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Über</translation>
     </message>
     <message>
         <source>Solar Compass</source>

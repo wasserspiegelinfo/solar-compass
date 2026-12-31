@@ -15,7 +15,7 @@ See `proposal.md` for motivation. Existing conventions that constrain the approa
 **Goals:**
 - Static, offline About page with accurate Solar Compass content and German translations.
 - Menu access from the main screen and packaging of all new files.
-- Complete MIT attribution including a root app `LICENSE` file.
+- Complete MIT attribution including an app-local `apps/sailfish/LICENSE` file.
 - No new permissions, dependencies, C++ controller surface, or network behavior.
 
 **Non-Goals:**

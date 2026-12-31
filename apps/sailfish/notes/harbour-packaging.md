@@ -18,7 +18,9 @@ Architectures: `aarch64`, `armv7hl`, `i486`, `noarch`. MVP supports `aarch64` de
 | main QML | `qml/harbour-solarcompass.qml` |
 | desktop | `harbour-solarcompass.desktop` (`Exec`, `Icon`, `Name`, `[X-Sailjail]`) |
 | icons | `icons/<size>/harbour-solarcompass.png` (86/108/128/172) |
-| translations | `translations/harbour-solarcompass-de.ts` |
+| translations | `translations/harbour-solarcompass.ts`, `translations/harbour-solarcompass-de.ts`, `translations/harbour-solarcompass-de.qm` |
+| app license | `LICENSE` (MIT, packaged as `/usr/share/harbour-solarcompass/LICENSE`) |
+| About identity | `qml/pages/AboutPage.qml` package/version `harbour-solarcompass 0.1-1` and changelog matching spec `Version`/`Release` and `%changelog` |
 | runtime org/app | `setOrganizationName("org.timgluz")`, `setApplicationName("harbour-solarcompass")` set **before** constructing `SolarController` |
 
 `[X-Sailjail]` uses `OrganizationName=org.timgluz`,
@@ -60,9 +62,16 @@ task deploy          # install RPM, kill/relaunch app on device
   fallback: adjust the spec `%setup`/subdirectory or add an explicit archive
   staging step so the nested project builds deterministically, then update these
   notes and task 4.5/7.2.
-- The spec packages `core/THIRD_PARTY_NOTICES.md` and
-  `core/LICENSE-SOLUNATUS` under `%{_datadir}/harbour-solarcompass/` for MIT
+- The spec packages the app `LICENSE` plus `THIRD_PARTY_NOTICES.md` and
+  `LICENSE-SOLUNATUS` (sourced from files in `apps/sailfish/`, the nested
+  archive directory) under `%{_datadir}/harbour-solarcompass/` for MIT
   attribution. Do not add sibling leftovers (`libkeepalive`, `WASSERSPIEGEL_API`).
+- About page release upkeep: bump spec `Version`/`Release` and `%changelog`
+  together with the package/version and changelog text in
+  `qml/pages/AboutPage.qml`; final checks compare the displayed identity and
+  newest highlights with the built RPM. External links use
+  `Qt.openUrlExternally` under `Permissions=Location` only; verify both exact
+  URLs from a normal launcher start of the installed RPM under Sailjail.
 - Qt target is 5.6.3: avoid Qt 5.7+ APIs and cast 64-bit FFI epoch integers to
   `qlonglong` before wrapping in `QVariant`/`QVariantMap`.
 
@@ -206,3 +215,31 @@ screen-reader accessibility activation. Device trace output used
 `SOLARCOMPASS_TRACE_STARTUP=1` with direct `sailjail -- /usr/bin/harbour-solarcompass
 >/tmp/trace.log 2>&1 &`; `qInfo` output was not visible through the invoker/booster
 launch path, so trace uses flushed `stderr`.
+
+## About page build and device checks (2026-12-31)
+
+- `task -d apps/sailfish build` produced `harbour-solarcompass-0.1-1.aarch64.rpm`;
+  `task check` passed Harbour validation and rpmlint with 0 errors/0 warnings.
+  Packaged `/usr/share/harbour-solarcompass/` contains `LICENSE`,
+  `THIRD_PARTY_NOTICES.md`, `LICENSE-SOLUNATUS`, `qml/pages/AboutPage.qml`, and
+  `translations/harbour-solarcompass-de.qm`; packaged desktop keeps
+  `Permissions=Location` only; packaged identity `harbour-solarcompass 0.1-1`
+  and `%changelog` match the About page.
+- `lupdate` updated both tracked catalogs during the build and left them
+  unchanged in the clean tree; German catalog has 0 unfinished entries.
+- Deployed with `task deploy` (via direnv-loaded `JOLLA_SSH_PASSWORD`), launched
+  from the home-screen icon under Sailjail (Base + Location profiles only).
+  Pull-down menu shows `About`; About page renders description, offline limits,
+  `harbour-solarcompass 0.1-1`, privacy, links, changelog, and attribution.
+- Live-mode Back: opened About at 17:30 and returned with the inner back swipe at
+  17:32; main stayed `Live` with current local time and same location.
+- Scrubbed Back: slider set to 08:24 (`Reset to Now` visible), opened About and
+  returned; screenshot was byte-identical with same date/time/location.
+- Links: `Source code and releases (GitHub)` opened the external browser at
+  `github.com/wasserspiegelinfo/solar-compass`; `Roadmap and feedback (GitHub
+  Issues)` opened the repository Issues page, with `Permissions=Location` only.
+- German locale (`LANG=de_DE.UTF-8 LANGUAGE=de` via `sailjail --`) showed `Über`,
+  `Offline-Grenzen`, `Datenschutz`, `Änderungsprotokoll`, and translated
+  attribution/privacy text with no unfinished placeholders.
+- Follow-up issue #23 notes that the minimized app still shows the generic
+  `Default cover` placeholder; no cover page is included in this change.
