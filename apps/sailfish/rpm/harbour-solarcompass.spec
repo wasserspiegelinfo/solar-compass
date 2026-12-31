@@ -34,8 +34,8 @@ hour windows for a selected location and time, fully offline.
 %{__strip} --strip-unneeded %{buildroot}%{_bindir}/%{name}
 
 mkdir -p %{buildroot}%{_datadir}/%{name}
-cp -f core/THIRD_PARTY_NOTICES.md %{buildroot}%{_datadir}/%{name}/THIRD_PARTY_NOTICES.md
-cp -f core/LICENSE-SOLUNATUS %{buildroot}%{_datadir}/%{name}/LICENSE-SOLUNATUS
+cp -f THIRD_PARTY_NOTICES.md %{buildroot}%{_datadir}/%{name}/THIRD_PARTY_NOTICES.md
+cp -f LICENSE-SOLUNATUS %{buildroot}%{_datadir}/%{name}/LICENSE-SOLUNATUS
 
 desktop-file-install --delete-original \
     --dir %{buildroot}%{_datadir}/applications \

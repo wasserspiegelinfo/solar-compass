@@ -20,5 +20,5 @@ Makefile
 moc_*.cpp
 documentation.list
 harbour-solarcompass
-translations/*.qm
+*.qm
 screenshots/
