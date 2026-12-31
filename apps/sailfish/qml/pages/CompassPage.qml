@@ -59,7 +59,7 @@ Page {
             }
             MenuItem {
                 text: qsTr("Jump to Now")
-                onClicked: appController.jumpToNow()
+                onClicked: appController.resetToNow()
             }
         }
 
@@ -140,6 +140,44 @@ Page {
                     color: Theme.primaryColor
                 }
 
+                Item {
+                    id: liveControl
+                    width: parent.width
+                    height: appController.liveMode ? liveRow.height : resetButton.height
+
+                    Row {
+                        id: liveRow
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: appController.liveMode
+                        spacing: Theme.paddingSmall / 2
+
+                        Rectangle {
+                            width: Theme.paddingSmall / 2
+                            height: width
+                            radius: width / 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Theme.highlightColor
+                        }
+
+                        Label {
+                            id: liveText
+                            text: qsTr("Live")
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.highlightColor
+                            Accessible.name: qsTr("Live mode active")
+                        }
+                    }
+
+                    Button {
+                        id: resetButton
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: !appController.liveMode
+                        text: qsTr("Reset to Now")
+                        Accessible.name: qsTr("Reset to Now")
+                        onClicked: appController.resetToNow()
+                    }
+                }
+
                 Slider {
                     id: timeSlider
                     width: parent.width
@@ -149,6 +187,10 @@ Page {
                     value: appController.selectedMinute
                     valueText: ""
                     Accessible.name: qsTr("Time of day")
+                    onDownChanged: {
+                        if (down)
+                            appController.beginManualScrub()
+                    }
                     onValueChanged: {
                         var rounded = Math.round(value)
                         if (rounded !== appController.selectedMinute)
@@ -183,7 +225,7 @@ Page {
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 visible: appController.hasSun
                     && (appController.resolutionKind !== "exact"
-                        || appController.usesExplicitInstant)
+                        || appController.occurrenceKind !== "unique")
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
@@ -196,9 +238,13 @@ Page {
                         ? qsTr("Selected time occurs twice; using first occurrence %1 (%2)")
                             .arg(appController.resolvedLocalTime)
                             .arg(appController.resolvedOffsetText)
-                        : qsTr("Current instant: %1 (%2)")
-                            .arg(appController.resolvedLocalTime)
-                            .arg(appController.resolvedOffsetText)
+                        : appController.occurrenceKind === "ambiguous_second"
+                            ? qsTr("Current time occurs twice; using second occurrence %1 (%2)")
+                                .arg(appController.resolvedLocalTime)
+                                .arg(appController.resolvedOffsetText)
+                            : qsTr("Current time occurs twice; using first occurrence %1 (%2)")
+                                .arg(appController.resolvedLocalTime)
+                                .arg(appController.resolvedOffsetText)
             }
 
             SectionHeader {

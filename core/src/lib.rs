@@ -20,5 +20,5 @@ pub use location::{
 };
 pub use time::{
     local_day_bounds, local_minute_of_day, parse_date, parse_tz, resolve_explicit_instant,
-    resolve_local_minute, ResolvedTime, TimeResolutionKind,
+    resolve_local_minute, LocalOccurrence, ResolvedTime, TimeResolutionKind,
 };

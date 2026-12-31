@@ -142,3 +142,14 @@ in-flight page-exit cancellation paths, and toggling airplane mode on the device
   15-char process name), and verifies the old process exited before launch.
 - Engine scripts create `cross-tools/bin`, chown workspace parent dirs, handle
   `grep` under `pipefail`, and `engine:rust` verifies setup in the engine.
+
+## Live current-time mode device checks (2026-12-31)
+
+Verified on device:
+- Fresh launch enters live mode (`• Live` visible) at active location's current time.
+- Minute timer tick advanced 13:26 → 13:27 and updated sun azimuth/elevation while live.
+- Tapping/dragging slider exits live mode: `Live` hides and inline `Reset to Now` button appears; tapping Reset returns to current time (13:26) with `Live` restored.
+- Background/resume while live refreshed to current time (13:27 → 13:28) with timer paused while inactive.
+- Location change while live (Berlin → Tokyo) jumped to Tokyo's current local date/time (21:28) and schedule with Live retained.
+- Location change while scrubbed (Tokyo → Berlin) preserved selected wall-clock time (14:36), recalculated Berlin schedule, and kept Reset to Now visible.
+- DST occurrence metadata (unique vs first/second overlap) and skipped-date errors are covered by core/FFI host tests; German translation catalog has 0 unfinished entries. Manual device date-flip for DST overlap/German locale was not exercised.

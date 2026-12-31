@@ -5,7 +5,9 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGeoCoordinate>
+#include <QCoreApplication>
 #include <QGeoPositionInfoSource>
+#include <QGuiApplication>
 #include <QStandardPaths>
 #include <QTime>
 #include <QTimeZone>
@@ -79,6 +81,18 @@ QString resolutionKindString(TimeResolutionKind kind) {
         return QStringLiteral("gap_shifted");
     }
     return QStringLiteral("exact");
+}
+
+QString occurrenceKindString(LocalOccurrence occurrence) {
+    switch (occurrence) {
+    case LocalOccurrence::Unique:
+        return QStringLiteral("unique");
+    case LocalOccurrence::AmbiguousFirst:
+        return QStringLiteral("ambiguous_first");
+    case LocalOccurrence::AmbiguousSecond:
+        return QStringLiteral("ambiguous_second");
+    }
+    return QStringLiteral("unique");
 }
 
 QString windowIdString(WindowId id) {
@@ -236,6 +250,7 @@ SolarController::SolarController(QObject *parent) : QObject(parent) {
 }
 
 SolarController::~SolarController() {
+    stopLiveTimer();
     cleanupGps();
 }
 
@@ -303,38 +318,30 @@ void SolarController::initialize() {
     }
     refreshSavedVariants();
 
-    bool timeInitialized = false;
-    const FfiTimeResult localNow =
-        local_now(toRust(m_locationTz), QDateTime::currentMSecsSinceEpoch());
-    if (localNow.ok) {
-        const QString local = fromRust(localNow.time.resolved_local);
-        if (local.size() >= 16) {
-            const QDate parsed = QDate::fromString(local.left(10), QStringLiteral("yyyy-MM-dd"));
-            if (parsed.isValid()) {
-                m_date = parsed;
-                m_minute = qBound(0, local.mid(11, 2).toInt() * 60 + local.mid(14, 2).toInt(), 1439);
-                m_resolvedOffsetText = formatUtcOffset(localNow.time.offset_seconds);
-                timeInitialized = true;
-            }
-        }
+    auto *app = qobject_cast<QGuiApplication *>(QCoreApplication::instance());
+    if (app) {
+        connect(app, &QGuiApplication::applicationStateChanged, this,
+                [this](Qt::ApplicationState state) {
+            onApplicationActiveChanged(state == Qt::ApplicationActive);
+        });
     }
-    if (!timeInitialized) {
-        m_date = QDate::currentDate();
-        const QTime nowTime = QTime::currentTime();
-        m_minute = nowTime.hour() * 60 + nowTime.minute();
-        m_resolvedOffsetText.clear();
-    }
+    m_liveSession.initialize(isApplicationActive());
+    m_date = QDate();
+    m_minute = 0;
     m_explicitInstantActive = false;
     m_timeAdjusted = false;
     m_resolutionKind = QStringLiteral("exact");
-    m_resolvedLocalTime = formatHhMm(m_minute);
+    m_occurrenceKind = QStringLiteral("unique");
+    m_resolvedLocalTime.clear();
+    m_resolvedOffsetText.clear();
     m_hasSun = false;
+    m_lastLiveRefreshMs = 0;
+    m_lastLiveOffsetSeconds = 0;
 
     emit locationChanged();
-    emit dateChanged();
-    emit minuteChanged();
     emit savedChanged();
-    requestDayCompute();
+    applyLiveCurrentEpoch(QDateTime::currentMSecsSinceEpoch(), true);
+    emit liveModeChanged();
 }
 
 bool SolarController::persistState(const QString &name, double lat, double lon,
@@ -408,20 +415,28 @@ bool SolarController::applyActiveLocation(const QString &name, double lat, doubl
         }
     }
 
+    const bool wasLive = m_liveSession.live;
     m_locationName = newName;
     m_locationLat = valid.lat;
     m_locationLon = valid.lon;
     m_locationTz = newTz;
-    m_explicitInstantActive = false;
-    m_hasSun = false;
     clearSearchState();
-    clearDayData();
-    m_dayError.clear();
-    m_dayErrorKind.clear();
     emit locationChanged();
-    emit sunChanged();
-    emit dayChanged();
-    requestDayCompute();
+
+    if (wasLive) {
+        applyLiveCurrentEpoch(QDateTime::currentMSecsSinceEpoch(), true);
+    } else {
+        m_explicitInstantActive = false;
+        m_liveSession.manualScrub();
+        stopLiveTimer();
+        m_hasSun = false;
+        clearDayData();
+        m_dayError.clear();
+        m_dayErrorKind.clear();
+        emit sunChanged();
+        emit dayChanged();
+        requestDayCompute();
+    }
     return true;
 }
 
@@ -514,43 +529,81 @@ void SolarController::updateSunForCurrentState() {
     m_resolutionKind = m_explicitInstantActive
         ? QStringLiteral("exact")
         : resolutionKindString(sun.resolved.kind);
+    m_occurrenceKind = occurrenceKindString(sun.resolved.occurrence);
     m_timeAdjusted = !m_explicitInstantActive
         && sun.resolved.kind != TimeResolutionKind::Exact;
     emit sunChanged();
     emit minuteChanged();
 }
 
-void SolarController::setMinute(int minute) {
-    const int clamped = qBound(0, minute, 1439);
-    if (clamped == m_minute) {
-        return;
-    }
-    m_explicitInstantActive = false;
-    m_minute = clamped;
-    m_dayTracker.setLatestMinute(clamped);
-    emit minuteChanged();
-    updateSunForCurrentState();
+bool SolarController::isApplicationActive() const {
+    auto *app = qobject_cast<QGuiApplication *>(QCoreApplication::instance());
+    return !app || app->applicationState() == Qt::ApplicationActive;
 }
 
-void SolarController::setDateFromPicker(int year, int month, int day) {
-    const QDate date(year, month, day);
-    if (!date.isValid() || date == m_date) {
-        return;
+void SolarController::stopLiveTimer() {
+    if (m_liveTimer) {
+        m_liveTimer->stop();
     }
-    m_explicitInstantActive = false;
-    m_date = date;
-    m_hasSun = false;
-    emit dateChanged();
-    emit sunChanged();
-    requestDayCompute();
+    m_liveSession.setTimerRunning(false);
 }
 
-void SolarController::jumpToNow() {
-    const qint64 epochMs = QDateTime::currentMSecsSinceEpoch();
+void SolarController::scheduleLiveTimer(qint64 nowMs, int offsetSeconds) {
+    if (!m_liveTimer) {
+        m_liveTimer = new QTimer(this);
+        m_liveTimer->setSingleShot(true);
+        m_liveTimer->setTimerType(Qt::PreciseTimer);
+        connect(m_liveTimer, &QTimer::timeout, this, &SolarController::onLiveTimerTimeout);
+    }
+    m_liveTimer->stop();
+    m_liveSession.setTimerRunning(false);
+    if (!m_liveSession.shouldRunTimer()) {
+        return;
+    }
+    const qint64 delay = live_next_minute_delay_ms(nowMs, offsetSeconds);
+    const int delayMs = delay < 1 ? 1 : (delay > 60000 ? 60000 : static_cast<int>(delay));
+    m_liveTimer->start(delayMs);
+    m_liveSession.setTimerRunning(true);
+}
+
+void SolarController::onLiveTimerTimeout() {
+    if (m_liveSession.shouldIgnoreTick()) {
+        return;
+    }
+    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    const FfiTimeResult now = local_now(toRust(m_locationTz), nowMs);
+    if (!now.ok) {
+        scheduleLiveTimer(nowMs, m_lastLiveOffsetSeconds);
+        return;
+    }
+    if (!live_tick_is_due(m_lastLiveRefreshMs, m_lastLiveOffsetSeconds, nowMs,
+                          now.time.offset_seconds)) {
+        scheduleLiveTimer(nowMs, now.time.offset_seconds);
+        return;
+    }
+    applyLiveCurrentEpoch(nowMs, false);
+}
+
+void SolarController::onApplicationActiveChanged(bool active) {
+    if (m_liveSession.appActive == active) {
+        return;
+    }
+    const bool shouldRefresh = m_liveSession.setAppActive(active);
+    if (!active) {
+        stopLiveTimer();
+        return;
+    }
+    if (shouldRefresh) {
+        applyLiveCurrentEpoch(QDateTime::currentMSecsSinceEpoch(), false);
+    }
+}
+
+void SolarController::applyLiveCurrentEpoch(qint64 epochMs, bool forceDayRequest) {
     const FfiTimeResult now = local_now(toRust(m_locationTz), epochMs);
     if (!now.ok) {
         m_dayError = fromRust(now.error_message);
         m_dayErrorKind = errorKindString(now.error_kind);
+        stopLiveTimer();
         emit dayStateChanged();
         return;
     }
@@ -562,16 +615,81 @@ void SolarController::jumpToNow() {
     if (!newDate.isValid()) {
         return;
     }
-    const int hour = local.mid(11, 2).toInt();
-    const int minute = local.mid(14, 2).toInt();
+    const int newMinute =
+        qBound(0, local.mid(11, 2).toInt() * 60 + local.mid(14, 2).toInt(), 1439);
+    const bool wasLive = m_liveSession.live;
+    const bool localDateChanged = newDate != m_date;
+    const bool liveChanged = m_liveSession.resetToLive();
     m_explicitInstantActive = true;
     m_explicitInstantMs = epochMs;
     m_date = newDate;
-    m_minute = qBound(0, hour * 60 + minute, 1439);
-    emit dateChanged();
-    emit minuteChanged();
+    m_minute = newMinute;
+    m_dayTracker.setLatestMinute(newMinute);
+    m_lastLiveRefreshMs = epochMs;
+    m_lastLiveOffsetSeconds = now.time.offset_seconds;
+    if (localDateChanged) {
+        emit dateChanged();
+    }
     updateSunForCurrentState();
+    if (liveChanged && !wasLive) {
+        emit liveModeChanged();
+    }
+    if (should_request_day(localDateChanged, forceDayRequest)) {
+        requestDayCompute();
+    }
+    scheduleLiveTimer(epochMs, now.time.offset_seconds);
+}
+
+bool SolarController::exitLiveForManualEdit() {
+    const bool changed = m_liveSession.manualScrub();
+    stopLiveTimer();
+    m_explicitInstantActive = false;
+    if (changed) {
+        emit liveModeChanged();
+    }
+    return changed;
+}
+
+void SolarController::beginManualScrub() {
+    exitLiveForManualEdit();
+    updateSunForCurrentState();
+}
+
+void SolarController::setMinute(int minute) {
+    const int clamped = qBound(0, minute, 1439);
+    exitLiveForManualEdit();
+    const bool changed = clamped != m_minute;
+    m_minute = clamped;
+    m_dayTracker.setLatestMinute(clamped);
+    if (changed) {
+        emit minuteChanged();
+    }
+    updateSunForCurrentState();
+}
+
+void SolarController::setDateFromPicker(int year, int month, int day) {
+    const QDate date(year, month, day);
+    if (!date.isValid()) {
+        return;
+    }
+    exitLiveForManualEdit();
+    if (date == m_date) {
+        updateSunForCurrentState();
+        return;
+    }
+    m_date = date;
+    m_hasSun = false;
+    emit dateChanged();
+    emit sunChanged();
     requestDayCompute();
+}
+
+void SolarController::resetToNow() {
+    applyLiveCurrentEpoch(QDateTime::currentMSecsSinceEpoch(), true);
+}
+
+void SolarController::jumpToNow() {
+    resetToNow();
 }
 
 void SolarController::clearSearchState() {

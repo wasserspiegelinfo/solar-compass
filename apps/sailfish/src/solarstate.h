@@ -41,4 +41,30 @@ struct DayTracker {
     void setLatestMinute(int minute);
 };
 
+struct LiveSession {
+    bool live = false;
+    bool appActive = false;
+    bool timerRunning = false;
+
+    void initialize(bool activeNow);
+    bool manualScrub();
+    bool resetToLive();
+    bool setAppActive(bool active);
+    bool shouldRunTimer() const;
+    bool shouldIgnoreTick() const;
+    void setTimerRunning(bool running);
+};
+
+// Delay from now_ms to the next local minute boundary using the location's
+// UTC offset in seconds (supports offsets with historical second components).
+int64_t live_next_minute_delay_ms(int64_t now_ms, int offset_seconds);
+
+// Whether a timer callback should publish a live refresh (false for early or
+// duplicate callbacks, true once the next local minute boundary is reached or
+// the offset changed).
+bool live_tick_is_due(int64_t last_refresh_ms, int last_offset_seconds, int64_t now_ms,
+                      int current_offset_seconds);
+
+bool should_request_day(bool local_date_changed, bool location_changed);
+
 #endif // SOLARSTATE_H

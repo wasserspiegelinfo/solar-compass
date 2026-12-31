@@ -499,3 +499,32 @@ lessons into the plan/specs/tasks, and add new reusable findings after each revi
 - **Fresh CI/engine paths need tests:** create directories before `docker cp`, chown
   workspace parents so Cargo can create `target/`, handle `grep` under `pipefail`,
   and check the actual engine toolchain in task preconditions.
+
+## From live current-time mode implementation (2026-12-31)
+
+- **Distinguish manual intent from programmatic updates explicitly:** same-value
+  early returns silently break "any manual edit exits live" behavior. Wire slider
+  press/touch to `beginManualScrub()`, make manual setters exit live even at the
+  same value, and let reset/live updates set fields directly while QML guards
+  equality so programmatic updates never look manual.
+- **Align minute timers using the location's offset, not UTC modulo:** historical
+  offsets can include seconds; compute local milliseconds as `nowMs + offsetSec*1000`
+  for minute-boundary delay, and recheck on timeout so early Qt callbacks reschedule
+  instead of publishing duplicate minutes; ignore queued ticks while inactive.
+- **Read application state before the first show:** `initialize()` runs before
+  `view->show()`; starting a live timer unconditionally there can run while the app
+  is inactive. Initialize session state from the current application state and
+  start/resume on the first active transition.
+- **Avoid duplicate day requests when changing location in live mode:** apply the
+  new location and resolved live date/time first, then issue one day request keyed
+  by the final `(location, date)`; keep scrubbed location changes at one request too.
+- **Carry typed local-occurrence metadata across FFI:** explicit instants are
+  always `Exact` but a wall-clock time can still be ambiguous (first/second
+  occurrence during fall-back). Return occurrence metadata from core and test both
+  occurrences plus an ordinary instant so the UI shows offset notices only when
+  ambiguous and not all day during live mode.
+
+- **Handle backward wall-clock jumps in live timers:** `now <= lastRefresh`
+  conflates duplicate callbacks with NTP/manual clock adjustments; treat only
+  equality as duplicate and treat `now < lastRefresh` as due so live mode
+  resynchronizes instead of freezing at a future timestamp.

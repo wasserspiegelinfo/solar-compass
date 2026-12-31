@@ -74,8 +74,10 @@ class SolarController : public QObject
     Q_PROPERTY(QString resolvedLocalTime READ resolvedLocalTime NOTIFY minuteChanged)
     Q_PROPERTY(QString resolvedOffsetText READ resolvedOffsetText NOTIFY minuteChanged)
     Q_PROPERTY(QString resolutionKind READ resolutionKind NOTIFY minuteChanged)
+    Q_PROPERTY(QString occurrenceKind READ occurrenceKind NOTIFY minuteChanged)
     Q_PROPERTY(bool timeAdjusted READ timeAdjusted NOTIFY minuteChanged)
     Q_PROPERTY(bool usesExplicitInstant READ usesExplicitInstant NOTIFY minuteChanged)
+    Q_PROPERTY(bool liveMode READ liveMode NOTIFY liveModeChanged)
 
     Q_PROPERTY(bool hasSun READ hasSun NOTIFY sunChanged)
     Q_PROPERTY(double sunAzimuth READ sunAzimuth NOTIFY sunChanged)
@@ -131,8 +133,10 @@ public:
     QString resolvedLocalTime() const { return m_resolvedLocalTime; }
     QString resolvedOffsetText() const { return m_resolvedOffsetText; }
     QString resolutionKind() const { return m_resolutionKind; }
+    QString occurrenceKind() const { return m_occurrenceKind; }
     bool timeAdjusted() const { return m_timeAdjusted; }
     bool usesExplicitInstant() const { return m_explicitInstantActive; }
+    bool liveMode() const { return m_liveSession.live; }
 
     bool hasSun() const { return m_hasSun; }
     double sunAzimuth() const { return m_sunAzimuth; }
@@ -170,7 +174,9 @@ public:
 
     Q_INVOKABLE void setMinute(int minute);
     Q_INVOKABLE void setDateFromPicker(int year, int month, int day);
+    Q_INVOKABLE void resetToNow();
     Q_INVOKABLE void jumpToNow();
+    Q_INVOKABLE void beginManualScrub();
 
     Q_INVOKABLE void requestCurrentLocation();
     Q_INVOKABLE void cancelGpsLookup();
@@ -192,6 +198,7 @@ signals:
     void sunChanged();
     void dayChanged();
     void dayStateChanged();
+    void liveModeChanged();
     void savedChanged();
     void searchChanged();
     void gpsChanged();
@@ -216,6 +223,13 @@ private:
     void requestDayCompute();
     void clearDayData();
     void updateSunForCurrentState();
+    void applyLiveCurrentEpoch(qint64 epochMs, bool forceDayRequest);
+    bool exitLiveForManualEdit();
+    bool isApplicationActive() const;
+    void onApplicationActiveChanged(bool active);
+    void scheduleLiveTimer(qint64 nowMs, int offsetSeconds);
+    void stopLiveTimer();
+    void onLiveTimerTimeout();
     void applyDayData(const DayUiData &data);
     void clearSearchState();
 
@@ -236,6 +250,7 @@ private:
     QString m_resolvedLocalTime;
     QString m_resolvedOffsetText;
     QString m_resolutionKind = QStringLiteral("exact");
+    QString m_occurrenceKind = QStringLiteral("unique");
     bool m_timeAdjusted = false;
     bool m_explicitInstantActive = false;
     qint64 m_explicitInstantMs = 0;
@@ -252,6 +267,11 @@ private:
     QString m_dayError;
     QString m_dayErrorKind;
     DayTracker m_dayTracker;
+
+    LiveSession m_liveSession;
+    QTimer *m_liveTimer = nullptr;
+    qint64 m_lastLiveRefreshMs = 0;
+    int m_lastLiveOffsetSeconds = 0;
 
     QString m_savedJson;
     QVector<SavedLocationUi> m_savedList;

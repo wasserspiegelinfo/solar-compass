@@ -69,6 +69,47 @@ int main() {
     check(!day.accept(day5, DayKey{52.52, 13.405, tz, "2026-06-22"}),
           "cancelled day result discarded");
 
+    // Live-session state transitions and minute-boundary timing.
+    check(live_next_minute_delay_ms(0, 0) == 60000, "boundary delay at exact minute");
+    check(live_next_minute_delay_ms(20000, 0) == 40000, "boundary delay mid-minute");
+    check(live_next_minute_delay_ms(20000, 7200) == 40000, "boundary delay with whole-hour offset");
+    check(live_next_minute_delay_ms(20000, 20700) == 40000, "boundary delay with 5:45 offset");
+    check(live_next_minute_delay_ms(20000, 1234) == 6000,
+          "boundary delay with historical second offset");
+    check(!live_tick_is_due(0, 0, 59000, 0), "early timer callback ignored");
+    check(live_tick_is_due(0, 0, 60000, 0), "minute boundary callback due");
+    check(!live_tick_is_due(60000, 0, 60000, 0), "duplicate callback ignored");
+    check(live_tick_is_due(60000, 0, 59000, 0), "backward clock jump resynchronizes");
+    check(live_tick_is_due(0, 0, 1000, 3600), "offset transition triggers refresh");
+    check(should_request_day(true, false), "date rollover requests day");
+    check(should_request_day(false, true), "location change requests day");
+    check(!should_request_day(false, false), "ordinary minute tick does not request day");
+
+    LiveSession live;
+    live.initialize(false);
+    check(live.live && !live.appActive && !live.timerRunning, "inactive startup defers timer");
+    check(live.shouldIgnoreTick(), "inactive tick ignored");
+    check(live.setAppActive(true), "activation while live requests refresh");
+    check(live.timerRunning && live.shouldRunTimer(), "active live timer runs");
+    check(!live.setAppActive(true), "duplicate active transition does not refresh");
+    check(live.setAppActive(false) == false && !live.timerRunning, "background stops timer");
+    check(live.shouldIgnoreTick(), "queued tick while backgrounded ignored");
+
+    check(live.manualScrub(), "manual scrub exits live mode");
+    check(!live.live && !live.timerRunning, "scrubbed mode stops timer");
+    check(!live.manualScrub(), "second manual scrub is not a state change");
+    check(!live.setAppActive(true), "resume while scrubbed does not refresh");
+    check(!live.timerRunning && !live.shouldRunTimer(), "scrubbed timer stays stopped");
+    check(live.resetToLive(), "reset re-enters live mode");
+    check(live.live && live.timerRunning, "reset while active resumes timer");
+    check(!live.resetToLive(), "second reset is not a state change");
+    live.setAppActive(false);
+    check(live.manualScrub(), "scrub while inactive exits live");
+    check(live.resetToLive(), "reset while inactive re-enters live");
+    check(live.live && !live.timerRunning && !live.shouldRunTimer(),
+          "live reset while backgrounded waits");
+    check(live.setAppActive(true), "resume live after background requests refresh");
+
     std::cout << "state smoke OK\n";
     return 0;
 }
