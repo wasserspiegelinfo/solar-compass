@@ -4,17 +4,17 @@
 <context>
     <name>CompassDial</name>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="180"/>
+        <location filename="../qml/components/CompassDial.qml" line="196"/>
         <source>below horizon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="180"/>
+        <location filename="../qml/components/CompassDial.qml" line="196"/>
         <source>above horizon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="187"/>
+        <location filename="../qml/components/CompassDial.qml" line="203"/>
         <source>Loading…</source>
         <translation type="unfinished"></translation>
     </message>
