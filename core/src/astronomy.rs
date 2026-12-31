@@ -136,7 +136,7 @@ fn elevation_at(vloc: &VendorLocation, ms: i64) -> f64 {
     let dt = Utc
         .timestamp_millis_opt(ms)
         .single()
-        .unwrap_or_else(Utc::now);
+        .unwrap_or_else(|| Utc.timestamp_opt(0, 0).single().expect("epoch valid"));
     vendor_solar_position(vloc, &dt).altitude
 }
 
@@ -192,7 +192,7 @@ fn refine_extremum(vloc: &VendorLocation, a: i64, b: i64, maximize: bool) -> (i6
     let mut d = lo + phi * (hi - lo);
     let mut fc = elevation_at(vloc, c.round() as i64);
     let mut fd = elevation_at(vloc, d.round() as i64);
-    for _ in 0..40 {
+    for _ in 0..20 {
         let move_left = if maximize { fc > fd } else { fc < fd };
         if move_left {
             hi = d;
@@ -236,6 +236,23 @@ fn build_points(vloc: &VendorLocation, start_ms: i64, end_ms: i64) -> Vec<(i64, 
             if ei <= eprev && ei <= enext && (ei < eprev || ei < enext) {
                 extrema.push(refine_extremum(vloc, tprev, tnext, false));
             }
+        }
+    }
+    // Also catch extrema lying strictly inside a sampling interval (including
+    // the first/last intervals near local midnight) where no sample is local max/min.
+    for w in samples.windows(2) {
+        let (ta, ea) = w[0];
+        let (tb, eb) = w[1];
+        if tb - ta <= 2_000 {
+            continue;
+        }
+        let (tmax, emax) = refine_extremum(vloc, ta, tb, true);
+        if tmax > ta + 1_000 && tmax < tb - 1_000 && emax > ea + 1e-9 && emax > eb + 1e-9 {
+            extrema.push((tmax, emax));
+        }
+        let (tmin, emin) = refine_extremum(vloc, ta, tb, false);
+        if tmin > ta + 1_000 && tmin < tb - 1_000 && emin < ea - 1e-9 && emin < eb - 1e-9 {
+            extrema.push((tmin, emin));
         }
     }
 
@@ -318,7 +335,7 @@ fn window_reason(
     day_max: f64,
     low: f64,
     high: f64,
-    wrong_half_crossing: bool,
+    crosses_boundary: bool,
 ) -> AvailabilityReason {
     if day_min > high + ELEV_EPS_DEG {
         AvailabilityReason::AlwaysAbove
@@ -330,7 +347,7 @@ fn window_reason(
         || (day_min - high).abs() <= ELEV_EPS_DEG
     {
         AvailabilityReason::Tangent
-    } else if wrong_half_crossing {
+    } else if crosses_boundary {
         AvailabilityReason::CrossesMidnight
     } else {
         AvailabilityReason::NotCrossed
@@ -383,17 +400,20 @@ fn make_window(
         }
     }
 
-    let wrong_half_crossing = start_crossings
-        .iter()
-        .any(|c| c.rising == start_rising && !in_half(c.t))
-        || end_crossings
-            .iter()
-            .any(|c| c.rising == end_rising && !in_half(c.t));
     let low = start_threshold.min(end_threshold);
     let high = start_threshold.max(end_threshold);
+    let first_elev = points.first().map(|p| p.1).unwrap_or(0.0);
+    let last_elev = points.last().map(|p| p.1).unwrap_or(0.0);
+    let crosses_boundary = if morning {
+        // Window started before local day start while sun was inside the band.
+        first_elev > low + ELEV_EPS_DEG && first_elev < high - ELEV_EPS_DEG
+    } else {
+        // Evening window started before day end but has not finished crossing the lower threshold.
+        !start_candidates.is_empty() && last_elev > low + ELEV_EPS_DEG
+    };
     Ok(Window::unavailable(
         id,
-        window_reason(day_min, day_max, low, high, wrong_half_crossing),
+        window_reason(day_min, day_max, low, high, crosses_boundary),
     ))
 }
 

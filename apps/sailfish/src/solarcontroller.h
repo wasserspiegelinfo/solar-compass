@@ -72,8 +72,10 @@ class SolarController : public QObject
     Q_PROPERTY(int selectedMinute READ selectedMinute NOTIFY minuteChanged)
     Q_PROPERTY(QString timeText READ timeText NOTIFY minuteChanged)
     Q_PROPERTY(QString resolvedLocalTime READ resolvedLocalTime NOTIFY minuteChanged)
+    Q_PROPERTY(QString resolvedOffsetText READ resolvedOffsetText NOTIFY minuteChanged)
     Q_PROPERTY(QString resolutionKind READ resolutionKind NOTIFY minuteChanged)
     Q_PROPERTY(bool timeAdjusted READ timeAdjusted NOTIFY minuteChanged)
+    Q_PROPERTY(bool usesExplicitInstant READ usesExplicitInstant NOTIFY minuteChanged)
 
     Q_PROPERTY(bool hasSun READ hasSun NOTIFY sunChanged)
     Q_PROPERTY(double sunAzimuth READ sunAzimuth NOTIFY sunChanged)
@@ -127,8 +129,10 @@ public:
     int selectedMinute() const { return m_minute; }
     QString timeText() const;
     QString resolvedLocalTime() const { return m_resolvedLocalTime; }
+    QString resolvedOffsetText() const { return m_resolvedOffsetText; }
     QString resolutionKind() const { return m_resolutionKind; }
     bool timeAdjusted() const { return m_timeAdjusted; }
+    bool usesExplicitInstant() const { return m_explicitInstantActive; }
 
     bool hasSun() const { return m_hasSun; }
     double sunAzimuth() const { return m_sunAzimuth; }
@@ -173,13 +177,13 @@ public:
 
     Q_INVOKABLE void searchCities(const QString &query);
     Q_INVOKABLE void clearSearch();
-    Q_INVOKABLE void selectSearchResult(int index);
-    Q_INVOKABLE void selectSavedLocation(int index);
+    Q_INVOKABLE bool selectSearchResult(int index);
+    Q_INVOKABLE bool selectSavedLocation(int index);
 
-    Q_INVOKABLE void saveCurrentLocation(const QString &name);
-    Q_INVOKABLE void renameSavedLocation(int index, const QString &newName);
-    Q_INVOKABLE void deleteSavedLocation(int index);
-    Q_INVOKABLE void resetSavedLocations();
+    Q_INVOKABLE bool saveCurrentLocation(const QString &name);
+    Q_INVOKABLE bool renameSavedLocation(int index, const QString &newName);
+    Q_INVOKABLE bool deleteSavedLocation(int index);
+    Q_INVOKABLE bool resetSavedLocations();
 
 signals:
     void locationChanged();
@@ -201,14 +205,11 @@ private:
     };
 
     QString settingsFilePath() const;
-    void loadSettings();
-    bool writeActiveSettings(const QString &name, double lat, double lon, const QString &tz,
-                             QString *error);
+    bool persistState(const QString &name, double lat, double lon, const QString &tz,
+                      const QString &savedJson, QString *error);
     bool applyActiveLocation(const QString &name, double lat, double lon, const QString &tz,
                              QString *error, QString *errorKind, bool persist = true);
     void refreshSavedVariants();
-    bool persistSavedJson(const QString &json, const QVector<SavedLocationUi> &list,
-                          QString *error);
     bool decodeIntoList(const QString &json, QVector<SavedLocationUi> *out,
                         QString *error, QString *errorKind) const;
 
@@ -218,7 +219,6 @@ private:
     void applyDayData(const DayUiData &data);
     void clearSearchState();
 
-    void startGpsRequest();
     void handleGpsPosition(const QGeoPositionInfo &info, quint64 generation);
     void scheduleGpsRetry(quint64 generation);
     void finishGpsWithError(const QString &kind, const QString &message);
@@ -234,6 +234,7 @@ private:
     QDate m_date;
     int m_minute = 0;
     QString m_resolvedLocalTime;
+    QString m_resolvedOffsetText;
     QString m_resolutionKind = QStringLiteral("exact");
     bool m_timeAdjusted = false;
     bool m_explicitInstantActive = false;

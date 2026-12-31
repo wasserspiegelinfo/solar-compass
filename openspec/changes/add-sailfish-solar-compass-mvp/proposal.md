@@ -37,6 +37,11 @@ reused later by Android and iOS apps.
 - Include host-runnable offline Rust tests, a C++/cxx bridge, Sailfish packaging
   (including MIT attribution in the RPM), and a build/deploy Taskfile modeled on
   the sibling `sailfish-app` project.
+- Apply post-review hardening: interval-boundary extrema and grazing regressions,
+  explicit 1900–2100 date range, skipped-date/gap consistency, verified
+  `crosses_midnight` reasons, south-hemisphere counterclockwise wedges, distinct
+  DST gap/overlap/offset UI messages, atomic settings commits, malformed-coordinate
+  fallback, retry on invalid GPS fixes, and robust engine/deploy scripts.
 - Out of scope: magnetic north, moon data, weather, online geocoding, push
   notifications, Android/iOS app implementations, and armv7/i486/emulator package
   builds (MVP targets aarch64 Sailfish devices plus host tests).

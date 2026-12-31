@@ -496,3 +496,121 @@ fn polar_twilight_has_blue_window_without_sunrise() {
         .iter()
         .any(|w| w.id == WindowId::MorningBlue && w.available));
 }
+
+#[test]
+fn independent_berlin_window_and_geometric_elevation_fixtures() {
+    let berlin = loc("Berlin", 52.52, 13.405, "Europe/Berlin");
+    let snapshot = compute_day(&berlin, date("2026-06-21")).unwrap();
+    let expected = [
+        (WindowId::MorningBlue, (3, 53), (4, 13)),
+        (WindowId::MorningGolden, (4, 13), (5, 39)),
+        (WindowId::EveningGolden, (20, 37), (22, 3)),
+        (WindowId::EveningBlue, (22, 3), (22, 23)),
+    ];
+    for (id, (sh, sm), (eh, em)) in expected {
+        let window = snapshot.windows.iter().find(|w| w.id == id).unwrap();
+        assert!(window.available, "{id:?} should be available");
+        let start = window.start.as_ref().unwrap().local_datetime;
+        let end = window.end.as_ref().unwrap().local_datetime;
+        let start_min = start.hour() as f64 * 60.0 + start.minute() as f64;
+        let end_min = end.hour() as f64 * 60.0 + end.minute() as f64;
+        let exp_start = (sh * 60 + sm) as f64;
+        let exp_end = (eh * 60 + em) as f64;
+        assert!(
+            (start_min - exp_start).abs() <= 2.0,
+            "{id:?} start {start} expected {:02}:{:02}",
+            sh,
+            sm
+        );
+        assert!(
+            (end_min - exp_end).abs() <= 2.0,
+            "{id:?} end {end} expected {:02}:{:02}",
+            eh,
+            em
+        );
+    }
+
+    // Independent geometric-elevation checks at solar noon:
+    // equinox Berlin ~90 - 52.52 = ~37.48 deg, solstice Tallinn ~90 - 59.437 + 23.44 = ~54.0 deg.
+    let equinox = compute_day(&berlin, date("2026-03-20")).unwrap();
+    let equinox_noon = equinox.solar_noon.instant_utc_ms.unwrap();
+    let pos = sun_position(&berlin, equinox_noon).unwrap();
+    assert!(
+        (pos.elevation_deg - 37.5).abs() < 0.6,
+        "elevation={}",
+        pos.elevation_deg
+    );
+    assert!(circular_diff(pos.azimuth_deg, 180.0) < 1.0);
+
+    let tallinn = loc("Tallinn", 59.437, 24.7536, "Europe/Tallinn");
+    let tallinn_summer = compute_day(&tallinn, date("2026-06-21")).unwrap();
+    let tallinn_noon_pos =
+        sun_position(&tallinn, tallinn_summer.solar_noon.instant_utc_ms.unwrap()).unwrap();
+    assert!(
+        (tallinn_noon_pos.elevation_deg - 54.0).abs() < 0.6,
+        "elevation={}",
+        tallinn_noon_pos.elevation_deg
+    );
+}
+
+#[test]
+fn grazing_peak_between_midnight_samples_is_found() {
+    let loc = loc("Graze", -67.3950812384, 180.0, "UTC");
+    let snapshot = compute_day(&loc, date("2026-06-21")).unwrap();
+    assert!(snapshot.solar_noon.available);
+    assert!(snapshot.sunrise.available);
+    assert!(snapshot.sunset.available);
+    let sunrise = snapshot.sunrise.instant_utc_ms.unwrap();
+    let sunset = snapshot.sunset.instant_utc_ms.unwrap();
+    let noon = snapshot.solar_noon.instant_utc_ms.unwrap();
+    assert!(sunrise < noon && noon < sunset);
+    assert!(sunset - sunrise < 5 * 60_000);
+}
+
+#[test]
+fn skipped_dates_and_long_gaps_are_resolved_consistently() {
+    let apia = loc("Apia", -13.8333, -171.7667, "Pacific/Apia");
+    assert_eq!(
+        resolve_local_minute("Pacific/Apia", date("2011-12-30"), 23 * 60)
+            .unwrap_err()
+            .kind,
+        ErrorKind::SkippedDate
+    );
+    assert_eq!(
+        sun_position_at_local(&apia, date("2011-12-30"), 12 * 60)
+            .unwrap_err()
+            .kind,
+        ErrorKind::SkippedDate
+    );
+
+    // Antarctica/Vostok 1994-11-01 starts at 07:00 local after a long clock jump.
+    let v = resolve_local_minute("Antarctica/Vostok", date("1994-11-01"), 0).unwrap();
+    assert_eq!(v.kind, TimeResolutionKind::GapShifted);
+    assert_eq!(v.resolved_local.hour(), 7);
+    assert_eq!(v.resolved_local.date(), date("1994-11-01"));
+
+    // Dates outside the supported 1900..2100 range are typed InvalidInput, not Internal.
+    assert_eq!(
+        local_day_bounds("Asia/Manila", date("1844-12-29"))
+            .unwrap_err()
+            .kind,
+        ErrorKind::InvalidInput
+    );
+}
+
+#[test]
+fn crosses_midnight_reason_is_not_used_for_late_but_contained_chains() {
+    let loc = loc("Zero120", 0.0, 120.0, "UTC");
+    let snapshot = compute_day(&loc, date("2026-03-20")).unwrap();
+    assert!(snapshot
+        .windows
+        .iter()
+        .all(|w| w.reason != Some(AvailabilityReason::CrossesMidnight)));
+    assert!(snapshot
+        .windows
+        .iter()
+        .any(|w| w.id == WindowId::EveningGolden && w.available));
+    assert!(snapshot.windows.iter().any(
+        |w| w.id == WindowId::MorningGolden && w.reason == Some(AvailabilityReason::NotCrossed)
+    ));
+}

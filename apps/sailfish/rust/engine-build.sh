@@ -14,7 +14,7 @@ REPO_ROOT="$(cd "$RUST_DIR/../../.." && pwd)"
 
 command -v "$SFDK" >/dev/null || { echo "sfdk not found (set SFDK=... or export PATH)" >&2; exit 1; }
 
-CONTAINER="${CONTAINER:-$(docker ps --format '{{.Names}}' 2>/dev/null | grep '^sailfish-sdk-build-engine' | head -1)}"
+CONTAINER="${CONTAINER:-$(docker ps --format '{{.Names}}' 2>/dev/null | grep '^sailfish-sdk-build-engine' | head -1 || true)}"
 : "${CONTAINER:?could not find the SDK build engine container - is Docker running and the SDK built once?}"
 
 sfdk_exec() { "$SFDK" engine exec sh -c "$1"; }
@@ -35,7 +35,7 @@ tar -C "$REPO_ROOT" \
     --exclude='apps/sailfish/rust/include' \
     -cf - Cargo.toml Cargo.lock core apps/sailfish/rust \
     | docker cp - "$CONTAINER:$WS"
-docker exec "$CONTAINER" sh -c "chown -R mersdk:mersdk $WS/Cargo.toml $WS/Cargo.lock $WS/core $WS/apps/sailfish/rust && touch $WS/apps/sailfish/rust/build.rs"
+docker exec "$CONTAINER" sh -c "chown mersdk:mersdk $WS $WS/apps $WS/apps/sailfish && chown -R mersdk:mersdk $WS/Cargo.toml $WS/Cargo.lock $WS/core $WS/apps/sailfish/rust && touch $WS/apps/sailfish/rust/build.rs"
 
 if [ "${FETCH_ONLY:-0}" = "1" ]; then
     echo "== fetching crates into engine cache =="

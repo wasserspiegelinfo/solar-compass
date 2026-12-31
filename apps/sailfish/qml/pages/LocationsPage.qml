@@ -20,13 +20,13 @@ Page {
     }
 
     function selectCity(index) {
-        appController.selectSearchResult(index)
-        pageStack.pop()
+        if (appController.selectSearchResult(index))
+            pageStack.pop()
     }
 
     function selectSaved(index) {
-        appController.selectSavedLocation(index)
-        pageStack.pop()
+        if (appController.selectSavedLocation(index))
+            pageStack.pop()
     }
 
     function openSaveDialog() {

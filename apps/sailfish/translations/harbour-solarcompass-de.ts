@@ -83,8 +83,16 @@
         <translation>Sonnenzeitplan wird berechnet…</translation>
     </message>
     <message>
-        <source>Selected time does not exist in this time zone; using %1</source>
-        <translation>Die gewählte Zeit existiert in dieser Zeitzone nicht; verwende %1</translation>
+        <source>Selected time does not exist in this time zone; using %1 (%2)</source>
+        <translation>Die gewählte Zeit existiert in dieser Zeitzone nicht; verwende %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Selected time occurs twice; using first occurrence %1 (%2)</source>
+        <translation>Die gewählte Zeit kommt zweimal vor; verwende das erste Vorkommen %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Current instant: %1 (%2)</source>
+        <translation>Aktueller Zeitpunkt: %1 (%2)</translation>
     </message>
     <message>
         <source>Time zone: %1</source>

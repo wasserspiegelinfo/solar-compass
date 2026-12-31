@@ -6,7 +6,7 @@ set -euo pipefail
 SFDK="${SFDK:-sfdk}"
 command -v "$SFDK" >/dev/null || { echo "sfdk not found (set SFDK=... or export PATH)" >&2; exit 1; }
 
-CONTAINER="${CONTAINER:-$(docker ps --format '{{.Names}}' 2>/dev/null | grep '^sailfish-sdk-build-engine' | head -1)}"
+CONTAINER="${CONTAINER:-$(docker ps --format '{{.Names}}' 2>/dev/null | grep '^sailfish-sdk-build-engine' | head -1 || true)}"
 : "${CONTAINER:?could not find the SDK build engine container - is Docker running and the SDK built once?}"
 
 sfdk_exec() { "$SFDK" engine exec sh -c "$1"; }
@@ -27,7 +27,7 @@ echo "== 1/4 installing rustup (mersdk, i686 host toolchain) =="
 if ! sfdk_exec 'test -x "$HOME/.cargo/bin/rustup"'; then
     sfdk_exec 'curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --no-modify-path'
 fi
-sfdk_exec '$HOME/.cargo/bin/rustup toolchain install stable-i686-unknown-linux-gnu --profile minimal 2>/dev/null || true'
+sfdk_exec '$HOME/.cargo/bin/rustup toolchain install stable-i686-unknown-linux-gnu --profile minimal'
 sfdk_exec '$HOME/.cargo/bin/rustup default stable-i686-unknown-linux-gnu'
 
 echo "== 2/4 adding aarch64 target =="
@@ -54,7 +54,7 @@ EOF
 chmod +x "$TMP/bin/"*
 
 docker exec "$CONTAINER" sh -c '
-  mkdir -p /home/mersdk/cross-tools
+  mkdir -p /home/mersdk/cross-tools/bin
   ln -sf '"$CROSS"'/aarch64-meego-linux-gnu-as /home/mersdk/cross-tools/as
   ln -sf '"$CROSS"'/aarch64-meego-linux-gnu-ld /home/mersdk/cross-tools/ld
   chown -R mersdk:mersdk /home/mersdk/cross-tools

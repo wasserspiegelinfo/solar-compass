@@ -10,7 +10,7 @@ apps/sailfish/rust/target/
 apps/sailfish/rust/include/
 
 # build artifacts (qmake + sfdk shadow build)
-rpm/.build*
+apps/sailfish/rpm/.build*
 RPMS/
 .sfdk/
 *.rpm

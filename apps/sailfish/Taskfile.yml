@@ -79,7 +79,7 @@ tasks:
     preconditions:
       - sh: command -v sfdk
         msg: "sfdk not found - install the Sailfish SDK and add it to PATH."
-      - sh: test -x "{{.RUST_DIR}}/engine-setup.sh"
+      - sh: sfdk engine exec test -x /home/mersdk/cross-tools/bin/aarch64-meego-linux-gnu-g++
         msg: "run 'task engine:setup' first"
     cmds:
       - bash "{{.RUST_DIR}}/engine-build.sh"
@@ -115,7 +115,10 @@ tasks:
       - sh: test -n "$JOLLA_SSH_PASSWORD"
         msg: "JOLLA_SSH_PASSWORD not set"
     cmds:
-      - scp {{.ROOT_DIR}}/RPMS/harbour-solarcompass-*.rpm "{{.DEVICE}}:/tmp/harbour-solarcompass.rpm"
-      - ssh "{{.DEVICE}}" "echo '$JOLLA_SSH_PASSWORD' | devel-su pkcon install-local -y /tmp/harbour-solarcompass.rpm"
-      - ssh "{{.DEVICE}}" "pkill harbour-solarcompass || true"
+      - |
+        RPM=$(find {{.ROOT_DIR}}/RPMS -maxdepth 1 -name 'harbour-solarcompass-*.rpm' ! -name '*debug*' | sort -V | tail -1)
+        test -n "$RPM"
+        scp "$RPM" "{{.DEVICE}}:/tmp/harbour-solarcompass.rpm"
+      - printf '%s\n' "$JOLLA_SSH_PASSWORD" | ssh "{{.DEVICE}}" "devel-su pkcon install-local -y /tmp/harbour-solarcompass.rpm"
+      - ssh "{{.DEVICE}}" "pkill -TERM -f '^/usr/bin/harbour-solarcompass' || true; sleep 1; if pgrep -f '^/usr/bin/harbour-solarcompass' >/dev/null; then pkill -KILL -f '^/usr/bin/harbour-solarcompass' || true; pkill -KILL -f '^/usr/bin/sailjail -p harbour-solarcompass' || true; sleep 1; fi; ! pgrep -f '^/usr/bin/harbour-solarcompass' >/dev/null"
       - ssh "{{.DEVICE}}" "invoker -n --type=silica-qt5 /usr/bin/harbour-solarcompass >/dev/null 2>&1"

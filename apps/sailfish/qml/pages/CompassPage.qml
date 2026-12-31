@@ -128,13 +128,24 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: appController.timeAdjusted
+                visible: appController.hasSun
+                    && (appController.resolutionKind !== "exact"
+                        || appController.usesExplicitInstant)
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.highlightColor
-                text: qsTr("Selected time does not exist in this time zone; using %1")
-                    .arg(appController.resolvedLocalTime)
+                text: appController.resolutionKind === "gap_shifted"
+                    ? qsTr("Selected time does not exist in this time zone; using %1 (%2)")
+                        .arg(appController.resolvedLocalTime)
+                        .arg(appController.resolvedOffsetText)
+                    : appController.resolutionKind === "ambiguous_earliest"
+                        ? qsTr("Selected time occurs twice; using first occurrence %1 (%2)")
+                            .arg(appController.resolvedLocalTime)
+                            .arg(appController.resolvedOffsetText)
+                        : qsTr("Current instant: %1 (%2)")
+                            .arg(appController.resolvedLocalTime)
+                            .arg(appController.resolvedOffsetText)
             }
 
             Slider {

@@ -68,3 +68,10 @@
 
 - Archive this change after review/acceptance and sync the capability specs into `openspec/specs/`.
 - Add any reusable findings from implementation/review to `docs/review-learnings.md`.
+
+## 9. Post-review hardening (GPT Sol + OpenCodeReview)
+
+- [ ] 9.1 Harden core astronomy/time: refine extrema inside every sampling interval including midnight boundaries, treat grazing cases correctly, resolve skipped dates/long gaps consistently, restrict supported dates to 1900–2100 with typed InvalidInput, keep `crosses_midnight` only for verified boundary-straddling chains, remove chrono `clock` feature, and add grazing/skipped/gap/independent elevation+window fixtures; verify `cargo test -p solar-core --locked --offline`.
+- [ ] 9.2 Fix QML/C++ UX findings: signed short sweep for counterclockwise southern-hemisphere wedges, distinct gap/ambiguous/explicit DST messages showing UTC offset, QSettings selection failure keeps picker open, initial date/minute in active location zone, atomic temp-INI+rename settings commits, malformed stored coordinates fall back to Berlin, GPS invalid fixes retry, state guards/smoke coverage, and offset/uses-explicit properties; verify `task test`, `task lint`, `task smoke`, `task build`, `task check` and device regression checks for southern-hemisphere wedges/DST notices.
+- [ ] 9.3 Fix build/deploy tooling findings: engine-setup creates cross-tools/bin and fails loudly on rustup errors, engine scripts handle no-container grep under pipefail and chown workspace parents, engine:rust precondition checks engine setup, `.gitignore` covers nested rpm `.build*`, deploy selects latest non-debug RPM, pipes SSH password over stdin, and verifies old process exited via anchored command match; verify `bash -n`, `task -d apps/sailfish --list`, `task engine:rust`, `task build`, `task check`.
+- [ ] 9.4 Update docs and plan artifacts for review fixes (core README supported range/gap/verification rules, packaging notes, review-learnings, specs/design/proposal/tasks) and run `openspec validate add-sailfish-solar-compass-mvp --strict`.

@@ -100,8 +100,9 @@ Taskfile.yml                     # root forwarding tasks (delegates to apps/sail
   can resolve the workspace before the bridge implementation exists. The stub FFI
   crate must not invoke `cxx_build` yet (or host `g++` is documented as a
   prerequisite); the cxx build starts in task 4.1.
-- `solar-core` dependencies: `chrono`, `chrono-tz`, `serde` (derive), `serde_json`.
-  No `solunatus`, `anyhow`, `fuzzy-matcher`, or other runtime crates. The vendored
+- `solar-core` dependencies: `chrono` (`std`, `serde`, no `clock` feature),
+  `chrono-tz`, `serde` (derive), `serde_json`. No `solunatus`, `anyhow`,
+  `fuzzy-matcher`, or other runtime crates. The vendored
   solunatus files are copied as modules under `src/vendor/solunatus/`, keep the
   MIT license text and attribution, and are limited to solar position/units/
   Julian helpers (no moon/calendar/CLI/TUI/network/AI modules). Remove unused
@@ -149,11 +150,14 @@ Taskfile.yml                     # root forwarding tasks (delegates to apps/sail
   (`[utc_midnight(date) - 15h, utc_midnight(date) + 39h]`), using monotonic local
   date refinement rather than assuming midnight exists. If no instant maps to the
   selected civil date, return `ErrorKind::SkippedDate`. Event ordering is compared
-  by UTC instants; local times/offsets are kept for presentation.
+  by UTC instants; local times/offsets are kept for presentation. Supported
+  dates are `1900-01-01..2100-12-31`; outside that range return typed
+  `InvalidInput` (pre-1900 LMT transitions are explicitly out of scope).
 - **Event/window solver:** sample elevation across the exact local-day interval
-  at 5-minute resolution, detect sign changes, and locate/refine all local
-  maxima/minima (golden-section/parabolic refinement) before deciding a threshold
-  is absent. Bracket rising and falling branches separately and bisect to ~1
+  at 5-minute resolution, detect sign changes, and locate/refine local
+  maxima/minima both at sample points and strictly inside every sampling interval
+  (including the first/last intervals near local midnight, golden-section
+  refinement) before deciding a threshold is absent. Bracket rising and falling branches separately and bisect to ~1
   second. Do not assume two crossings exist or that a day-boundary extremum is
   solar noon.
   - Sunrise/sunset threshold: `-0.833°`; include azimuth at each event instant.
@@ -191,9 +195,11 @@ Taskfile.yml                     # root forwarding tasks (delegates to apps/sail
   elevation, `2 min` for event/window times). Exact poles/zenith return finite
   values with `0°` azimuth convention and valid elevation (no NaN/panic).
   Reference fixtures cover cardinal directions, Berlin/Tallinn, equinox/solstice,
-  polar day/night, polar twilight, grazing/short/multiple crossings, one-event
-  days, 25-hour DST and sub-hour transitions, UTC+14/UTC−11, skipped dates, and
-  the day before a skipped date (`Pacific/Apia` 2011-12-29/30).
+  independent geometric-elevation-at-noon and expected photographic-window
+  times, polar day/night, polar twilight, grazing peaks inside midnight sampling
+  intervals, short/multiple crossings, one-event days, 25-hour DST and sub-hour
+  transitions, UTC+14/UTC−11, skipped dates, long clock gaps (Vostok), the day
+  before a skipped date (`Pacific/Apia` 2011-12-29/30), and out-of-range dates.
 
 ### Location, city search, and persistence
 
@@ -213,18 +219,25 @@ Taskfile.yml                     # root forwarding tasks (delegates to apps/sail
   constructing `SolarController`; `SolarController` creates the config directory
   and stores active location under its own keys and saved locations under a
   separate `saved_locations_json` key in
-  `QStandardPaths::AppConfigLocation/settings.ini` (QSettings IniFormat),
-  checking `QSettings::status()` after every `sync()`. Corrupt saved bytes are
-  never silently overwritten: switching locations/active keys leaves them intact,
-  and an explicit confirmed Save/Reset is required before replacing them.
-  Missing/invalid active selection falls back concretely to **Berlin**
-  (`52.52, 13.405`, `Europe/Berlin`), with no stale numeric state.
+  `QStandardPaths::AppConfigLocation/settings.ini` (QSettings IniFormat).
+  All state changes write a complete temp INI (`settings.ini.tmp`) via QSettings,
+  check status, then atomically `rename()` it over `settings.ini` and republish
+  the QSettings reader; a failed write leaves in-memory state untouched and never
+  leaves pending keys that a later sync could apply (active + saved rename commit
+  together). Corrupt saved bytes are never silently overwritten: switching
+  locations/active keys preserves them, and an explicit confirmed Save/Reset is
+  required before replacing them. Missing/malformed/non-numeric/invalid active
+  selection falls back concretely to **Berlin** (`52.52, 13.405`,
+  `Europe/Berlin`), with no stale numeric state. Location selection returns
+  success to QML so the picker stays open on persistence failure. Initial
+  date/minute are computed via `local_now(activeTz, now)` (not device time zone).
 - GPS stays in C++ `Qt Positioning` on the controller's event-loop thread:
   `QGeoPositionInfoSource::requestUpdate()` is already asynchronous and must not
   be moved into `QtConcurrent::run` (workers lack the event loop for signals/
   timers). Accept only valid coordinates with a valid fresh timestamp: reject
   hints older than ~30 s and reject future timestamps beyond a small clock-skew
-  allowance (`timestampMs <= now + skew`). Use an app-owned single-shot ~15 s
+  allowance (`timestampMs <= now + skew`); invalid/missing-coordinate/timestamp
+  fixes also schedule the bounded retry instead of idling until the deadline. Use an app-owned single-shot ~15 s
   deadline; an early provider `updateTimeout` is advisory and triggers a bounded
   re-request after ~500 ms backoff within remaining time (avoids GeoClue
   spinning). Clean up/cancel the source and timer on replacement, leaving
@@ -288,16 +301,25 @@ Taskfile.yml                     # root forwarding tasks (delegates to apps/sail
     date, and visible IANA time zone.
   - `PullDownMenu` with `Select location`, `Switch date`, `Jump to Now`.
   - `CompassDial.qml` (`Canvas`) draws cardinal ticks/letters, four colored arc
-    wedges, radial sun indicator (distinct below-horizon style), and center
-    readout. Canvas `0 rad` points East, so True North `0°` is drawn at
+    wedges, radial sun indicator (distinct below-horizon style drawn with manual
+    dashes because Qt 5.6 Canvas has no `setLineDash`), and center readout.
+    Canvas `0 rad` points East, so True North `0°` is drawn at
     `(azDeg - 90) * Math.PI / 180`; every `onPaint` calls `clearRect` and guards
     `width <= 0 || height <= 0`; call `requestPaint()` on data/geometry/theme
-    changes and handle reversed azimuth/0° wrap without stale pixels.
-  - `Slider` `0..1439`, step 1, `HH:MM` label; DST-gap notice when resolved time
-    differs; manual scrub clears preserved exact instant; horizontal slider drag
-    must not be stolen by vertical flick/pull-down on device.
-  - Schedule summary with `DetailItem`s: sunrise/sunset show `HH:MM · azimuth°`;
-    four windows show time and azimuth ranges; unavailable rows show the reason.
+    changes. Wedge sweep is a short signed wrap in `(-180, 180]` with the arc
+    anticlockwise flag, so southern-hemisphere windows do not wrap ~360° and
+    north crossings work in both directions.
+  - `Slider` `0..1439`, step 1, `HH:MM` label. Time notices branch on
+    resolution kind: gap -> "does not exist; using resolved time (offset)",
+    ambiguous -> "occurs twice; using first occurrence (offset)", explicit
+    Jump-to-Now -> "current instant (offset)" so preserved offset stays visible;
+    manual scrub clears preserved exact instant; horizontal slider drag must not
+    be stolen by vertical flick/pull-down on device.
+  - Schedule summary with `DetailItem`s (`label` property in Silica):
+    sunrise/sunset show `HH:MM · azimuth°`; four windows show time and azimuth
+    ranges; unavailable rows show the reason. Header description shows name,
+    coordinates and date; a separate label shows the visible IANA time zone
+    (avoids truncation on long names).
   - Footer `Label`: `Azimuths relative to True North`.
 - `LocationsPage.qml` (opened by `Select location`): GPS action with progress,
   timeout/error, retry/settings guidance, and enabled Cancel; selecting a city or
@@ -306,8 +328,9 @@ Taskfile.yml                     # root forwarding tasks (delegates to apps/sail
   result list with context; saved list with select/rename/delete; save-current
   name dialog; cancels GPS when page becomes inactive or app backgrounds.
 - `Switch date` uses `DatePickerDialog` from `Sailfish.Silica 1.0` (not a
-  separate `DatePickerDialog 1.0` import) and reads `year`/`month`/`day`
-  properties rather than a device-zone-converted date object.
+  separate `DatePickerDialog 1.0` import). Its `year`/`month`/`day` properties
+  are read-only; set its writable `date` to a local-noon JS Date for initial
+  selection and read `year`/`month`/`day` on accept (no `title` property).
 - Icon-only controls use `Accessible.role: Accessible.Button` and
   `Accessible.onPressAction`. Loading/error UI distinguishes GPS, search, and day
   states; stale results never replace current valid values with zeros.
@@ -320,7 +343,13 @@ Taskfile.yml                     # root forwarding tasks (delegates to apps/sail
 - Workspace staging/build: commit `Cargo.lock`. `engine-build.sh` stages
   `Cargo.toml`, `Cargo.lock`, `core/`, and `apps/sailfish/rust/` into
   `/home/mersdk/ws-rust`, **clearing only those staged sources while preserving
-  `$WS/target`** for incremental builds. Build with
+  `$WS/target`** for incremental builds, and chowns the workspace parent
+  directories (`$WS`, `$WS/apps`, `$WS/apps/sailfish`) as well as staged files so
+  Cargo can create `$WS/target` on fresh engines. `engine-setup.sh` creates
+  `/home/mersdk/cross-tools/bin` before `docker cp` and lets rustup fail loudly;
+  both scripts use `grep ... || true` inside container discovery under
+  `pipefail` so their explicit container-not-found diagnostic runs. `engine:rust`
+  precondition checks the cross wrapper inside the engine. Build with
   `CARGO_TARGET_DIR=/home/mersdk/ws-rust/target`; artifact is
   `$WS/target/aarch64-unknown-linux-gnu/release/libsolar_sailfish_ffi.a`, copied
   back to `apps/sailfish/rust/target/aarch64-unknown-linux-gnu/release/`.
@@ -346,9 +375,12 @@ Taskfile.yml                     # root forwarding tasks (delegates to apps/sail
   cached. `task smoke` builds with `--locked --offline --features ffi-test`
   (linking `-lm`/`-lrt` if needed) and runs host C++ bridge + Qt-free state
   tests. `task build` uses `sfdk build --prepare` from the nested app directory
-  (clean git tree required), `task check` runs after the final RPM is produced,
-  and `task deploy` installs it. After `pkcon install-local`, kill/relaunch the
-  app (single-instance invoker keeps old process); relaunch after any Sailjail
+  (clean git tree required), `task check` runs after the final RPM is produced.
+  `task deploy` selects the latest non-debug RPM explicitly, pipes
+  `JOLLA_SSH_PASSWORD` over stdin (never interpolated into a remote shell
+  string), matches `/usr/bin/harbour-solarcompass` by anchored full command line
+  (process name is truncated to 15 chars), verifies the old process exited before
+  relaunching, and launches with `invoker -n`. Relaunch after any Sailjail
   permission change.
 - qmake target `harbour-solarcompass` (`QT += concurrent positioning`,
   `CONFIG += sailfishapp c++17 exceptions`, `sailfishapp_i18n`); all QML files in
@@ -374,6 +406,8 @@ Taskfile.yml                     # root forwarding tasks (delegates to apps/sail
 - **Vendored city DB is only ~570 major cities, case-fold only** → label as
   offline major-city search, document no accent folding; expansion is a later
   data change.
+- **Historical dates outside 1900..2100** → explicitly unsupported with typed
+  `InvalidInput` error to avoid pre-1900 LMT offset bracket errors.
 - **High-latitude/grazing/multiple crossings and midnight windows** → explicit
   reasons, exact local-day bounds, solar-noon partitioning, earliest valid chains,
   tangency epsilon, and fixture tests; windows crossing local midnight remain

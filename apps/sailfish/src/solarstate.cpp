@@ -9,7 +9,7 @@ uint64_t RequestGate::begin() {
 }
 
 bool RequestGate::isCurrent(uint64_t gen) const {
-    return gen == generation;
+    return gen != 0 && gen == generation;
 }
 
 void RequestGate::finish(uint64_t gen) {
@@ -19,7 +19,7 @@ void RequestGate::finish(uint64_t gen) {
 }
 
 void RequestGate::fail(uint64_t gen, const std::string &kind, const std::string &msg) {
-    if (!isCurrent(gen)) {
+    if (!loading || !isCurrent(gen)) {
         return;
     }
     loading = false;
@@ -30,6 +30,8 @@ void RequestGate::fail(uint64_t gen, const std::string &kind, const std::string 
 void RequestGate::cancel() {
     ++generation;
     loading = false;
+    errorKind.clear();
+    error.clear();
 }
 
 bool operator==(const DayKey &a, const DayKey &b) {
@@ -54,7 +56,7 @@ bool DayTracker::accept(uint64_t gen, const DayKey &key) {
 }
 
 void DayTracker::fail(uint64_t gen, const std::string &kind, const std::string &msg) {
-    if (!gate.isCurrent(gen)) {
+    if (!gate.isCurrent(gen) || !hasPending) {
         return;
     }
     hasPending = false;

@@ -26,6 +26,16 @@ int main() {
     gps.cancel();
     check(!gps.loading && !gps.isCurrent(g), "cancel invalidates in-flight GPS");
 
+    if (RequestGate().isCurrent(0)) {
+        std::cerr << "FAIL: idle gate considers generation 0 current\n";
+        return 1;
+    }
+    RequestGate finished;
+    uint64_t finishedGen = finished.begin();
+    finished.finish(finishedGen);
+    finished.fail(finishedGen, "internal", "late failure");
+    check(finished.error.empty() && !finished.loading, "fail after finish is ignored");
+
     DayTracker day;
     const std::string tz = "Europe/Berlin";
     uint64_t day1 = day.begin(52.52, 13.405, tz, "2026-06-21", 600);
@@ -34,11 +44,17 @@ int main() {
     const DayKey samePlace{52.52, 13.405, tz, "2026-06-21"};
     check(day.accept(day1, samePlace), "day key uses coordinates/timezone/date, not name");
     check(day.latestMinute == 900, "latest slider minute retained across async day result");
+    check(!day.accept(day1, samePlace), "duplicate day accept is rejected");
+    day.fail(day1, "internal", "late failure");
+    check(day.gate.error.empty(), "fail after accepted day is ignored");
 
     uint64_t day2 = day.begin(52.52, 13.405, tz, "2026-06-21", 900);
     uint64_t day3 = day.begin(52.52, 13.405, tz, "2026-06-22", 900);
     check(!day.accept(day2, DayKey{52.52, 13.405, tz, "2026-06-21"}),
           "older day result discarded after date change");
+    check(!day.accept(day3, DayKey{52.52, 13.405, tz, "2026-06-21"}),
+          "mismatched key rejected for current generation");
+    check(day.gate.loading, "mismatched key does not clear loading");
     check(day.accept(day3, DayKey{52.52, 13.405, tz, "2026-06-22"}),
           "current day result accepted");
     check(!day.gate.loading, "day loading cleared on accept");

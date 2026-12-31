@@ -128,3 +128,17 @@ Verified by touch injection and screenshots on device:
 
 Not automated/remaining for manual pass: GPS permission-denied, lookup timeout and
 in-flight page-exit cancellation paths, and toggling airplane mode on the device.
+
+## Review hardening notes (2026-12-31)
+
+- Settings now write a complete temp INI (`settings.ini.tmp`) and atomically
+  rename it over `settings.ini`; active + saved changes commit together, failed
+  writes leave in-memory state unchanged, malformed active coordinates fall back
+  to Berlin, and selecting a location keeps the picker open on write failure.
+- DST notices distinguish spring-forward gaps, fall-back ambiguous times, and
+  Jump to Now explicit instants; each shows the resolved local time and UTC offset.
+- `task deploy` selects the latest non-debug RPM, pipes `JOLLA_SSH_PASSWORD` via
+  stdin, matches `/usr/bin/harbour-solarcompass` by anchored command line (not the
+  15-char process name), and verifies the old process exited before launch.
+- Engine scripts create `cross-tools/bin`, chown workspace parent dirs, handle
+  `grep` under `pipefail`, and `engine:rust` verifies setup in the engine.

@@ -88,15 +88,19 @@ Item {
                 var endDeg = Number(win.endAzimuth)
                 if (!isFinite(startDeg) || !isFinite(endDeg))
                     continue
+                // Choose the short signed sweep so southern-hemisphere arcs do not wrap
+                // almost the full dial; handles crossings of true north in both directions.
+                var delta = endDeg - startDeg
+                while (delta > 180)
+                    delta -= 360
+                while (delta <= -180)
+                    delta += 360
                 var s = degToRad(startDeg)
-                var e = degToRad(endDeg)
-                var sweep = e - s
-                if (sweep <= 0)
-                    sweep += Math.PI * 2
-                var eEnd = s + sweep
+                var eEnd = degToRad(startDeg + delta)
+                var anticlockwise = delta < 0
                 ctx.beginPath()
-                ctx.arc(cx, cy, outer * 0.96, s, eEnd, false)
-                ctx.arc(cx, cy, inner + outer * 0.02, eEnd, s, true)
+                ctx.arc(cx, cy, outer * 0.96, s, eEnd, anticlockwise)
+                ctx.arc(cx, cy, inner + outer * 0.02, eEnd, s, !anticlockwise)
                 ctx.closePath()
                 ctx.globalAlpha = 0.55
                 ctx.fillStyle = windowColor(win.id)

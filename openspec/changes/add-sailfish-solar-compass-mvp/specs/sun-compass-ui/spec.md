@@ -36,6 +36,10 @@ The main screen SHALL display a compass dial with cardinal ticks at True North, 
 - **WHEN** the selected time moves the sun azimuth across `0°/360°` or from evening back to morning, or the Canvas is resized/themed
 - **THEN** the canvas clears and repaints at the correct direction without taking the long way around, crashing on zero size, or leaving stale pixels
 
+#### Scenario: Southern-hemisphere counterclockwise wedge
+- **WHEN** a window's end azimuth is slightly less than its start azimuth (e.g. a 7.5° counterclockwise southern-hemisphere arc)
+- **THEN** the dial draws the short signed counterclockwise wedge rather than wrapping nearly 360° around the dial
+
 ### Requirement: Digital azimuth and elevation readout
 The compass center SHALL show the selected time's sun azimuth and signed geometric elevation in degrees, with one decimal place and degree symbols. The readout MUST update together with the sun indicator when the selected time, date, or location changes.
 
@@ -70,11 +74,15 @@ The UI MUST keep calculations consistent with the resolved instant and MUST surf
 
 #### Scenario: Selected skipped wall-clock time
 - **WHEN** the selected local time falls in a DST spring-forward gap
-- **THEN** the slider remains on the requested minute, the UI shows the adjusted resolved time used for calculations, and it indicates that the wall-clock time was adjusted rather than silently showing a mismatched sun position
+- **THEN** the slider remains on the requested minute, the UI shows the adjusted resolved time and UTC offset used for calculations, and it says the wall clock time does not exist rather than silently showing a mismatched sun position
 
 #### Scenario: Manual scrubbing during a DST overlap
-- **WHEN** the user manually scrubs the slider during the second occurrence of an ambiguous local time
-- **THEN** manual selection uses the earliest occurrence deterministically and any preserved "Jump to Now" exact instant is cleared with visible resolution
+- **WHEN** the user manually scrubs the slider to an ambiguous local time that occurs twice
+- **THEN** manual selection uses the earliest occurrence deterministically, the UI says the time occurs twice and shows the first occurrence plus its UTC offset (not a nonexistent-time warning), and any preserved "Jump to Now" exact instant is cleared
+
+#### Scenario: Jump to Now preserved offset in DST overlap
+- **WHEN** "Jump to Now" lands in the second occurrence of an ambiguous local time
+- **THEN** calculations keep the supplied instant/offset and the UI shows the current instant with its preserved UTC offset
 
 ### Requirement: Schedule summary
 The main screen SHALL show sunrise, sunset, and the four photographic windows as a readable schedule in the active location's local time. Sunrise and sunset MUST show both local time and azimuth (for example `07:42 · 128.3°`); available windows MUST show start/end times and start/end azimuths; unavailable items MUST state why they are unavailable rather than showing blank or zero values.

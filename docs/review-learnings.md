@@ -463,3 +463,39 @@ lessons into the plan/specs/tasks, and add new reusable findings after each revi
 - **QML binding side effects:** clearing controller search results on selection updates the
   results model while the page is popping; use Page-level selection helpers and pop
   immediately after selecting so the page does not remain with stale input.
+
+## From post-implementation reviews (GPT Sol + OpenCodeReview, 2026-12-31)
+
+- **Refine extrema inside every sampling interval, not only at samples:** a narrow
+  grazing peak can sit between two 5-minute samples (including first/last intervals
+  near midnight) where neither sample is a local max/min; missed peaks drop both
+  crossings and solar noon.
+- **Keep date/time resolution consistent across entry points:** `resolve_local_minute`,
+  `sun_position_at_local` and `compute_day` must agree on skipped dates; resolve
+  clock gaps by scanning to the first valid local time (long historical gaps too),
+  and explicitly bound supported dates (1900–2100) with typed errors rather than
+  failing on pre-1900 LMT offsets.
+- **Only claim `crosses_midnight` when the chain straddles the boundary:** being
+  excluded by the solar-noon half-day partition is different from crossing local
+  midnight; verify boundary conditions before choosing the reason, and test the
+  late-but-contained case.
+- **Choose signed short arc sweeps for dial wedges:** `end - start` can be a small
+  negative angle in the southern hemisphere; always normalize to `(-180, 180]` and
+  set Canvas anticlockwise explicitly instead of always adding 360°.
+- **DST UI must distinguish overlap from gap:** `ambiguous_earliest` is not a
+  nonexistent time. Show distinct messages for gap (resolved time + offset),
+  overlap (first occurrence + offset), and explicit Jump-to-Now instant (preserved
+  offset visible).
+- **Persist multi-key state atomically:** write all keys to a temp INI, check
+  `QSettings::status()`, atomically rename, then publish in-memory state; never
+  leave pending writes that a later sync could apply after reporting failure.
+- **Validate stored numeric fields by presence and parse success:** `toDouble()`
+  default `0.0` silently turns malformed coordinates into the Gulf of Guinea; check
+  `contains` + conversion bool before validating/falling back.
+- **Avoid process-name matching in deploy scripts:** Linux truncates `comm` to 15
+  chars; match the anchored full command line, wait for exit, select a single
+  latest non-debug RPM, and pipe secrets over stdin instead of embedding them in
+  remote shell command strings.
+- **Fresh CI/engine paths need tests:** create directories before `docker cp`, chown
+  workspace parents so Cargo can create `target/`, handle `grep` under `pipefail`,
+  and check the actual engine toolchain in task preconditions.
