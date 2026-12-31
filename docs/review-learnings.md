@@ -564,3 +564,8 @@ lessons into the plan/specs/tasks, and add new reusable findings after each revi
 - **Keep German translations in one register:** match the existing catalog's formal
   `Sie` form and shared terminology (for example `Ort wird bestimmt…`, `Sonnenkompass`,
   `Stadtsuche`) when adding new pages/messages.
+
+- **Empty saved-location settings value is not corrupt JSON:** persistence writes an
+  empty `saved_locations_json` value when no saved locations exist; startup decoding must
+  treat an empty/whitespace value as an empty saved list rather than surfacing a corrupt
+  data error after the first saved selection/relaunch.

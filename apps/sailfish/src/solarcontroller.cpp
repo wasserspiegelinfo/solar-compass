@@ -324,12 +324,14 @@ void SolarController::initialize() {
     if (m_settings->contains(QStringLiteral("saved_locations_json"))) {
         const QString raw = m_settings->value(QStringLiteral("saved_locations_json")).toString();
         m_savedJson = raw;
-        QString err;
-        QString kind;
-        if (!decodeIntoList(raw, &m_savedList, &err, &kind)) {
-            m_savedList.clear();
-            m_savedCorrupt = true;
-            m_savedError = err;
+        if (!raw.trimmed().isEmpty()) {
+            QString err;
+            QString kind;
+            if (!decodeIntoList(raw, &m_savedList, &err, &kind)) {
+                m_savedList.clear();
+                m_savedCorrupt = true;
+                m_savedError = err;
+            }
         }
     }
     refreshSavedVariants();
