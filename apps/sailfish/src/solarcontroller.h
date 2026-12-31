@@ -78,7 +78,7 @@ class SolarController : public QObject
     Q_PROPERTY(bool timeAdjusted READ timeAdjusted NOTIFY minuteChanged)
     Q_PROPERTY(bool usesExplicitInstant READ usesExplicitInstant NOTIFY minuteChanged)
     Q_PROPERTY(bool liveMode READ liveMode NOTIFY liveModeChanged)
-    Q_PROPERTY(bool startupLocationRequired READ startupLocationRequired NOTIFY startupLocationChanged)
+    Q_PROPERTY(bool startupLocationRequired READ startupLocationRequired NOTIFY startupLocationRequiredChanged)
     Q_PROPERTY(QString startupError READ startupError NOTIFY startupErrorChanged)
     Q_PROPERTY(QString startupErrorKind READ startupErrorKind NOTIFY startupErrorChanged)
 
@@ -207,7 +207,7 @@ signals:
     void dayChanged();
     void dayStateChanged();
     void liveModeChanged();
-    void startupLocationChanged();
+    void startupLocationRequiredChanged();
     void startupErrorChanged();
     void savedChanged();
     void searchChanged();

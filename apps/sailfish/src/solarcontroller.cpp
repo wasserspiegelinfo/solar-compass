@@ -1,7 +1,6 @@
 #include "solarcontroller.h"
 
 #include <QDateTime>
-#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -367,7 +366,7 @@ void SolarController::initialize() {
         applyLiveCurrentEpoch(QDateTime::currentMSecsSinceEpoch(), true);
         emit liveModeChanged();
     } else {
-        emit startupLocationChanged();
+        emit startupLocationRequiredChanged();
     }
 }
 
@@ -487,7 +486,7 @@ void SolarController::clearStartupError() {
 }
 
 bool SolarController::guardActiveLocationForSavedAction(const QString &message) {
-    if (!m_startup.required) {
+    if (m_startup.canEditSavedLocations()) {
         return true;
     }
     m_savedError = message;
@@ -534,6 +533,15 @@ bool SolarController::completeStartupLocation(const QString &name, double lat, d
     m_locationTz = newTz;
     clearSearchState();
     clearStartupError();
+    if (!m_gpsError.isEmpty() || !m_gpsErrorKind.isEmpty()) {
+        m_gpsError.clear();
+        m_gpsErrorKind.clear();
+        emit gpsChanged();
+    }
+    if (!m_savedCorrupt && !m_savedError.isEmpty()) {
+        m_savedError.clear();
+        emit savedChanged();
+    }
     const bool active = isApplicationActive();
     m_startup.setAppActive(active);
     m_startup.completeStartup(startupSelection, true);
@@ -542,7 +550,7 @@ bool SolarController::completeStartupLocation(const QString &name, double lat, d
     applyLiveCurrentEpoch(QDateTime::currentMSecsSinceEpoch(), true);
     emit locationChanged();
     emit liveModeChanged();
-    emit startupLocationChanged();
+    emit startupLocationRequiredChanged();
     return true;
 }
 
@@ -1168,7 +1176,7 @@ void SolarController::setStartupPageVisible(bool visible) {
         return;
     }
     cancelStartupGpsDispatch();
-    if (m_startup.required && (hadGps || m_startup.gpsPending)) {
+    if (m_startup.required && hadGps) {
         cancelGpsLookup();
     }
 }
@@ -1187,7 +1195,7 @@ bool SolarController::continueWithBerlin() {
 
 void SolarController::finishGpsWithError(const QString &kind, const QString &message) {
     if (m_startup.required) {
-        m_startup.finishGps(m_startup.gpsToken, false);
+        m_startup.cancelGps();
         setStartupError(kind, message);
     }
     m_gpsGate.fail(m_gpsGate.generation, kind.toStdString(), message.toStdString());
@@ -1207,7 +1215,9 @@ void SolarController::requestCurrentLocation() {
 void SolarController::requestCurrentLocationInternal(bool startupAuto) {
     if (m_startup.required) {
         if (!startupAuto) {
-            m_startup.beginManualGps();
+            if (!m_startup.beginManualGps()) {
+                return;
+            }
         } else if (!m_startup.gpsPending) {
             return;
         }

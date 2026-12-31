@@ -71,7 +71,10 @@ struct StartupSession {
     bool appActive = false;
     bool gpsAttempted = false;
     bool gpsPending = false;
+private:
     uint64_t gpsToken = 0;
+public:
+    // Host-test completion model; controller traces actual day/timer events.
     bool liveActive = false;
     int dayRequests = 0;
     int timerStarts = 0;
@@ -86,11 +89,9 @@ struct StartupSession {
     bool cancelGps();
     void setPageVisible(bool visible);
     void setAppActive(bool active);
-    bool finishGps(uint64_t token, bool success);
-    void selectionSupersedesGps();
+    bool finishGps(uint64_t token);
     bool completeStartup(StartupSelection selection, bool persistedOk);
     bool canEditSavedLocations() const { return !required; }
-    bool canSelectSavedLocations() const { return true; }
 };
 
 // Delay from now_ms to the next local minute boundary using the location's

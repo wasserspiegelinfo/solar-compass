@@ -1,3 +1,4 @@
+#include <array>
 #include <cstdlib>
 #include <iostream>
 #include <string>
@@ -117,8 +118,7 @@ int main() {
     check(startup.dayRequests == 0 && startup.timerStarts == 0,
           "startup flow does not request day or start timer before selection");
     check(!startup.shouldAutoStartGps(), "auto GPS waits for startup page visibility");
-    check(startup.canSelectSavedLocations() && !startup.canEditSavedLocations(),
-          "startup saved list is selection-only");
+    check(!startup.canEditSavedLocations(), "startup saved list is selection-only");
     startup.setPageVisible(true);
     check(startup.shouldAutoStartGps(), "visible active startup flow can auto-request GPS");
     uint64_t autoToken = 0;
@@ -128,13 +128,32 @@ int main() {
     check(!startup.shouldAutoStartGps() && !startup.beginAutoGps(),
           "duplicate auto GPS does not start");
     check(startup.isCurrentGps(autoToken), "current GPS token accepted");
-    check(startup.finishGps(autoToken, true) && !startup.gpsPending,
+    check(startup.finishGps(autoToken) && !startup.gpsPending,
           "current GPS completion accepted");
-    check(!startup.finishGps(autoToken, true), "duplicate GPS completion ignored");
+    check(!startup.finishGps(autoToken), "duplicate GPS completion ignored");
+
+    // Manual/auto gating: hidden or inactive startup cannot start GPS.
+    StartupSession gating;
+    gating.initialize(false, true);
+    gating.setPageVisible(true);
+    gating.setAppActive(false);
+    uint64_t ignoredToken = 0;
+    check(!gating.shouldAutoStartGps() && !gating.beginAutoGps(),
+          "inactive startup flow does not auto-request GPS");
+    check(!gating.beginManualGps(&ignoredToken),
+          "inactive startup flow rejects manual GPS start");
+    check(!gating.cancelGps(), "cancel idle GPS reports no pending request");
+    gating.setPageVisible(false);
+    gating.setAppActive(true);
+    check(!gating.shouldAutoStartGps() && !gating.beginManualGps(&ignoredToken),
+          "hidden startup flow rejects manual GPS start");
+    gating.setPageVisible(true);
+    check(gating.shouldAutoStartGps(), "visible active startup flow becomes eligible again");
 
     // Background cancels pending GPS and resume does not auto-request.
     uint64_t bgToken = 0;
-    startup.beginManualGps(&bgToken);
+    check(startup.beginManualGps(&bgToken) && bgToken != 0 && startup.gpsPending,
+          "manual GPS starts before background cancel test");
     startup.setAppActive(false);
     check(!startup.gpsPending && !startup.isCurrentGps(bgToken),
           "background cancels pending startup GPS");
@@ -149,20 +168,35 @@ int main() {
     check(!startup.isCurrentGps(bgToken) && startup.isCurrentGps(retryToken),
           "late GPS result after Retry is rejected");
     uint64_t secondRetry = 0;
-    startup.beginManualGps(&secondRetry);
+    check(startup.beginManualGps(&secondRetry) && secondRetry != retryToken,
+          "competing retry starts another token");
     check(!startup.isCurrentGps(retryToken) && startup.isCurrentGps(secondRetry),
           "competing retry invalidates older GPS result");
 
     // Page exit invalidates pending GPS.
     startup.setPageVisible(false);
-    check(!startup.gpsPending && !startup.isCurrentGps(secondRetry),
+    check(!startup.gpsPending && !startup.isCurrentGps(secondRetry)
+              && !startup.finishGps(secondRetry),
           "page exit cancels pending startup GPS");
     startup.setPageVisible(true);
     uint64_t pageRetry = 0;
-    startup.beginManualGps(&pageRetry);
+    check(startup.beginManualGps(&pageRetry) && startup.gpsPending,
+          "manual GPS starts before page-exit test");
     startup.setPageVisible(false);
-    check(!startup.isCurrentGps(pageRetry), "late fix after page exit ignored");
+    check(!startup.isCurrentGps(pageRetry) && !startup.finishGps(pageRetry),
+          "late fix after page exit ignored");
     startup.setPageVisible(true);
+
+    // Cancel return value and token invalidation.
+    StartupSession cancelGate;
+    cancelGate.initialize(false, true);
+    cancelGate.setPageVisible(true);
+    uint64_t cancelToken = 0;
+    check(cancelGate.beginAutoGps(&cancelToken) && cancelGate.cancelGps(),
+          "cancel reports and invalidates pending GPS");
+    check(!cancelGate.cancelGps() && !cancelGate.isCurrentGps(cancelToken)
+              && !cancelGate.finishGps(cancelToken),
+          "second cancel is idle and old token stays invalid");
 
     // Failed persistence leaves startup unresolved and requests nothing.
     check(!startup.completeStartup(StartupSelection::Berlin, false),
@@ -178,25 +212,42 @@ int main() {
           "successful startup enters live once with one day request/timer");
     check(!startup.completeStartup(StartupSelection::Gps, true),
           "startup completion cannot run twice");
+    check(!startup.beginManualGps(&ignoredToken) && !startup.beginAutoGps(),
+          "completed startup rejects further GPS attempts");
 
     // All selection paths share the completion transition.
-    const StartupSelection selections[] = {
+    const std::array<StartupSelection, 4> selections = {
         StartupSelection::Gps, StartupSelection::Search, StartupSelection::Saved,
         StartupSelection::Berlin};
     for (StartupSelection selection : selections) {
         StartupSession choice;
-        choice.initialize(false, false);
+        choice.initialize(false, true);
         choice.setPageVisible(true);
         uint64_t choiceToken = 0;
-        choice.beginManualGps(&choiceToken);
+        check(choice.beginManualGps(&choiceToken), "selection test starts pending GPS");
         check(choice.completeStartup(selection, true),
               "startup selection choice completes");
-        check(choice.liveActive && choice.dayRequests == 1 && choice.timerStarts == 0,
-              "inactive startup completion enters live without starting timer");
-        choice.setAppActive(true);
-        check(choice.liveActive && !choice.gpsPending && choice.hasCompletedSelection,
-              "completed startup stays resolved after resume");
+        check(!choice.required && choice.liveActive && choice.dayRequests == 1
+                  && choice.timerStarts == 1 && choice.hasCompletedSelection
+                  && choice.lastSelection == selection && !choice.gpsPending
+                  && !choice.isCurrentGps(choiceToken),
+              "selection completion supersedes GPS and records choice exactly once");
+        check(!choice.beginManualGps(&ignoredToken) && !choice.beginAutoGps(),
+              "resolved startup rejects further GPS attempts");
     }
+
+    // Inactive completion enters live without a timer; active resume starts one.
+    StartupSession inactiveChoice;
+    inactiveChoice.initialize(false, false);
+    inactiveChoice.setPageVisible(true);
+    check(inactiveChoice.completeStartup(StartupSelection::Gps, true),
+          "inactive startup completes");
+    check(inactiveChoice.liveActive && inactiveChoice.dayRequests == 1
+              && inactiveChoice.timerStarts == 0,
+          "inactive startup completion does not start timer");
+    inactiveChoice.setAppActive(true);
+    check(inactiveChoice.timerStarts == 1,
+          "resuming completed live startup starts timer once");
 
     // Valid stored location keeps existing live startup behavior.
     StartupSession stored;
@@ -205,6 +256,35 @@ int main() {
               && stored.timerStarts == 1,
           "valid stored active location starts live directly");
     check(stored.canEditSavedLocations(), "stored location allows saved-list edits");
+    uint64_t storedToken = 0;
+    check(!stored.beginManualGps(&storedToken) && !stored.beginAutoGps(),
+          "stored active location does not start startup GPS");
+    StartupSession storedInactive;
+    storedInactive.initialize(true, false);
+    check(!storedInactive.required && storedInactive.liveActive
+              && storedInactive.timerStarts == 0,
+          "valid stored location while inactive defers timer");
+    storedInactive.setAppActive(true);
+    check(storedInactive.timerStarts == 1,
+          "stored location starts timer on first active transition");
+
+    // Re-initialization resets completion state but keeps GPS tokens monotonic.
+    StartupSession reused;
+    reused.initialize(false, true);
+    reused.setPageVisible(true);
+    uint64_t firstToken = 0;
+    check(reused.beginAutoGps(&firstToken), "reused session starts first GPS");
+    check(reused.completeStartup(StartupSelection::Search, true),
+          "reused session completes first startup");
+    reused.initialize(false, true);
+    check(reused.required && !reused.liveActive && !reused.hasCompletedSelection
+              && reused.lastSelection == StartupSelection::Gps && reused.dayRequests == 0
+              && reused.timerStarts == 0,
+          "re-initialization resets startup state");
+    reused.setPageVisible(true);
+    uint64_t secondToken = 0;
+    check(reused.beginAutoGps(&secondToken) && secondToken > firstToken,
+          "re-initialization keeps GPS tokens monotonic");
 
     std::cout << "state smoke OK\n";
     return 0;

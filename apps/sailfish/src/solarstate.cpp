@@ -155,10 +155,10 @@ void StartupSession::initialize(bool hasValidStoredActive, bool activeNow) {
     appActive = activeNow;
     gpsAttempted = false;
     gpsPending = false;
-    gpsToken = 0;
     liveActive = hasValidStoredActive;
     dayRequests = hasValidStoredActive ? 1 : 0;
     timerStarts = (hasValidStoredActive && activeNow) ? 1 : 0;
+    lastSelection = StartupSelection::Gps;
     hasCompletedSelection = false;
 }
 
@@ -180,7 +180,7 @@ bool StartupSession::beginAutoGps(uint64_t *token) {
 }
 
 bool StartupSession::beginManualGps(uint64_t *token) {
-    if (!required) {
+    if (!required || !pageVisible || !appActive) {
         return false;
     }
     gpsAttempted = true;
@@ -211,13 +211,17 @@ void StartupSession::setPageVisible(bool visible) {
 }
 
 void StartupSession::setAppActive(bool active) {
+    const bool wasActive = appActive;
     appActive = active;
     if (!active && gpsPending) {
         cancelGps();
     }
+    if (active && !wasActive && liveActive) {
+        ++timerStarts;
+    }
 }
 
-bool StartupSession::finishGps(uint64_t token, bool /*success*/) {
+bool StartupSession::finishGps(uint64_t token) {
     if (!isCurrentGps(token)) {
         return false;
     }
@@ -225,15 +229,11 @@ bool StartupSession::finishGps(uint64_t token, bool /*success*/) {
     return true;
 }
 
-void StartupSession::selectionSupersedesGps() {
-    cancelGps();
-}
-
 bool StartupSession::completeStartup(StartupSelection selection, bool persistedOk) {
     if (!required || !persistedOk) {
         return false;
     }
-    selectionSupersedesGps();
+    cancelGps();
     required = false;
     liveActive = true;
     lastSelection = selection;
