@@ -1,0 +1,54 @@
+# Proposal
+
+## Why
+
+Issue #23 reports that minimizing Solar Compass shows the generic `Default cover`
+placeholder in the Sailfish cover/app-switcher preview. A real cover should show
+useful at-a-glance solar information at the active location, while respecting the
+offline/no-extra-permission posture and the existing startup/live-mode rules.
+
+## What Changes
+
+- Add `qml/cover/CoverPage.qml` and wire it as the `ApplicationWindow` cover, with
+  the file listed in `harbour-solarcompass.pro` `DISTFILES`.
+- Display app branding, active location name, selected local date/time, live vs
+  scrubbed state, and a sun summary (azimuth/elevation, below-horizon wording, or
+  loading/unavailable state).
+- Derive and display the current or next available photographic light window from
+  `appController.windows` (title, time range/start time, and color cue), or an
+  explicit no-window state.
+- Show a no-location placeholder (“Choose a location”) when
+  `startupLocationRequired` is true; never show Berlin, zeros, or stale values in
+  that state.
+- Add a small `Q_INVOKABLE` controller refresh hook and call it when the cover
+  becomes active: live mode refreshes its current local time/sun snapshot, while
+  scrubbed state is preserved. Do not add KeepAlive/background timers, dependencies,
+  or new Sailjail permissions.
+- Add a `CoverActionList` with a `Jump to Now`/reset action enabled only when the
+  location is resolved and the app is scrubbed; verify the theme icon on device.
+- Add real German translations, update README/packaging notes, and verify the cover
+  on the device (with location, no-location startup, live/scrubbed, action, and
+  German locale).
+
+Out of scope: continuous per-minute background updates, `Nemo.KeepAlive`
+scheduling, new persistence, network access, new Sailjail permissions, and
+changes to solar calculations/core/FFI.
+
+## Capabilities
+
+### New Capabilities
+
+- `cover-page`: Sailfish cover/preview behavior, content, no-location placeholder,
+  activation refresh, live/scrubbed semantics, optional cover action, and
+  localization/packaging constraints.
+
+### Modified Capabilities
+
+- None.
+
+## Impact
+
+- Sailfish app: `qml/harbour-solarcompass.qml` cover wiring, new
+  `qml/cover/CoverPage.qml`, small `SolarController` refresh hook, `DISTFILES`,
+  German translation catalog, README/packaging notes.
+- No Rust core/FFI, settings schema, permissions, or dependency changes.
