@@ -25,12 +25,33 @@ declination in MVP).
   (initial GPS/search/saved/explicit-Berlin flow), `LocationsPage.qml` (manual
   GPS/search/saved locations/dialogs), `AboutPage.qml` (offline limits,
   version/package identity, privacy, links, changelog, attribution),
-  `components/CompassDial.qml` (`Canvas` with cardinal ticks, colored hour
-  wedges, sun indicator, center readout).
+  `cover/CoverPage.qml` (Sailfish cover snapshot), `components/CompassDial.qml`
+  (`Canvas` with cardinal ticks, colored hour wedges, sun indicator, center
+  readout).
 - `rpm/`, `icons/`, `translations/`, `harbour-solarcompass.desktop` — Harbour
   package `harbour-solarcompass` v0.1 with `Permissions=Location` only; MIT
   `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `LICENSE-SOLUNATUS` packaged under
   `/usr/share/harbour-solarcompass/`.
+
+## Sailfish cover
+
+- The minimized cover shows app/location branding, date and local time,
+  Live/Selected state, sun azimuth/elevation or below-horizon wording, and the
+  current/next available photographic light window (selected by UTC instants,
+  current `[start, end)` then earliest later start; `HH:MM` is display only).
+- Cover window states have explicit precedence: loading schedule while
+  `dayLoading`, schedule unavailable while `dayError` is set, then the selected
+  window, otherwise no light window today after a successful calculation.
+- With no resolved startup location the cover shows “Choose a location” and no
+  solar values. On `Cover.Active` it calls `refreshLiveForCover()`: live mode
+  refreshes the current snapshot without starting a timer while minimized, and
+  scrubbed state is preserved. No `Nemo.KeepAlive` job/dependency is used; the
+  snapshot may age while left open, and returning to the app keeps the normal
+  live resume refresh.
+- A `Jump to Now` cover action is enabled only when resolved and scrubbed; it
+  resets in place without foregrounding and keeps the live timer stopped until
+  foreground resume. `Permissions=Location` remains unchanged; the cover is
+  offline and reads only existing controller state.
 
 ## About page and privacy
 
@@ -121,3 +142,6 @@ device-install gotchas.
   backgrounded, refreshed on resume). Manual slider/date edits switch to scrubbed
   mode with an inline Reset to Now button; `Jump to Now` in the menu performs the
   same reset. Scrubbed state is not persisted across app restarts.
+- The cover is an activation-time snapshot with no background timer/KeepAlive;
+  it updates when the cover activates or the app resumes and can age while the
+  cover stays on screen.

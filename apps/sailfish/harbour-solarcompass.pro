@@ -12,6 +12,7 @@ HEADERS += src/solarcontroller.h \
     src/solarstate.h
 
 DISTFILES += qml/harbour-solarcompass.qml \
+    qml/cover/CoverPage.qml \
     qml/pages/AboutPage.qml \
     qml/pages/CompassPage.qml \
     qml/pages/LocationsPage.qml \

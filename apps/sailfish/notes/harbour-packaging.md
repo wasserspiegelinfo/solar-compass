@@ -21,6 +21,7 @@ Architectures: `aarch64`, `armv7hl`, `i486`, `noarch`. MVP supports `aarch64` de
 | translations | `translations/harbour-solarcompass.ts`, `translations/harbour-solarcompass-de.ts`, `translations/harbour-solarcompass-de.qm` |
 | app license | `LICENSE` (MIT, packaged as `/usr/share/harbour-solarcompass/LICENSE`) |
 | About identity | `qml/pages/AboutPage.qml` package/version `harbour-solarcompass 0.1-1` and changelog matching spec `Version`/`Release` and `%changelog` |
+| cover | `qml/cover/CoverPage.qml` wired as `ApplicationWindow.cover` and listed in `DISTFILES` |
 | runtime org/app | `setOrganizationName("org.timgluz")`, `setApplicationName("harbour-solarcompass")` set **before** constructing `SolarController` |
 
 `[X-Sailjail]` uses `OrganizationName=org.timgluz`,
@@ -74,6 +75,20 @@ task deploy          # install RPM, kill/relaunch app on device
   URLs from a normal launcher start of the installed RPM under Sailjail.
 - Qt target is 5.6.3: avoid Qt 5.7+ APIs and cast 64-bit FFI epoch integers to
   `qlonglong` before wrapping in `QVariant`/`QVariantMap`.
+
+## Cover page notes
+
+- `harbour-solarcompass.qml` sets `cover: Qt.resolvedUrl("cover/CoverPage.qml")`.
+  The cover selects light windows by UTC instants (`startEpochMs`/`endEpochMs`
+  and `selectedEpochMs`; current `[start, end)` then earliest later start) via
+  the Qt-free `solarstate` helper and `state_smoke` boundary/DST tests.
+- `Cover.Active` calls `refreshLiveForCover()` for a live snapshot without
+  KeepAlive or a background timer; scrubbed state is preserved. The no-location
+  placeholder precedes all solar content, and loading/error/no-window states are
+  distinct. The reset cover action is enabled only when resolved and scrubbed,
+  resets in place, and keeps the live timer stopped until foreground resume.
+- Keep `Permissions=Location` only; the cover is offline and adds no persistence
+  or runtime dependency.
 
 ## Signing and deploy
 

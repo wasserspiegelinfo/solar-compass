@@ -9,6 +9,7 @@
 #include <QSettings>
 #include <QString>
 #include <QVariantList>
+#include <QVariantMap>
 #include <QVector>
 #include <memory>
 
@@ -35,6 +36,8 @@ struct WindowUiData {
     QString endTime;
     double startAzimuth = 0.0;
     double endAzimuth = 0.0;
+    qint64 startEpochMs = 0;
+    qint64 endEpochMs = 0;
 };
 
 struct DayUiData {
@@ -77,6 +80,8 @@ class SolarController : public QObject
     Q_PROPERTY(QString occurrenceKind READ occurrenceKind NOTIFY minuteChanged)
     Q_PROPERTY(bool timeAdjusted READ timeAdjusted NOTIFY minuteChanged)
     Q_PROPERTY(bool usesExplicitInstant READ usesExplicitInstant NOTIFY minuteChanged)
+    Q_PROPERTY(qlonglong selectedEpochMs READ selectedEpochMs NOTIFY selectedEpochChanged)
+    Q_PROPERTY(QVariantMap coverWindow READ coverWindow NOTIFY coverWindowChanged)
     Q_PROPERTY(bool liveMode READ liveMode NOTIFY liveModeChanged)
     Q_PROPERTY(bool startupLocationRequired READ startupLocationRequired NOTIFY startupLocationRequiredChanged)
     Q_PROPERTY(QString startupError READ startupError NOTIFY startupErrorChanged)
@@ -139,6 +144,8 @@ public:
     QString occurrenceKind() const { return m_occurrenceKind; }
     bool timeAdjusted() const { return m_timeAdjusted; }
     bool usesExplicitInstant() const { return m_explicitInstantActive; }
+    qlonglong selectedEpochMs() const { return static_cast<qlonglong>(m_selectedEpochMs); }
+    QVariantMap coverWindow() const { return m_coverWindow; }
     bool liveMode() const { return m_liveSession.live; }
     bool startupLocationRequired() const { return m_startup.required; }
     QString startupError() const { return m_startupError; }
@@ -183,6 +190,7 @@ public:
     Q_INVOKABLE void resetToNow();
     Q_INVOKABLE void jumpToNow();
     Q_INVOKABLE void beginManualScrub();
+    Q_INVOKABLE void refreshLiveForCover();
 
     Q_INVOKABLE void requestCurrentLocation();
     Q_INVOKABLE void cancelGpsLookup();
@@ -207,6 +215,8 @@ signals:
     void dayChanged();
     void dayStateChanged();
     void liveModeChanged();
+    void selectedEpochChanged();
+    void coverWindowChanged();
     void startupLocationRequiredChanged();
     void startupErrorChanged();
     void savedChanged();
@@ -248,6 +258,7 @@ private:
     void stopLiveTimer();
     void onLiveTimerTimeout();
     void applyDayData(const DayUiData &data);
+    void refreshCoverWindow();
     void clearSearchState();
 
     void handleGpsPosition(const QGeoPositionInfo &info, quint64 generation);
@@ -275,6 +286,8 @@ private:
     bool m_timeAdjusted = false;
     bool m_explicitInstantActive = false;
     qint64 m_explicitInstantMs = 0;
+    qint64 m_selectedEpochMs = 0;
+    QVariantMap m_coverWindow;
 
     bool m_hasSun = false;
     double m_sunAzimuth = 0.0;
@@ -283,6 +296,7 @@ private:
     EventUiData m_sunrise;
     EventUiData m_sunset;
     EventUiData m_solarNoon;
+    QVector<WindowUiData> m_windowData;
     QVariantList m_windows;
     bool m_dayLoading = false;
     QString m_dayError;

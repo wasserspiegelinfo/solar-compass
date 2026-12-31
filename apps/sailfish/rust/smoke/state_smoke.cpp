@@ -286,6 +286,43 @@ int main() {
     check(reused.beginAutoGps(&secondToken) && secondToken > firstToken,
           "re-initialization keeps GPS tokens monotonic");
 
+    // Cover window selection uses half-open UTC intervals and skips invalid data.
+    const int64_t springStart = 1774746000000LL; // 2026-03-29 01:00Z, Berlin DST jump
+    const int64_t springEnd = 1774749600000LL;   // 2026-03-29 02:00Z
+    const int64_t fallStart = 1792888200000LL;   // 2026-10-25 00:30Z, first 02:30 in Berlin
+    const int64_t fallEnd = 1792891800000LL;     // 2026-10-25 01:30Z, second 02:30 in Berlin
+    const std::vector<CoverWindowInput> coverWindows = {
+        {"morning_blue", true, springStart, springEnd},
+        {"morning_golden", false, fallStart, fallEnd},
+        {"evening_golden", true, fallStart, fallEnd},
+        {"broken", true, springEnd, springEnd},
+        {"missing", true, 0, springEnd},
+    };
+    CoverWindowSelection sel = select_cover_window(springStart, coverWindows);
+    check(sel.found && sel.current && sel.id == "morning_blue",
+          "cover window start boundary is current");
+    sel = select_cover_window(springEnd - 1, coverWindows);
+    check(sel.found && sel.current && sel.id == "morning_blue",
+          "cover window just before end is current");
+    sel = select_cover_window(springStart - 1, coverWindows);
+    check(sel.found && !sel.current && sel.id == "morning_blue",
+          "cover window before start selects next window");
+    sel = select_cover_window(springEnd, coverWindows);
+    check(sel.found && !sel.current && sel.id == "evening_golden",
+          "cover window end boundary is excluded and selects next");
+    sel = select_cover_window(fallStart, coverWindows);
+    check(sel.found && sel.current && sel.id == "evening_golden",
+          "cover window fall-back first occurrence is current");
+    sel = select_cover_window(fallEnd - 1, coverWindows);
+    check(sel.found && sel.current && sel.id == "evening_golden",
+          "cover window fall-back second occurrence before end is current");
+    sel = select_cover_window(fallEnd, coverWindows);
+    check(!sel.found, "cover window after final end has no window");
+    sel = select_cover_window(0, {});
+    check(!sel.found, "empty cover window list has no window");
+    sel = select_cover_window(springStart, {{"invalid", true, springEnd, springStart}});
+    check(!sel.found, "cover window invalid boundary is skipped");
+
     std::cout << "state smoke OK\n";
     return 0;
 }
