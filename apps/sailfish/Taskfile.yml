@@ -1,0 +1,124 @@
+# https://taskfile.dev
+version: "3"
+
+vars:
+  RUST_TARGET: aarch64-unknown-linux-gnu
+  RUST_DIR: "{{.ROOT_DIR}}/rust"
+  REPO_ROOT: "{{.ROOT_DIR}}/../.."
+  DEVICE: defaultuser@192.168.2.15
+
+tasks:
+  default:
+    desc: Show available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  deps:
+    desc: Fetch workspace Rust dependencies into the host Cargo cache
+    silent: true
+    cmds:
+      - cargo fetch --manifest-path "{{.REPO_ROOT}}/Cargo.toml"
+
+  test:
+    desc: Run offline Rust workspace tests (run deps first)
+    silent: true
+    dir: "{{.REPO_ROOT}}"
+    cmds:
+      - cargo test --workspace --locked --offline
+
+  lint:
+    desc: Check formatting and clippy offline
+    silent: true
+    dir: "{{.REPO_ROOT}}"
+    cmds:
+      - cargo fmt --all --check
+      - cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+
+  fmt:
+    desc: Auto-format the Rust workspace
+    silent: true
+    dir: "{{.REPO_ROOT}}"
+    cmds:
+      - cargo fmt --all
+
+  smoke:
+    desc: Host C++ bridge + Qt-free state tests (builds FFI with ffi-test)
+    silent: true
+    dir: "{{.REPO_ROOT}}"
+    cmds:
+      - rm -rf apps/sailfish/rust/include
+      - touch apps/sailfish/rust/build.rs
+      - cargo build -p solar-sailfish-ffi --features ffi-test --locked --offline
+      - g++ -std=c++17 -DSOLARCOMPASS_FFI_TEST -I apps/sailfish/rust/include apps/sailfish/rust/smoke/bridge_smoke.cpp target/debug/libsolar_sailfish_ffi.a -ldl -pthread -lrt -lm -o target/debug/bridge_smoke
+      - target/debug/bridge_smoke
+      - g++ -std=c++17 -I apps/sailfish/src apps/sailfish/src/solarstate.cpp apps/sailfish/rust/smoke/state_smoke.cpp -o target/debug/state_smoke
+      - target/debug/state_smoke
+
+  engine:setup:
+    desc: One-time build-engine setup (Rust toolchain + cross wrappers)
+    silent: true
+    preconditions:
+      - sh: command -v sfdk
+        msg: "sfdk not found - install the Sailfish SDK and add it to PATH."
+    cmds:
+      - bash "{{.RUST_DIR}}/engine-setup.sh"
+
+  engine:deps:
+    desc: Warm the SDK engine Cargo cache (network required once)
+    silent: true
+    preconditions:
+      - sh: command -v sfdk
+        msg: "sfdk not found - install the Sailfish SDK and add it to PATH."
+    cmds:
+      - FETCH_ONLY=1 bash "{{.RUST_DIR}}/engine-build.sh"
+
+  engine:rust:
+    desc: Cross-compile the shared core + Sailfish FFI staticlib for aarch64
+    silent: true
+    preconditions:
+      - sh: command -v sfdk
+        msg: "sfdk not found - install the Sailfish SDK and add it to PATH."
+      - sh: sfdk engine exec test -x /home/mersdk/cross-tools/bin/aarch64-meego-linux-gnu-g++
+        msg: "run 'task engine:setup' first"
+    cmds:
+      - bash "{{.RUST_DIR}}/engine-build.sh"
+
+  build:
+    desc: "Build Sailfish RPM via sfdk (commit changes first; clean git tree required)"
+    silent: true
+    preconditions:
+      - sh: command -v sfdk
+        msg: "sfdk not found - install the Sailfish SDK and add it to PATH."
+    deps:
+      - engine:rust
+    cmds:
+      - sfdk build --prepare
+
+  check:
+    desc: Run Harbour + rpmlint quality checks on the RPM
+    silent: true
+    preconditions:
+      - sh: command -v sfdk
+        msg: "sfdk not found - install the Sailfish SDK and add it to PATH."
+    cmds:
+      - sfdk check
+
+  deploy:
+    desc: "Install the built RPM on a phone (default: defaultuser@192.168.2.15)"
+    silent: true
+    preconditions:
+      - sh: test -n "{{.DEVICE}}"
+        msg: "DEVICE is required, e.g. task deploy DEVICE=nemo@192.168.2.15"
+      - sh: test -n "$(find {{.ROOT_DIR}}/RPMS -name '*.rpm' -print -quit 2>/dev/null)"
+        msg: "No RPM found - run 'task build' first."
+      - sh: test -n "$JOLLA_SSH_PASSWORD"
+        msg: "JOLLA_SSH_PASSWORD not set"
+    cmds:
+      - |
+        RPM=$(find {{.ROOT_DIR}}/RPMS -maxdepth 1 -name 'harbour-solarcompass-*.rpm' ! -name '*debug*' | sort -V | tail -1)
+        test -n "$RPM"
+        scp "$RPM" "{{.DEVICE}}:/tmp/harbour-solarcompass.rpm"
+      - printf '%s\n' "$JOLLA_SSH_PASSWORD" | ssh "{{.DEVICE}}" "devel-su pkcon install-local -y /tmp/harbour-solarcompass.rpm"
+      - ssh "{{.DEVICE}}" "pkill -TERM -f '^/usr/bin/harbour-solarcompass' || true; sleep 1; if pgrep -f '^/usr/bin/harbour-solarcompass' >/dev/null; then pkill -KILL -f '^/usr/bin/harbour-solarcompass' || true; pkill -KILL -f '^/usr/bin/sailjail -p harbour-solarcompass' || true; sleep 1; fi; ! pgrep -f '^/usr/bin/harbour-solarcompass' >/dev/null"
+      - ssh "{{.DEVICE}}" "invoker -n --type=silica-qt5 /usr/bin/harbour-solarcompass >/dev/null 2>&1"

@@ -14,8 +14,8 @@ The system SHALL let the user request their current device location with a bound
 - **THEN** the app selects a location with the fix's latitude and longitude, a clear label, and the device's current IANA time zone, and refreshes solar calculations for it
 
 #### Scenario: Stale fix, clock skew, or early provider timeout
-- **WHEN** the provider returns stale data, a timestamp more than a small skew in the future, or reports a timeout before the app deadline
-- **THEN** stale/skewed fixes are rejected and the app retries with bounded backoff (~500 ms) within the remaining ~15 s deadline instead of spinning or hanging
+- **WHEN** the provider returns stale data, invalid coordinates/timestamp, a timestamp more than a small skew in the future, or reports a timeout before the app deadline
+- **THEN** stale/skewed/invalid fixes are rejected and the app retries with bounded backoff (~500 ms) within the remaining ~15 s deadline instead of spinning or hanging
 
 #### Scenario: Permission denied or lookup timeout
 - **WHEN** the user denies location permission or no valid fix arrives before the deadline
@@ -79,8 +79,8 @@ The app SHALL maintain one active location (display name, latitude, longitude, I
 - **THEN** the header, date/time interpretation, sun position, hour windows, and sunrise/sunset bearings all update to the new location and its time zone
 
 #### Scenario: Missing or invalid stored active location
-- **WHEN** the persisted active location is missing or fails validation on startup
-- **THEN** the app falls back to the default Berlin location (`52.52, 13.405`, `Europe/Berlin`) without crashing or displaying stale numeric data
+- **WHEN** the persisted active location is missing, has malformed/non-numeric coordinates, or fails validation on startup
+- **THEN** the app falls back to the default Berlin location (`52.52, 13.405`, `Europe/Berlin`) without silently treating malformed coordinates as `0.0`, crashing, or displaying stale numeric data
 
 #### Scenario: Corrupt saved-location payload
 - **WHEN** stored saved-location JSON fails validation or has an unsupported version
@@ -88,4 +88,8 @@ The app SHALL maintain one active location (display name, latitude, longitude, I
 
 #### Scenario: Failed write preserves state
 - **WHEN** persisting a save, rename, delete, or active-location change fails
-- **THEN** the app reports the failure and retains the previous valid in-memory and persisted state
+- **THEN** the app reports the failure and retains the previous valid in-memory state; all affected active/saved keys are committed together atomically (temp INI + rename) so restart cannot see a half-applied rename/selection
+
+#### Scenario: Selection write failure keeps picker open
+- **WHEN** selecting a city or saved location fails to persist
+- **THEN** the location picker reports the error and stays open instead of popping back to the main screen with an unapplied selection

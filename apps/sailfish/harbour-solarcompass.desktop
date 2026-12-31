@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=harbour-solarcompass
+Exec=harbour-solarcompass
+Name=Solar Compass
+Name[de]=Sonnenkompass
+
+[X-Sailjail]
+OrganizationName=org.timgluz
+ApplicationName=harbour-solarcompass
+Permissions=Location

@@ -1,0 +1,144 @@
+# Harbour packaging and Sailfish build notes
+
+Reference for Sailfish OS (Harbour / Jolla Store) packaging and build constraints.
+
+## RPM file naming
+
+Format: `harbour-NAME-VERSION-RELEASE.ARCHITECTURE.rpm` (max 100 chars).
+`NAME` lowercase `a-z0-9._-`, starts alphanumeric, prefixed `harbour-`.
+`VERSION` digits/dots (`major[.minor][.patch]`); `RELEASE` digits/underscores/dots.
+Architectures: `aarch64`, `armv7hl`, `i486`, `noarch`. MVP supports `aarch64` devices.
+
+## App identity checklist
+
+| What | Where |
+| --- | --- |
+| package name | `rpm/harbour-solarcompass.spec` → `Name: harbour-solarcompass` |
+| binary name | `harbour-solarcompass.pro` → `TARGET = harbour-solarcompass` |
+| main QML | `qml/harbour-solarcompass.qml` |
+| desktop | `harbour-solarcompass.desktop` (`Exec`, `Icon`, `Name`, `[X-Sailjail]`) |
+| icons | `icons/<size>/harbour-solarcompass.png` (86/108/128/172) |
+| translations | `translations/harbour-solarcompass-de.ts` |
+| runtime org/app | `setOrganizationName("org.timgluz")`, `setApplicationName("harbour-solarcompass")` set **before** constructing `SolarController` |
+
+`[X-Sailjail]` uses `OrganizationName=org.timgluz`,
+`ApplicationName=harbour-solarcompass`, `Permissions=Location` only (no `Internet`).
+`Permissions` is semicolon-separated when multiple; `Location` maps to Positioning.
+
+## Build and validation
+
+```sh
+task deps            # host cargo fetch (network once)
+task test            # cargo test --workspace --locked --offline
+task lint            # cargo fmt --check + clippy -D warnings (offline)
+task smoke           # host C++ bridge (ffi-test) + state smoke tests
+task engine:setup    # one-time SDK engine setup (Rust i686 host + aarch64 target + cross wrappers)
+task engine:deps     # optional: warm engine Cargo cache (network once)
+task engine:rust     # cross-build core + FFI staticlib for aarch64
+task build           # sfdk build --prepare (clean git tree; commit first)
+task check           # sfdk check (Harbour + rpmlint) after final RPM build
+task deploy          # install RPM, kill/relaunch app on device
+```
+
+- `engine-build.sh` stages `Cargo.toml`, `Cargo.lock`, `core/`, and
+  `apps/sailfish/rust/` into `/home/mersdk/ws-rust`, **preserving `$WS/target`**.
+  It builds with `CARGO_TARGET_DIR=$WS/target` and copies
+  `$WS/target/aarch64-unknown-linux-gnu/release/libsolar_sailfish_ffi.a` to
+  `apps/sailfish/rust/target/aarch64-unknown-linux-gnu/release/` and
+  `$WS/apps/sailfish/rust/include` (generated from
+  `solar-sailfish-ffi/src/lib.rs.h`) to `apps/sailfish/rust/include/`.
+- First engine build may fetch crates inside the engine; run `task engine:deps`
+  once if you want to keep later builds offline-friendly.
+- `harbour-solarcompass.pro` links the prebuilt staticlib with
+  `-ldl -lpthread -lrt -lm` and includes `rust/include`. All QML files must be
+  listed in `DISTFILES`. `sailfishapp_i18n` runs `lupdate` during builds and may
+  dirty `.ts` files; final German translations must contain real strings and no
+  `type="unfinished"`.
+- **Nested monorepo build risk:** `sfdk build --prepare` is run from
+  `apps/sailfish/`. If the SDK archives the git root instead of this directory and
+  breaks `%setup -q -n %{name}-%{version}` or qmake paths, apply the documented
+  fallback: adjust the spec `%setup`/subdirectory or add an explicit archive
+  staging step so the nested project builds deterministically, then update these
+  notes and task 4.5/7.2.
+- The spec packages `core/THIRD_PARTY_NOTICES.md` and
+  `core/LICENSE-SOLUNATUS` under `%{_datadir}/harbour-solarcompass/` for MIT
+  attribution. Do not add sibling leftovers (`libkeepalive`, `WASSERSPIEGEL_API`).
+- Qt target is 5.6.3: avoid Qt 5.7+ APIs and cast 64-bit FFI epoch integers to
+  `qlonglong` before wrapping in `QVariant`/`QVariantMap`.
+
+## Signing and deploy
+
+Use a 3072-bit RSA GPG key (the SDK engine's gpg2 2.0.4 cannot use ed25519).
+Import the signing key into the build engine container, configure
+`package.signing-user` and optional passphrase file via `sfdk config`, then:
+
+```sh
+sfdk -c no-fix-version build --prepare --sign
+rpm -K RPMS/harbour-solarcompass-*.rpm
+```
+
+`task deploy` copies the RPM to the device, installs via `pkcon install-local`,
+kills the old process, and launches with `invoker`. After installing any new
+Sailjail permission, relaunch the app; after `pkcon install-local`, never assume
+the old process was replaced (single-instance invoker). Set `DEVICE` or
+`JOLLA_SSH_PASSWORD` via environment, never commit secrets.
+
+See also: https://docs.sailfishos.org/Develop/Apps/Harbour/
+
+## Verified build & device notes (2026-12-31)
+
+- Nested `task -d apps/sailfish build` (`sfdk build --prepare` from `apps/sailfish`)
+  works with this monorepo layout; it archives the nested app directory and finds the
+  prebuilt `rust/target/aarch64-unknown-linux-gnu/release/libsolar_sailfish_ffi.a` and
+  `rust/include/` (gitignored). Keep the fallback above documented for other SDK versions.
+- First build/check passed: `RPMS/harbour-solarcompass-0.1-1.aarch64.rpm`,
+  Harbour validation + rpmlint 0 errors/0 warnings, 50 German translations finished
+  (0 unfinished).
+- Device deploy (`defaultuser@192.168.2.15`, aarch64) installs, relaunches via
+  `invoker -n --type=silica-qt5 /usr/bin/harbour-solarcompass`, and runs with no QML
+  errors in journalctl.
+- A deliberately corrupt `settings.ini` (invalid active location + non-JSON
+  `saved_locations_json`) was left byte-identical after launch (SHA-256 unchanged), and
+  the app still launched without QML errors (safe Berlin fallback, corrupt saved data
+  preserved until explicit reset).
+- QML gotcha found on device: `DatePickerDialog` in `Sailfish.Silica 1.0` has no
+  `title` property and `year`/`month`/`day` are read-only; set writable `date` to a
+  local-noon JS Date for the initial selection, and read `year`/`month`/`day` on accept.
+
+## Device UI acceptance checks (2026-12-31, unlocked Jolla Phone 2026)
+
+Verified by touch injection and screenshots on device:
+- Main dial renders cardinal ticks, four light-window wedges, radial sun indicator
+  (solid above horizon, manually dashed when below horizon), center azimuth/elevation,
+  slider, schedule with sunrise/sunset bearings, solar noon, all four windows and True North
+  footer; vertical scrolling works.
+- Slider drag updates time, azimuth/elevation, below-horizon style, and leaves schedule
+  unchanged; horizontal slider drag vs flickable works.
+- Pull-down menu opens; `Select location`, `Switch date` and `Jump to Now` work.
+- Locations page: GPS request shows disabled button + Cancel + Locating and adopted a fix
+  (device zone `Europe/Berlin`, active location persisted); offline search for `Berlin`
+  returns `Berlin, DE / Europe/Berlin` and selects/pops back; save current location dialog
+  works, saved list shows edit/delete icon buttons, rename (including active saved name)
+  and delete update `settings.ini`; saved selection pops back and updates header.
+- DatePickerDialog opens at current selected date, selecting Dec 30 + Accept updates header
+  date and schedule while keeping selected minute; Jump to Now restores current date/time.
+- Keyboard hides after dialog accept once field focus is cleared.
+- Restart restores active location from `settings.ini`; corrupt settings file remained
+  byte-identical and app launched safely (see earlier note).
+
+Not automated/remaining for manual pass: GPS permission-denied, lookup timeout and
+in-flight page-exit cancellation paths, and toggling airplane mode on the device.
+
+## Review hardening notes (2026-12-31)
+
+- Settings now write a complete temp INI (`settings.ini.tmp`) and atomically
+  rename it over `settings.ini`; active + saved changes commit together, failed
+  writes leave in-memory state unchanged, malformed active coordinates fall back
+  to Berlin, and selecting a location keeps the picker open on write failure.
+- DST notices distinguish spring-forward gaps, fall-back ambiguous times, and
+  Jump to Now explicit instants; each shows the resolved local time and UTC offset.
+- `task deploy` selects the latest non-debug RPM, pipes `JOLLA_SSH_PASSWORD` via
+  stdin, matches `/usr/bin/harbour-solarcompass` by anchored command line (not the
+  15-char process name), and verifies the old process exited before launch.
+- Engine scripts create `cross-tools/bin`, chown workspace parent dirs, handle
+  `grep` under `pipefail`, and `engine:rust` verifies setup in the engine.

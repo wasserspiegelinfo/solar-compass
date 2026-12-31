@@ -44,6 +44,10 @@ The system SHALL validate astronomy results against committed offline reference 
 - **WHEN** a fixture or tolerance is added or changed
 - **THEN** the fixture file and `core/README.md` record the reference source/version, date, coordinate, elevation convention, and tolerance used
 
+#### Scenario: Independent elevation and window fixtures
+- **WHEN** the accuracy suite runs
+- **THEN** it checks independent geometric-elevation expectations at solar noon and expected photographic-window times (for example Berlin 2026-06-21 morning/evening windows) in addition to sunrise/sunset fixtures
+
 ### Requirement: Solar event times for a local date
 The system SHALL compute sunrise, sunset, and solar noon for a selected local calendar date and location, returned as instants plus local times in that location's IANA time zone. Sunrise and sunset MUST include the sun's azimuth at that instant. Missing events MUST be reported as unavailable with a reason, never a fabricated time.
 
@@ -82,6 +86,10 @@ The system SHALL define a local day as the interval from the first valid instant
 - **WHEN** the selected location is near UTC+14 or UTC−11
 - **THEN** events are selected by the location's local civil date rather than by the UTC date
 
+#### Scenario: Supported date range
+- **WHEN** a date outside `1900-01-01..2100-12-31` is requested
+- **THEN** the core returns a typed `InvalidInput` error rather than an internal error or silently truncated day bounds
+
 ### Requirement: Photographic blue-hour and golden-hour windows
 The system SHALL compute morning and evening blue-hour and golden-hour windows for the selected location and local date. Default blue hour spans geometric elevation `-6°` to `-4°`; golden hour spans `-4°` to `+6°`. Available windows MUST include local start/end times, instants, and sun azimuths at start/end.
 
@@ -95,11 +103,11 @@ The system SHALL compute morning and evening blue-hour and golden-hour windows f
 
 #### Scenario: Unavailable window reasons
 - **WHEN** a window is unavailable on the selected date
-- **THEN** it reports a distinct reason: `always_above`, `always_below`, `not_crossed`, `tangent` (touch within `1e-4°` or duration below 1 s), or `crosses_midnight` when the required chain is not fully contained in the local day
+- **THEN** it reports a distinct reason: `always_above`, `always_below`, `not_crossed`, `tangent` (touch within `1e-4°` or duration below 1 s), or `crosses_midnight` only when the chain is verified to straddle the local-day boundary (not merely excluded by the solar-noon partition)
 
 #### Scenario: Polar twilight and grazing crossings
-- **WHEN** a photographic window occurs without sunrise, or a threshold is crossed briefly near a grazing daily maximum/minimum
-- **THEN** the solver refines extrema and brackets rising/falling branches separately so the window is found or correctly reported unavailable rather than missed by sparse sampling
+- **WHEN** a photographic window occurs without sunrise, or a threshold is crossed briefly near a grazing daily maximum/minimum, including extrema inside the first/last sampling intervals near midnight
+- **THEN** the solver refines extrema in every sampling interval and brackets rising/falling branches separately so the event/window is found or correctly reported unavailable rather than missed by sparse sampling
 
 #### Scenario: Chronological and directional consistency
 - **WHEN** a window is available
@@ -118,4 +126,8 @@ The system SHALL interpret a selected date and wall-clock time in the selected l
 
 #### Scenario: Nonexistent local time during DST spring-forward
 - **WHEN** the selected local wall-clock time does not exist because of a forward transition
-- **THEN** the core resolves it deterministically by shifting forward across the transition gap and exposes both the requested and resolved local time plus resolution metadata for the UI to surface
+- **THEN** the core resolves it deterministically by shifting forward across the transition gap (including long historical gaps such as Vostok 1994-11-01) and exposes both the requested and resolved local time plus resolution metadata for the UI to surface
+
+#### Scenario: Skipped date and long clock gap consistency
+- **WHEN** a wall-clock time is resolved on a wholly skipped date (e.g. `Pacific/Apia` 2011-12-30 at 23:00) or across a long clock gap on a valid date
+- **THEN** `resolve_local_minute`/`sun_position_at_local` return `SkippedDate` consistently for skipped dates, and resolve valid dates to the first valid local time after the gap with `gap_shifted`

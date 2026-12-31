@@ -1,0 +1,22 @@
+[package]
+name = "solar-sailfish-ffi"
+version = "0.1.0"
+edition = "2021"
+description = "Sailfish FFI bridge for Solar Compass"
+license = "MIT"
+build = "build.rs"
+
+[lib]
+name = "solar_sailfish_ffi"
+crate-type = ["staticlib", "rlib"]
+
+[features]
+ffi-test = []
+
+[dependencies]
+solar-core = { path = "../../../core" }
+cxx = "1"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+
+[build-dependencies]
+cxx-build = "1"

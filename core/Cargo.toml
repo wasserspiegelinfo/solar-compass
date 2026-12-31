@@ -1,0 +1,16 @@
+[package]
+name = "solar-core"
+version = "0.1.0"
+edition = "2021"
+description = "Platform-neutral solar astronomy and location core for Solar Compass"
+license = "MIT"
+
+[lib]
+name = "solar_core"
+crate-type = ["rlib"]
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
+chrono-tz = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
