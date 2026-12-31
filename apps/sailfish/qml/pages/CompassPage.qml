@@ -72,7 +72,16 @@ Page {
                 description: appController.locationName + " • "
                     + Number(appController.locationLat).toFixed(4) + ", "
                     + Number(appController.locationLon).toFixed(4) + " • "
-                    + appController.dateText + " • " + appController.locationTz
+                    + appController.dateText
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                horizontalAlignment: Text.AlignHCenter
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: qsTr("Time zone: %1").arg(appController.locationTz)
             }
 
             Label {

@@ -87,6 +87,10 @@
         <translation>Die gewählte Zeit existiert in dieser Zeitzone nicht; verwende %1</translation>
     </message>
     <message>
+        <source>Time zone: %1</source>
+        <translation>Zeitzone: %1</translation>
+    </message>
+    <message>
         <source>Schedule</source>
         <translation>Zeitplan</translation>
     </message>

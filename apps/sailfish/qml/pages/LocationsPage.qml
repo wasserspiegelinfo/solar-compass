@@ -19,6 +19,16 @@ Page {
         return reason
     }
 
+    function selectCity(index) {
+        appController.selectSearchResult(index)
+        pageStack.pop()
+    }
+
+    function selectSaved(index) {
+        appController.selectSavedLocation(index)
+        pageStack.pop()
+    }
+
     function openSaveDialog() {
         saveField.text = ""
         saveDialog.open()
@@ -180,16 +190,13 @@ Page {
                 delegate: BackgroundItem {
                     width: contentColumn.width
                     height: Theme.itemSizeLarge
-                    onClicked: {
-                        appController.selectSearchResult(index)
-                        pageStack.pop()
-                    }
+                    onClicked: page.selectCity(index)
 
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         x: Theme.horizontalPageMargin
                         width: parent.width - 2 * Theme.horizontalPageMargin
-                        spacing: Theme.paddingExtraSmall
+                        spacing: Theme.paddingSmall / 2
 
                         Label {
                             text: modelData.name + ", " + modelData.context
@@ -256,16 +263,13 @@ Page {
                 delegate: BackgroundItem {
                     width: contentColumn.width
                     height: Theme.itemSizeLarge
-                    onClicked: {
-                        appController.selectSavedLocation(index)
-                        pageStack.pop()
-                    }
+                    onClicked: page.selectSaved(index)
 
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         x: Theme.horizontalPageMargin
                         width: parent.width - 2 * Theme.horizontalPageMargin - actionRow.width
-                        spacing: Theme.paddingExtraSmall
+                        spacing: Theme.paddingSmall / 2
 
                         Label {
                             text: modelData.name
@@ -340,7 +344,10 @@ Page {
             }
         }
 
-        onAccepted: appController.saveCurrentLocation(saveField.text)
+        onAccepted: {
+            saveField.focus = false
+            appController.saveCurrentLocation(saveField.text)
+        }
     }
 
     Dialog {
@@ -363,7 +370,10 @@ Page {
             }
         }
 
-        onAccepted: appController.renameSavedLocation(page.renameIndex, renameField.text)
+        onAccepted: {
+            renameField.focus = false
+            appController.renameSavedLocation(page.renameIndex, renameField.text)
+        }
     }
 
     Dialog {
