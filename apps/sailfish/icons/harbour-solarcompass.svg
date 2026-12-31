@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <!-- Classic Sailfish OS organic badge: circle with crisp top-right corner -->
+    <clipPath id="sailfish-badge">
+      <path d="M 512,48 L 960,48 A 16,16 0 0 1 976,64 L 976,512 A 464,464 0 0 1 512,976 A 464,464 0 0 1 48,512 A 464,464 0 0 1 512,48 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Deep midnight navy Sailfish badge -->
+  <path d="M 512,48 L 960,48 A 16,16 0 0 1 976,64 L 976,512 A 464,464 0 0 1 512,976 A 464,464 0 0 1 48,512 A 464,464 0 0 1 512,48 Z"
+        fill="#0E1C2B"/>
+
+  <!-- Subtle inner edge definition for dark ambiences -->
+  <path d="M 512,52 L 960,52 A 12,12 0 0 1 972,64 L 972,512 A 460,460 0 0 1 512,972 A 460,460 0 0 1 52,512 A 460,460 0 0 1 512,52 Z"
+        fill="none" stroke="#1C3146" stroke-width="8"/>
+
+  <!-- Morning blue-hour accent arc (~108 deg) hugging lower-left quadrant of sun -->
+  <!-- Center (512,512), r=298, from 112 deg to 220 deg (SVG angles) -->
+  <path d="M 400.4,788.3 A 298,298 0 0 1 283.7,320.4"
+        fill="none" stroke="#3FA9D6" stroke-width="50" stroke-linecap="round"/>
+
+  <!-- Central golden amber sun disc -->
+  <circle cx="512" cy="512" r="214" fill="#F2B544"/>
+
+  <!-- Dark cutout halo so the white North needle separates sharply from amber -->
+  <polygon points="512,148 610,512 512,876 414,512"
+           fill="#0E1C2B" stroke="#0E1C2B" stroke-width="46" stroke-linejoin="round"/>
+
+  <!-- True North diamond compass needle: flat split facets -->
+  <!-- Upper-north blade (white) -->
+  <polygon points="512,148 414,512 512,512" fill="#F7F9FC"/>
+  <polygon points="512,148 610,512 512,512" fill="#D9E2EC"/>
+
+  <!-- Lower-south blade (sunset orange) -->
+  <polygon points="512,876 414,512 512,512" fill="#EF7D3C"/>
+  <polygon points="512,876 610,512 512,512" fill="#D9682A"/>
+
+  <!-- Crisp center pivot hole -->
+  <circle cx="512" cy="512" r="28" fill="#0E1C2B"/>
+</svg>
