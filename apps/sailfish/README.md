@@ -18,14 +18,39 @@ declination in MVP).
   the controller event loop (fresh/skew checks, ~15 s deadline, 500 ms retry
   backoff, cleanup on page exit/backgrounding), QtConcurrent for day/search
   computation, QSettings persistence with explicit `sync()`/`status()` checks,
-  separate active/saved keys, corrupt-data non-overwrite, Berlin fallback.
+  separate active/saved keys, corrupt-data non-overwrite, GPS-first startup flow
+  and explicit Continue-with-Berlin fallback.
 - `qml/` — `CompassPage.qml` (`SilicaFlickable`, `PullDownMenu`, `Slider`,
-  schedule `DetailItem`s, `DatePickerDialog`), `LocationsPage.qml` (GPS/search/
-  saved locations/dialogs), `components/CompassDial.qml` (`Canvas` with cardinal
-  ticks, colored hour wedges, sun indicator, center readout).
+  schedule `DetailItem`s, `DatePickerDialog`), `StartupLocationPage.qml`
+  (initial GPS/search/saved/explicit-Berlin flow), `LocationsPage.qml` (manual
+  GPS/search/saved locations/dialogs), `components/CompassDial.qml` (`Canvas`
+  with cardinal ticks, colored hour wedges, sun indicator, center readout).
 - `rpm/`, `icons/`, `translations/`, `harbour-solarcompass.desktop` — Harbour
   package `harbour-solarcompass` v0.1 with `Permissions=Location` only; MIT
   notices packaged under `/usr/share/harbour-solarcompass/`.
+
+## GPS-first startup
+
+- A valid stored active location loads immediately into live mode without
+  automatic GPS. Missing/invalid/corrupt active data opens
+  `StartupLocationPage.qml` as the initial page; the main dial/Berlin
+  calculations, day requests, and live timer stay stopped until a location is
+  chosen.
+- Startup GPS runs automatically once only when the startup page is visible and
+  the app is active. Backgrounding, Cancel, page exit, or a competing choice
+  invalidates the request; returning shows localized Retry/fallback controls
+  without automatically re-requesting GPS.
+- Offline city search, selection-only saved locations, and explicit `Continue
+  with Berlin` are available as fallbacks. Startup completion validates and
+  persists atomically before entering live mode with one day request and timer;
+  failed writes keep the startup flow open. Saved-location edits are guarded
+  while no active location exists, and corrupt saved bytes remain untouched
+  until explicit reset on LocationsPage.
+- Guarded startup trace for device verification:
+  `SOLARCOMPASS_TRACE_STARTUP=1 sailjail -- /usr/bin/harbour-solarcompass
+  >/tmp/startup.log 2>&1 &` emits `[startup-trace]` events for `day_request`,
+  `live_timer_start`, `gps_request_start`, `gps_request_cancel`,
+  `gps_request_result`, and `persist_failure` without coordinates.
 
 ## Build / test / deploy
 

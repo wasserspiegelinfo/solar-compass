@@ -239,7 +239,7 @@ Page {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 visible: appController.savedError !== "" && !appController.savedCorrupt
-                    && page.errorKind !== "persist_failed"
+                    && page.errorKind === ""
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.highlightColor
