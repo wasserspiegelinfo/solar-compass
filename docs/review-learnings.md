@@ -569,3 +569,12 @@ lessons into the plan/specs/tasks, and add new reusable findings after each revi
   empty `saved_locations_json` value when no saved locations exist; startup decoding must
   treat an empty/whitespace value as an empty saved list rather than surfacing a corrupt
   data error after the first saved selection/relaunch.
+
+## From plan review, implementation review, and device verification — `add-about-page` PR #22/#24 (GPT Sol + OCR)
+
+- **Package app-local files from the nested archive directory.** The verified `sfdk` workflow archives `apps/sailfish/`, so any new license/notice file copied by `%install` (for example `LICENSE`) must live inside `apps/sailfish/`; verify the file is present in the newly built RPM rather than assuming repository-root paths are available.
+- **Specify Back-navigation behavior for both scrubbed and live modes.** Returning from a secondary page must preserve scrubbed date/time/location, while live mode must remain live and show the current local time after time passes; test the two modes separately.
+- **Make external-link handoff a sandboxed device acceptance check.** Verify both exact URLs from a normal launcher start of the installed RPM under Sailjail with the minimal permission set (`Permissions=Location` only); keep browser handoff external instead of broadening app network permissions.
+- **Privacy copy must match actual persistence and diagnostics.** Disclose local `settings.ini` location storage, automatic startup GPS when no valid stored location exists, optional event tracing without coordinates, and the device time-zone assumption; do not claim "no logging" or "locations are never saved" without checking the code.
+- **Refresh both tracked translation catalogs and verify clean-tree stability.** Run `lupdate` for base and German catalogs, ensure the German catalog has zero `unfinished` entries and formal *Sie* register, then confirm a clean build leaves both catalogs unchanged. Review semantic accuracy too (for example case-folding vs case-sensitive wording, and changelog details not present in the source).
+- **Sailfish back vs minimize gestures differ.** On Sailfish 5, an inner horizontal swipe right navigates back within a page stack, while an outer edge swipe minimizes/opens the app switcher; use the inner gesture when verifying page-stack Back behavior.
