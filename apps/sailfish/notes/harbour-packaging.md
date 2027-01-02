@@ -325,7 +325,17 @@ launch path, so trace uses flushed `stderr`.
   `über dem Horizont`, `Kalibrierung`, `MN +3.7° O`, `Zeitplan`) were verified
   visually by screenshot; needle, 30° labels, sun glyph, wedges, status row,
   declination readout, and schedule render cleanly in dark ambience.
+- Light ambience (Snow White) was verified: theme repaint updates the dial, sun
+  glyph stays readable with its dark outline, and the MN tag/needle remain
+  distinct. A blackout test location (89°, -121°) hid the MN tick/needle and
+  showed `Declination unavailable`; a caution test location (82°, 87°) showed
+  `MN +60.0° E` in highlight color with the MN tick/tag near 60° without
+  colliding with the 60° bearing label and kept the needle hidden.
+- Foreground lifecycle trace verified `compass_sensor_start`; backgrounding the
+  app emitted `compass_sensor_stop` and left no background sensor timer. The
+  probe/settings were restored after each test (original active location:
+  49.4826, 8.4468, Europe/Berlin).
 - Remaining device acceptance (landscape rotation/transition, tilt warning and
-  hysteresis, missing/poor sensor states, lifecycle traces, light ambience,
-  remote-location disclaimer) is tracked in tasks 1.2, 4.2–4.4, 5.1–5.3, and
-  7.1–7.5.
+  hysteresis, missing/poor sensor states, full navigation/cover lifecycle,
+  remote-location disclaimer in About) is tracked in tasks 1.2, 4.3–4.4, and
+  7.1–7.4.
