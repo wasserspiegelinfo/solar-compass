@@ -302,3 +302,53 @@ launch path, so trace uses flushed `stderr`.
   `settings.ini` restored afterward.
 - Loading/error cover states were not separately captured on device because
   local day computation is near-instant; no-window was verified on polar dates.
+
+## Live magnetic compass device probe and checks (2027-01-02)
+
+- `task engine:rust`, `task build`, and `task check` passed for
+  `harbour-solarcompass-0.1-1.aarch64.rpm`; Harbour + rpmlint reported 0 errors/0
+  warnings, both tracked translation catalogs were unchanged after the clean
+  rebuild (140 finished German strings, 0 unfinished), RPM `Requires` includes
+  `qt5-qtdeclarative-import-sensors`, packaged desktop keeps
+  `Permissions=Location` only, and packaged notices include WMM2025 attribution.
+- Temporary probe run under Sailjail with `Permissions=Location` only (not
+  shipped): `Compass` and `Accelerometer` are available. Stationary flat
+  calibration started at `0.0000`; after a flat figure-8/rotation it rose to
+  `0.6667` and the needle appeared with both `Sensor` and `Calibration` green.
+  Relaunching a fresh process reset calibration to `0.0000` until movement
+  again. Face-up flat accelerometer was about `(0.2, 1.5, 9.65)` m/s² (z
+  positive, ~9° tilt); an upright ~56° posture was rejected by the 30° tilt
+  threshold.
+- Orientation handling uses `QScreen::angleBetween(primaryOrientation(),
+  focusedWindow.contentOrientation())` (falling back to screen orientation) as
+  the page-rotation correction, because QtSensors/sensorfw reports azimuth
+  relative to the primary portrait top and an orientation-locked page must use
+  its rendered content rotation. Final flat portrait north aligned the needle
+  near the top/`MN` tick with Sensor/Calibration green. Tilting upright showed
+  `Hold phone flat`, hid the needle, and kept layout stable; flat recovery
+  restored the needle. Both 90° physical landscape rotations (UI orientation
+  lock active) rotated the needle right/left consistently, and returning to
+  portrait restored it near the top. A second-phone check earlier showed that a
+  phone on a metal stand/near electronics can report a large azimuth skew even
+  after figure-8; moving off the stand and recalibrating brought it close.
+  Portrait and German locale (`Sonnenkompass`, `über dem Horizont`,
+  `Kalibrierung`, `MN +3.7° O`, `Zeitplan`) were verified visually by
+  screenshot; needle, 30° labels, sun glyph, wedges, status row, declination
+  readout, and schedule render cleanly in dark ambience.
+- Light ambience (Snow White) was verified: theme repaint updates the dial, sun
+  glyph stays readable with its dark outline, and the MN tag/needle remain
+  distinct. A blackout test location (89°, -121°) hid the MN tick/needle and
+  showed `Declination unavailable`; a caution test location (82°, 87°) showed
+  `MN +60.0° E` in highlight color with the MN tick/tag near 60° without
+  colliding with the 60° bearing label and kept the needle hidden.
+- Foreground lifecycle trace verified `compass_sensor_start`; navigating to
+  About emitted `compass_sensor_stop` and returning to the main page emitted
+  `compass_sensor_start`; backgrounding/app switcher also left the sensor
+  stopped and showed the Solar Compass cover. No background sensor timer was
+  started. About page visually verified the magnetic-compass scope, WMM2025
+  validity window, local-sensor privacy, and remote-location alignment
+  limitation. The probe/settings were restored after each test (original active
+  location: 49.4826, 8.4468, Europe/Berlin).
+- All planned device acceptance checks are recorded; calibration help/
+  re-calibration diagnostics and nearby-metal guidance remain the documented
+  follow-up change.

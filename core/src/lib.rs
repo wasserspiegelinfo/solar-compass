@@ -4,6 +4,7 @@
 //! are degrees clockwise from True North in `[0, 360)`.
 
 pub mod astronomy;
+pub mod declination;
 pub mod error;
 pub mod location;
 pub mod time;
@@ -13,6 +14,7 @@ pub use astronomy::{
     compute_day, sun_position, sun_position_at_local, AvailabilityReason, DaySnapshot, EventTime,
     SunPosition, Window, WindowBoundary, WindowId, ELEV_EPS_DEG, MIN_WINDOW_MS,
 };
+pub use declination::{magnetic_declination, MagneticDeclination};
 pub use error::{CoreError, CoreResult, ErrorKind};
 pub use location::{
     add_saved_location, decode_saved_locations, delete_saved_location, encode_saved_locations,

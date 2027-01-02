@@ -3,8 +3,11 @@
 Native Sailfish OS (Silica QML + C++ Qt glue) front end for `solar-core`.
 Shows sun azimuth/elevation, sunrise/sunset times and bearings, and
 morning/evening blue- and golden-hour windows for a selected location and local
-time. Fully offline; all azimuths are relative to True North (no magnetic
-declination in MVP).
+time. Fully offline; all solar azimuths are relative to True North. The main
+dial also overlays a live phone-relative magnetic needle and a fixed
+declination-adjusted MN tick/readout from offline WMM2025 for the active location
+and current real instant (valid 2025-01-01..2029-12-31 UTC; physical True North
+alignment requires the active location to be the phone's current location).
 
 ## Architecture
 
@@ -120,7 +123,11 @@ device-install gotchas.
 
 - aarch64 Sailfish devices + host tests only in MVP; armv7/i486/emulator package
   builds are deferred.
-- True North only; magnetic declination toggle is deferred.
+- Solar azimuths use True North. The live magnetic compass is foreground-only on
+  the main page, requires device compass/accelerometer sensors, uses the active
+  location's offline WMM2025 declination (valid 2025-2029 UTC; blackout/caution
+  limits apply), and is estimate-only when the active location is remote from
+  the phone's actual position. No background/cover compass.
 - GPS uses the device's configured IANA time zone (shown in the header); a
   traveler with a stale device zone must fix the zone in Sailfish Settings.
   Empty/fixed-offset/Factory/unrecognized zones fail safely without replacing

@@ -128,4 +128,90 @@ struct CoverWindowSelection {
 CoverWindowSelection select_cover_window(int64_t selectedEpochMs,
                                          const std::vector<CoverWindowInput> &windows);
 
+// Sensor trust/filter state for the live magnetic compass. Qt-free so the
+// freshness, hysteresis, smoothing, and warning-precedence rules are host-tested.
+enum class TrustIndicator {
+    Pending,
+    Good,
+    Bad,
+    NotApplicable,
+};
+
+enum class CompassWarning {
+    None,
+    HoldFlat,
+    TiltUnavailable,
+    DeclinationUnavailable,
+    WeakFieldCaution,
+};
+
+enum class CompassSensorReason {
+    Warmup,
+    Ready,
+    NoSensor,
+    Stale,
+    Invalid,
+};
+
+struct CompassTrustSnapshot {
+    bool active = false;
+    TrustIndicator sensor = TrustIndicator::Pending;
+    CompassSensorReason sensorReason = CompassSensorReason::Warmup;
+    TrustIndicator calibration = TrustIndicator::Pending;
+    bool needleVisible = false;
+    CompassWarning warning = CompassWarning::None;
+    double needleRotationDeg = 0.0;
+    bool declinationAvailable = false;
+    bool declinationCaution = false;
+};
+
+double normalize_azimuth_deg(double deg);
+double needle_rotation_from_native(double nativeAzimuthDeg, int pageOrientationDeg);
+bool wmm_instant_valid(int64_t epochMs);
+bool compass_declination_refresh_due(int64_t lastUtcMs, int64_t nowUtcMs);
+
+class CompassTrust {
+public:
+    static constexpr int64_t kFreshnessMs = 2000;
+    static constexpr double kCalibrationThreshold = 0.60;
+    static constexpr double kTiltUpperDeg = 30.0;
+    static constexpr double kTiltLowerDeg = 25.0;
+    static constexpr double kGravityEps = 0.1;
+
+    CompassTrust();
+
+    void activate(int64_t monoMs);
+    void deactivate();
+    bool isActive() const { return active; }
+
+    void setDeclination(bool available, bool caution);
+    void onCompassSample(int64_t monoMs, double azimuthDeg, double calibrationLevel,
+                         int pageOrientationDeg);
+    void onCompassUnavailable();
+    void onAccelerometerSample(int64_t monoMs, double x, double y, double z);
+    void onAccelerometerUnavailable();
+    CompassTrustSnapshot snapshot(int64_t monoMs) const;
+    int64_t next_expiry_mono_ms(int64_t monoMs) const;
+
+private:
+    bool active = false;
+    int64_t activationMonoMs = 0;
+    bool declinationAvailable = false;
+    bool declinationCaution = false;
+
+    bool compassEverValid = false;
+    bool compassInvalid = false;
+    int64_t lastCompassMonoMs = 0;
+    bool calibrationTrusted = false;
+    bool hasHeading = false;
+    int lastOrientationDeg = 0;
+    double headingDeg = 0.0;
+
+    bool accelEverValid = false;
+    bool accelInvalid = false;
+    int64_t lastAccelMonoMs = 0;
+    bool tiltStateKnown = false;
+    bool tiltAcceptable = false;
+};
+
 #endif // SOLARSTATE_H

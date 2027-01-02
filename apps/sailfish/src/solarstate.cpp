@@ -1,5 +1,9 @@
 #include "solarstate.h"
 
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
 uint64_t RequestGate::begin() {
     ++generation;
     loading = true;
@@ -264,4 +268,263 @@ bool StartupSession::completeStartup(StartupSelection selection, bool persistedO
         ++timerStarts;
     }
     return true;
+}
+
+namespace {
+const int64_t kWmmStartMs = 1735689600000LL; // 2025-01-01T00:00:00Z
+const int64_t kWmmEndMs = 1893456000000LL;   // 2030-01-01T00:00:00Z
+const double kPi = 3.14159265358979323846;
+
+double shortest_angle_delta(double fromDeg, double toDeg) {
+    double delta = normalize_azimuth_deg(toDeg - fromDeg);
+    if (delta > 180.0) {
+        delta -= 360.0;
+    }
+    return delta;
+}
+} // namespace
+
+double normalize_azimuth_deg(double deg) {
+    if (!std::isfinite(deg)) {
+        return 0.0;
+    }
+    double r = std::fmod(deg, 360.0);
+    if (r < 0.0) {
+        r += 360.0;
+    }
+    if (r >= 360.0) {
+        r = 0.0;
+    }
+    return r;
+}
+
+double needle_rotation_from_native(double nativeAzimuthDeg, int pageOrientationDeg) {
+    // SensorFW forwards native device-top azimuth; the page orientation is added
+    // explicitly because the backend does not rotate sensor axes. Verify the sign
+    // on device in portrait and both landscape directions.
+    return normalize_azimuth_deg(-nativeAzimuthDeg + static_cast<double>(pageOrientationDeg));
+}
+
+bool wmm_instant_valid(int64_t epochMs) {
+    return epochMs >= kWmmStartMs && epochMs < kWmmEndMs;
+}
+
+bool compass_declination_refresh_due(int64_t lastUtcMs, int64_t nowUtcMs) {
+    if (lastUtcMs == 0) {
+        return true;
+    }
+    if (nowUtcMs < lastUtcMs) {
+        return true;
+    }
+    if (wmm_instant_valid(lastUtcMs) != wmm_instant_valid(nowUtcMs)) {
+        return true;
+    }
+    return nowUtcMs / 86400000LL != lastUtcMs / 86400000LL;
+}
+
+CompassTrust::CompassTrust() = default;
+
+void CompassTrust::activate(int64_t monoMs) {
+    active = true;
+    activationMonoMs = monoMs;
+    compassEverValid = false;
+    compassInvalid = false;
+    lastCompassMonoMs = 0;
+    calibrationTrusted = false;
+    hasHeading = false;
+    lastOrientationDeg = 0;
+    headingDeg = 0.0;
+    accelEverValid = false;
+    accelInvalid = false;
+    lastAccelMonoMs = 0;
+    tiltStateKnown = false;
+    tiltAcceptable = false;
+}
+
+void CompassTrust::deactivate() {
+    active = false;
+    compassEverValid = false;
+    compassInvalid = false;
+    lastCompassMonoMs = 0;
+    calibrationTrusted = false;
+    hasHeading = false;
+    lastOrientationDeg = 0;
+    accelEverValid = false;
+    accelInvalid = false;
+    lastAccelMonoMs = 0;
+    tiltStateKnown = false;
+    tiltAcceptable = false;
+}
+
+void CompassTrust::setDeclination(bool available, bool caution) {
+    declinationAvailable = available;
+    declinationCaution = caution;
+}
+
+void CompassTrust::onCompassSample(int64_t monoMs, double azimuthDeg,
+                                   double calibrationLevel, int pageOrientationDeg) {
+    if (!active) {
+        return;
+    }
+    if (!std::isfinite(azimuthDeg) || !std::isfinite(calibrationLevel)) {
+        onCompassUnavailable();
+        return;
+    }
+    const bool wasStale =
+        !compassEverValid || monoMs - lastCompassMonoMs >= kFreshnessMs;
+    compassEverValid = true;
+    compassInvalid = false;
+    lastCompassMonoMs = monoMs;
+    calibrationTrusted = calibrationLevel >= 0.0 && calibrationLevel <= 1.0
+        && calibrationLevel >= kCalibrationThreshold;
+
+    const double target = needle_rotation_from_native(azimuthDeg, pageOrientationDeg);
+    if (!calibrationTrusted) {
+        hasHeading = false;
+    } else if (!hasHeading || wasStale || pageOrientationDeg != lastOrientationDeg) {
+        headingDeg = target;
+        hasHeading = true;
+    } else {
+        const double delta = shortest_angle_delta(headingDeg, target);
+        headingDeg = normalize_azimuth_deg(headingDeg + delta * 0.25);
+    }
+    lastOrientationDeg = pageOrientationDeg;
+}
+
+void CompassTrust::onCompassUnavailable() {
+    compassInvalid = true;
+    compassEverValid = false;
+    calibrationTrusted = false;
+    hasHeading = false;
+}
+
+void CompassTrust::onAccelerometerSample(int64_t monoMs, double x, double y, double z) {
+    if (!active) {
+        return;
+    }
+    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) {
+        onAccelerometerUnavailable();
+        return;
+    }
+    const double norm = std::sqrt(x * x + y * y + z * z);
+    if (!std::isfinite(norm) || norm <= kGravityEps) {
+        onAccelerometerUnavailable();
+        return;
+    }
+    double ratio = z / norm;
+    if (ratio > 1.0) {
+        ratio = 1.0;
+    } else if (ratio < -1.0) {
+        ratio = -1.0;
+    }
+    const double tiltDeg = std::acos(ratio) * 180.0 / kPi;
+    const bool accelStale =
+        !accelEverValid || accelInvalid || monoMs - lastAccelMonoMs >= kFreshnessMs;
+    if (accelStale) {
+        tiltStateKnown = false;
+    }
+    if (!tiltStateKnown) {
+        tiltAcceptable = tiltDeg < kTiltLowerDeg;
+    } else if (tiltAcceptable) {
+        tiltAcceptable = tiltDeg <= kTiltUpperDeg;
+    } else {
+        tiltAcceptable = tiltDeg < kTiltLowerDeg;
+    }
+    tiltStateKnown = true;
+    accelEverValid = true;
+    accelInvalid = false;
+    lastAccelMonoMs = monoMs;
+}
+
+void CompassTrust::onAccelerometerUnavailable() {
+    accelInvalid = true;
+    accelEverValid = false;
+    tiltStateKnown = false;
+    tiltAcceptable = false;
+}
+
+CompassTrustSnapshot CompassTrust::snapshot(int64_t monoMs) const {
+    CompassTrustSnapshot out;
+    out.active = active;
+    out.declinationAvailable = declinationAvailable;
+    out.declinationCaution = declinationCaution;
+    out.needleRotationDeg = hasHeading ? headingDeg : 0.0;
+    if (!active) {
+        out.sensor = TrustIndicator::Pending;
+        out.calibration = TrustIndicator::Pending;
+        return out;
+    }
+
+    const bool compassFresh = compassEverValid && !compassInvalid
+        && monoMs - lastCompassMonoMs < kFreshnessMs;
+    const bool compassWarmupTimedOut = !compassEverValid && !compassInvalid
+        && monoMs - activationMonoMs >= kFreshnessMs;
+    if (compassInvalid) {
+        out.sensor = TrustIndicator::Bad;
+        out.sensorReason = CompassSensorReason::Invalid;
+    } else if (compassWarmupTimedOut) {
+        out.sensor = TrustIndicator::Bad;
+        out.sensorReason = CompassSensorReason::NoSensor;
+    } else if (compassEverValid && !compassFresh) {
+        out.sensor = TrustIndicator::Bad;
+        out.sensorReason = CompassSensorReason::Stale;
+    } else if (!compassEverValid) {
+        out.sensor = TrustIndicator::Pending;
+        out.sensorReason = CompassSensorReason::Warmup;
+    } else {
+        out.sensor = TrustIndicator::Good;
+        out.sensorReason = CompassSensorReason::Ready;
+    }
+
+    if (out.sensor == TrustIndicator::Bad) {
+        out.calibration = TrustIndicator::NotApplicable;
+    } else if (out.sensor == TrustIndicator::Pending) {
+        out.calibration = TrustIndicator::Pending;
+    } else {
+        out.calibration = calibrationTrusted ? TrustIndicator::Good : TrustIndicator::Bad;
+    }
+
+    const bool compassHealthy = out.sensor == TrustIndicator::Good
+        && out.calibration == TrustIndicator::Good;
+    const bool accelFresh = accelEverValid && !accelInvalid
+        && monoMs - lastAccelMonoMs < kFreshnessMs;
+    const bool accelWarmupTimedOut = !accelEverValid && !accelInvalid
+        && monoMs - activationMonoMs >= kFreshnessMs;
+    const bool accelUnavailable = accelInvalid || accelWarmupTimedOut
+        || (accelEverValid && !accelFresh);
+
+    if (compassHealthy) {
+        if (!declinationAvailable) {
+            out.warning = CompassWarning::DeclinationUnavailable;
+        } else if (declinationCaution) {
+            out.warning = CompassWarning::WeakFieldCaution;
+        } else if (accelUnavailable) {
+            out.warning = CompassWarning::TiltUnavailable;
+        } else if (accelFresh && !tiltAcceptable) {
+            out.warning = CompassWarning::HoldFlat;
+        }
+    }
+
+    out.needleVisible = compassHealthy && declinationAvailable && !declinationCaution
+        && accelFresh && !accelInvalid && tiltAcceptable;
+    return out;
+}
+
+int64_t CompassTrust::next_expiry_mono_ms(int64_t monoMs) const {
+    if (!active) {
+        return 0;
+    }
+    int64_t next = std::numeric_limits<int64_t>::max();
+    auto consider = [&](int64_t deadline) {
+        if (deadline > monoMs) {
+            next = std::min(next, deadline);
+        }
+    };
+    if (!compassInvalid) {
+        consider((compassEverValid ? lastCompassMonoMs : activationMonoMs) + kFreshnessMs);
+    }
+    if (!accelInvalid) {
+        consider((accelEverValid ? lastAccelMonoMs : activationMonoMs) + kFreshnessMs);
+    }
+    return next == std::numeric_limits<int64_t>::max() ? 0 : next;
 }

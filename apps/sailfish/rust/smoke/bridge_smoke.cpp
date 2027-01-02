@@ -89,6 +89,15 @@ int main() {
     check(!corrupt.ok && corrupt.error_kind == ErrorKind::InvalidSavedData,
           "corrupt saved JSON typed error");
 
+    auto decl = declination(80.0, 0.0, 1735689600000LL);
+    check(decl.ok && std::fabs(decl.declination_deg - 1.28) <= 0.05,
+          "WMM2025 reference declination through FFI");
+    auto decl_caution = declination(82.0, 87.0, 1735689600000LL);
+    check(decl_caution.ok && decl_caution.caution, "caution zone flag through FFI");
+    auto decl_unavailable = declination(52.52, 13.405, 1893456000000LL);
+    check(!decl_unavailable.ok && decl_unavailable.error_kind == ErrorKind::Unavailable,
+          "out-of-window declination typed unavailable");
+
 #ifdef SOLARCOMPASS_FFI_TEST
     auto panic_result = solarcompass_test::inject_panic_survived();
     check(panic_result.survived, "panic is caught at FFI boundary");
