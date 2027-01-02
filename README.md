@@ -57,6 +57,25 @@ details, and [`apps/sailfish/notes/harbour-packaging.md`](apps/sailfish/notes/ha
 for Harbour packaging, engine staging, nested build fallback, signing and device
 gotchas.
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on pull requests, pushes to `main`, and manual
+dispatch with read-only permissions and concurrency cancellation:
+
+- **Rust lint and tests** — `task deps`, `task lint`, `task test`.
+- **Host smoke tests** — `task deps`, `task smoke`.
+- **Offline i18n checks** — `task i18n` (checker self-test + repository check).
+- **Sailfish SDK build and Harbour validation** — `scripts/ci/build-rust.sh`
+  cross-compiles the Rust core/FFI for aarch64 in the pinned Sailfish OS
+  5.1.0.11 platform SDK container; `scripts/ci/build-rpm.sh` builds the RPM,
+  checks that the tracked translation catalogs stay unchanged, runs
+  `rpmvalidation`, and verifies the `harbour-solarcompass-*.rpm` artifact.
+
+Local equivalents are `task deps`, `task lint`, `task test`, `task smoke`,
+`task i18n`, `task build`, and `task check`; CI uses container `mb2` and
+`rpmvalidation`, while local `task check` runs the full-SDK `sfdk check`
+suites.
+
 ## Attribution
 
 Solar position formulas and the embedded city database are extracted from

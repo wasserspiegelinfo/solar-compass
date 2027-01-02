@@ -44,6 +44,13 @@ task check           # sfdk check (Harbour + rpmlint) after final RPM build
 task deploy          # install RPM, kill/relaunch app on device
 ```
 
+- CI (`.github/workflows/ci.yml`) runs the same host `task` commands and a
+  two-step Sailfish platform SDK container build: `scripts/ci/build-rust.sh`
+  cross-compiles the Rust FFI staticlib, then `scripts/ci/build-rpm.sh` runs
+  `mb2` from `apps/sailfish/`, checks the `.ts` catalogs are unchanged, runs
+  `rpmvalidation` on the RPM, and verifies the artifact. Container CI does not
+  run the full `sfdk check` rpmspec suite; local `task check` remains the
+  full-SDK Harbour + rpmlint + rpmspec validation path.
 - `engine-build.sh` stages `Cargo.toml`, `Cargo.lock`, `core/`, and
   `apps/sailfish/rust/` into `/home/mersdk/ws-rust`, **preserving `$WS/target`**.
   It builds with `CARGO_TARGET_DIR=$WS/target` and copies
