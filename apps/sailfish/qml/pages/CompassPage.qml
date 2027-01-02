@@ -87,21 +87,20 @@ Page {
     }
 
     function declinationText() {
-        if (!appController.hasDeclination)
+        var state = appController.declinationState
+        if (state === appConstants.declinationState.unavailable)
             return qsTr("Declination unavailable")
-        var rounded = Math.round(Number(appController.magneticDeclinationDeg) * 10) / 10
-        if (Math.abs(rounded) < 0.05)
-            return "MN " + appController.formatDegrees(0)
-        var dir = rounded > 0 ? qsTr("E") : qsTr("W")
-        return "MN " + (rounded > 0 ? "+" : "−")
-            + appController.formatDegrees(Math.abs(rounded)) + " " + dir
+        if (state === appConstants.declinationState.nearZero)
+            return "MN " + appController.declinationMagnitudeText
+        var dir = state === appConstants.declinationState.east ? qsTr("E") : qsTr("W")
+        var sign = state === appConstants.declinationState.east ? "+" : "−"
+        return "MN " + sign + appController.declinationMagnitudeText + " " + dir
     }
 
     function needleAccessibleText() {
         if (!appController.compassNeedleVisible)
             return ""
-        var deg = Math.round(Number(appController.compassNeedleRotationDeg)) % 360
-        return qsTr("Magnetic north is %1 degrees clockwise from the top of the dial. Turn the phone until the moving needle overlaps the MN tick.").arg(deg)
+        return qsTr("Magnetic north is %1 degrees clockwise from the top of the dial. Turn the phone until the moving needle overlaps the MN tick.").arg(appController.compassNeedleHeadingDeg)
     }
 
     function declinationAccessibleText() {
@@ -203,20 +202,16 @@ Page {
                                 Math.max(Theme.itemSizeLarge * 3.5, parent.height * 0.36))
                 height: width
                 hasSun: appController.hasSun
-                azimuth: appController.sunAzimuth
+                azimuth: appController.sunMarkerAzimuthDeg
                 elevation: appController.sunElevation
                 belowHorizon: appController.sunBelowHorizon
-                sunriseAvailable: appController.sunriseAvailable
-                sunriseAzimuth: appController.sunriseAzimuth
-                sunriseReason: appController.sunriseReason
-                sunsetAvailable: appController.sunsetAvailable
-                sunsetAzimuth: appController.sunsetAzimuth
-                sunsetReason: appController.sunsetReason
-                solarNoonAvailable: appController.solarNoonAvailable
-                solarNoonAzimuth: appController.solarNoonAzimuth
-                windows: appController.windows
+                dialArcFull: appController.dialArcFull
+                dialArcHasArc: appController.dialArcHasArc
+                dialArcStartAzimuthDeg: appController.dialArcStartAzimuthDeg
+                dialArcSweepDeg: appController.dialArcSweepDeg
+                dialWedges: appController.dialWedges
                 hasDeclination: appController.hasDeclination
-                declinationDeg: appController.magneticDeclinationDeg
+                declinationAzimuthDeg: appController.declinationMarkerAzimuthDeg
                 showNeedle: appController.compassNeedleVisible
                 needleRotation: appController.compassNeedleRotationDeg
             }

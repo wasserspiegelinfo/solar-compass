@@ -12,11 +12,21 @@ alignment requires the active location to be the phone's current location).
 ## Architecture
 
 - `rust/` — `solar-sailfish-ffi` cxx bridge (`staticlib` + `rlib`) exposing
-  non-throwing DTOs and shared enums (`ErrorKind`, `AvailabilityReason`,
-  `TimeResolutionKind`, `WindowId`), with `catch_unwind` panic safety and a
-  test-only `ffi-test` panic seam. `build.rs` generates headers into `rust/include/`.
+  non-throwing value DTOs and shared enums (`ErrorKind`, `AvailabilityReason`,
+  `TimeResolutionKind`, `WindowId`, `DayArcKind`, `DeclinationState`, FFI relative
+  enums), plus core dial geometry, formatting rules, relative status/order, and
+  canonical token lookups, with `catch_unwind` panic safety and a test-only
+  `ffi-test` panic seam. `build.rs` generates headers into `rust/include/`.
 - `src/solarstate.h/.cpp` — Qt-free independent request generations, day-result
-  keying by `(lat, lon, tz, date)`, and latest-minute tracking (host-tested).
+  keying by `(lat, lon, tz, date)`, latest-minute tracking, and relative-status
+  gating precedence (host-tested). Relative selection/order and dial geometry live
+  in `solar-core`.
+- QML/controller boundary: QML performs Canvas drawing, layout, radii/colors, and
+  localized text assembly only; `CompassDial.qml` consumes core day geometry and
+  separate sun/declination marker fields, and QML display formatting calls
+  controller adapters backed by core formatting rules. The controller applies
+  `QLocale` digits/separators/signs/12h-24h/short dates to already-rounded core
+  results without re-rounding.
 - `src/solarcontroller.h/.cpp` — QObject glue: properties/signals for QML, GPS on
   the controller event loop (fresh/skew checks, ~15 s deadline, 500 ms retry
   backoff, cleanup on page exit/backgrounding), QtConcurrent for day/search
@@ -100,11 +110,14 @@ alignment requires the active location to be the phone's current location).
   identifiers to localized text in `SolarText.qml`.
 - Stable cross-layer identifiers and non-text resources live in
   `src/solarids.h/.cpp` and are exposed to QML as `appConstants` from
-  `src/main.cpp`: enum tokens, settings keys (`active/*`, `saved_locations_json`,
-  `settings.ini`), trace event names, window/indicator/dial colors, and theme
-  icon URLs. Add new identifiers/resources there (plus the host
-  `identifiers_smoke` check); never put localized labels in persistence/wire
-  identifiers.
+  `src/main.cpp` by iterating `solarids::appConstantsEntries()` rows: enum tokens,
+  settings keys (`active/*`, `saved_locations_json`, `settings.ini`), trace event
+  names, window/indicator/dial colors, and theme icon URLs. Core-owned enum tokens
+  are canonical in Rust and C++ switches are a checked mirror compared in
+  `identifiers_smoke`; the resulting `appConstants` key/token table is validated
+  there too, including a swapped-entry negative test. Add new identifiers/resources
+  there (plus the host `identifiers_smoke` check); never put localized labels in
+  persistence/wire identifiers.
 - Updating translations:
   1. Add or change QML strings with `qsTr` (and `%n` with a plural count where needed).
   2. In the SDK/Qt environment from `apps/sailfish`, refresh both catalogs, e.g.
@@ -115,8 +128,9 @@ alignment requires the active location to be the phone's current location).
      and clear all `unfinished` markers.
   4. Run `task i18n` from the repo root (offline checker + self-test): it fails
      on hard-coded QML/C++ user text, raw diagnostics, inline status/icon/color
-     literals, incomplete/unfinished German translations, missing plural forms,
-     or catalog/source drift.
+     literals, named QML domain-logic regressions (angle normalization, arc/sweep
+     math, polar reason branching, moved display rounding), incomplete/unfinished
+     German translations, missing plural forms, or catalog/source drift.
   5. Commit the catalogs, run a clean `task build`, and confirm neither `.ts`
      file changes during the build; verify English/German on device and cover sizes.
 

@@ -103,17 +103,17 @@
 <context>
     <name>CompassDial</name>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="525"/>
+        <location filename="../qml/components/CompassDial.qml" line="463"/>
         <source>below horizon</source>
         <translation>unter dem Horizont</translation>
     </message>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="525"/>
+        <location filename="../qml/components/CompassDial.qml" line="463"/>
         <source>above horizon</source>
         <translation>über dem Horizont</translation>
     </message>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="532"/>
+        <location filename="../qml/components/CompassDial.qml" line="470"/>
         <source>Loading…</source>
         <translation>Wird geladen…</translation>
     </message>
@@ -121,88 +121,88 @@
 <context>
     <name>CompassPage</name>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="124"/>
+        <location filename="../qml/pages/CompassPage.qml" line="123"/>
         <source>Select location</source>
         <translation>Ort auswählen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="128"/>
+        <location filename="../qml/pages/CompassPage.qml" line="127"/>
         <source>Switch date</source>
         <translation>Datum ändern</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="138"/>
+        <location filename="../qml/pages/CompassPage.qml" line="137"/>
         <source>Jump to Now</source>
         <translation>Zum Jetzt springen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="142"/>
+        <location filename="../qml/pages/CompassPage.qml" line="141"/>
         <source>About</source>
         <translation>Über</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="157"/>
+        <location filename="../qml/pages/CompassPage.qml" line="156"/>
         <source>Solar Compass</source>
         <translation>Sonnenkompass</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="180"/>
+        <location filename="../qml/pages/CompassPage.qml" line="179"/>
         <source>Calculating solar schedule…</source>
         <translation>Sonnenzeitplan wird berechnet…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="405"/>
+        <location filename="../qml/pages/CompassPage.qml" line="400"/>
         <source>Selected time does not exist in this time zone; using %1 (%2)</source>
         <translation>Die gewählte Zeit existiert in dieser Zeitzone nicht; verwende %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="409"/>
+        <location filename="../qml/pages/CompassPage.qml" line="404"/>
         <source>Selected time occurs twice; using first occurrence %1 (%2)</source>
         <translation>Die gewählte Zeit kommt zweimal vor; verwende das erste Vorkommen %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="416"/>
+        <location filename="../qml/pages/CompassPage.qml" line="411"/>
         <source>Current time occurs twice; using first occurrence %1 (%2)</source>
         <translation>Die aktuelle Zeit kommt zweimal vor; verwende das erste Vorkommen %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="413"/>
+        <location filename="../qml/pages/CompassPage.qml" line="408"/>
         <source>Current time occurs twice; using second occurrence %1 (%2)</source>
         <translation>Die aktuelle Zeit kommt zweimal vor; verwende das zweite Vorkommen %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="322"/>
+        <location filename="../qml/pages/CompassPage.qml" line="317"/>
         <source>Live</source>
         <translation>Live</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="325"/>
+        <location filename="../qml/pages/CompassPage.qml" line="320"/>
         <source>Live mode active</source>
         <translation>Live-Modus aktiv</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="335"/>
-        <location filename="../qml/pages/CompassPage.qml" line="336"/>
+        <location filename="../qml/pages/CompassPage.qml" line="330"/>
+        <location filename="../qml/pages/CompassPage.qml" line="331"/>
         <source>Reset to Now</source>
         <translation>Auf Jetzt zurücksetzen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="169"/>
+        <location filename="../qml/pages/CompassPage.qml" line="168"/>
         <source>Time zone: %1</source>
         <translation>Zeitzone: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="360"/>
+        <location filename="../qml/pages/CompassPage.qml" line="355"/>
         <source>Time of day</source>
         <translation>Tageszeit</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="422"/>
+        <location filename="../qml/pages/CompassPage.qml" line="417"/>
         <source>Schedule</source>
         <translation>Zeitplan</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="560"/>
+        <location filename="../qml/pages/CompassPage.qml" line="555"/>
         <source>Azimuths relative to True North • Offline calculations</source>
         <translation>Azimut relativ zu rechtweisend Nord • Offline-Berechnungen</translation>
     </message>
@@ -242,7 +242,7 @@
         <translation>Kompasskalibrierung wird vorbereitet</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="91"/>
+        <location filename="../qml/pages/CompassPage.qml" line="92"/>
         <source>Declination unavailable</source>
         <translation>Deklination nicht verfügbar</translation>
     </message>
@@ -257,17 +257,17 @@
         <translation>W</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="108"/>
+        <location filename="../qml/pages/CompassPage.qml" line="107"/>
         <source>Uses the active location. Physical True North alignment requires the active location to be your current location.</source>
         <translation>Verwendet den aktiven Ort. Die physische Ausrichtung nach rechtweisend Nord erfordert, dass der aktive Ort Ihr aktueller Standort ist.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="254"/>
+        <location filename="../qml/pages/CompassPage.qml" line="249"/>
         <source>Sensor</source>
         <translation>Sensor</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="271"/>
+        <location filename="../qml/pages/CompassPage.qml" line="266"/>
         <source>Calibration</source>
         <translation>Kalibrierung</translation>
     </message>
@@ -282,7 +282,7 @@
         <translation>Ungültiger Kompasswert</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="104"/>
+        <location filename="../qml/pages/CompassPage.qml" line="103"/>
         <source>Magnetic north is %1 degrees clockwise from the top of the dial. Turn the phone until the moving needle overlaps the MN tick.</source>
         <translation>Magnetisch Nord liegt %1 Grad im Uhrzeigersinn von der Oberseite der Skala. Drehen Sie das Telefon, bis die bewegte Nadel die MN-Marke überdeckt.</translation>
     </message>

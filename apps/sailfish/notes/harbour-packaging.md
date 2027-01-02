@@ -405,6 +405,50 @@ launch path, so trace uses flushed `stderr`.
 - Tests altered the device settings/launch locale only temporarily; original
   `settings.ini` and normal app launch were restored.
 
+## Move presentation logic to core device checks (2027-01-02)
+
+- `task test`, `task lint`, `task smoke` (bridge/state/identifiers), `task i18n`
+  (self-test + repository check), and `openspec validate
+  move-presentation-logic-to-core --strict` passed offline. Clean `task build`
+  after commit regenerated the aarch64 staticlib and RPM with `lupdate`/`lrelease`
+  reporting 169 finished German translations and 0 unfinished; both tracked
+  catalogs stayed byte-identical after the clean build. `task check` passed with
+  validation succeeded and rpmlint 0 errors/0 warnings.
+- English main/Locations/cover verified on device: `1/2/27`, `6:38 PM`, `12:00
+  AM`/`11:59 PM`, `8:22 AM`/`4:38 PM` schedule, saved Berlin coordinates
+  `52.5200, 13.4050` on LocationsPage, current coordinates
+  `49.4826, 8.4468`, `MN +3.7° E`; cover showed `1/2/27`, `6:38 PM`,
+  `260.8° · -22.2°`, `below horizon`, `No light window today`.
+- German main/Locations/Startup/cover verified: `02.01.27`, `18:38`, `00:00`/
+  `23:59`, `08:22` schedule, `52,5200, 13,4050` on LocationsPage and
+  StartupLocationPage, `MN +3,7° O`, `unter dem Horizont`; cover showed
+  `02.01.27`, `18:38`, `260,8° · -22,1°`, `unter dem Horizont`,
+  `Kein Lichtfenster heute`.
+- Dial visuals matched prior behavior in English and German: day/night arc,
+  stars only in the night sector, weighted wedge colors/arrows, sun glyph,
+  magnetic needle/MN tick, center readout, schedule icons, and status row all
+  rendered; no QML runtime errors were logged.
+- Same-day scrubbing test with `SOLARCOMPASS_TRACE_STARTUP=1`: the trace logged
+  one `day_request 2027-01-02`; dragging the slider from 6:32 PM to 6:47 AM
+  moved the sun marker from 255.0° to 108.4°, changed elevation/status to
+  `Morning blue hour in 58 minutes`, and issued no additional day request.
+- Independent declination refresh test (temporary clock, restored afterward):
+  at 2029-12-31 23:40 UTC (local 2030-01-01 00:40) `MN +5.6° E` was shown; after
+  moving to 2030-01-01 00:10 UTC (same local date 2030-01-01) the MN tick
+  disappeared and the readout became `Declination unavailable` while the day,
+  sun, and status stayed unchanged and the trace still had only the initial
+  `day_request`.
+- Edge states verified on device: Longyearbyen polar night showed a starry
+  no-day-arc dial, solar noon plus untimed sunrise/sunset, and `Sun stays below
+  the horizon all day`; Apia 2011-12-30 skipped date after date-picker selection
+  showed `This date does not exist in the selected time zone.` in the error and
+  status areas. Loading/rolled-over/empty-schedule gating transitions are covered
+  by `state_smoke` and the Rust selection tests.
+- Tests temporarily replaced `settings.ini` and the device clock (including a
+  saved Berlin location for location-page checks); the original settings backup
+  and current UTC clock were restored, the app relaunched normally, and no test
+  settings/clock changes remain.
+
 ## Relative event status device checks (2027-01-02)
 
 - `task test`, `task lint`, `task smoke` (bridge/state/identifiers), and

@@ -31,8 +31,10 @@ depending on `core/`; core never depends on platform code.
   location/current instant), sensor/calibration/tilt trust indicators, and a
   refreshed dial (30° bearing labels, sun glyph, distinct needle).
 - 100% offline calculations and search; no Internet permission. All solar
-  azimuths use True North; the moving needle stays phone-relative. Target MVP:
-  aarch64 Sailfish devices + host tests.
+  azimuths use True North; the moving needle stays phone-relative. Reusable dial
+  geometry, locale-free formatting rules, relative-status selection/ordering, and
+  canonical enum tokens live in `solar-core`; QML remains drawing/layout/translation
+  only. Target MVP: aarch64 Sailfish devices + host tests.
 
 ## Quick start
 

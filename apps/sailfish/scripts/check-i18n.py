@@ -101,6 +101,15 @@ ALLOWED_DATA = {
 # localized at the QML presentation boundary.
 CXX_STABLE_DATA_LITERALS = {"Current location"}
 ALLOWED_LITERAL_PREFIXES = ("http://", "https://", "../", "image://")
+DOMAIN_QML_PATTERNS = (
+    (r"\bfunction\s+normalizeDegrees\b", "angle normalization helper in QML"),
+    (r"\b(?:clockwiseSweep|noonOffset|starOffset)\b", "signed arc/sweep calculation in QML"),
+    (r"%\s*360\b", "angle normalization in QML"),
+    (r"\b(?:polarDay|polarNight)\s*=", "dial polar reason branching in QML"),
+    (r"\bmagneticDeclinationDeg\b", "raw declination rounding in QML"),
+    (r"while\s*\(\s*delta\s*>\s*180", "wedge delta clamping in QML"),
+    (r"Math\.round\s*\(\s*Number\s*\(", "moved display rounding in QML"),
+)
 
 
 class Checker:
@@ -243,6 +252,11 @@ class Checker:
             for m in HEX_COLOR.finditer(stripped_raw):
                 line = stripped_raw.count("\n", 0, m.start()) + 1
                 self.error(f"{path}:{line}: hard-coded color {m.group(0)}; use appConstants.colors")
+            for pattern, message in DOMAIN_QML_PATTERNS:
+                m = re.search(pattern, stripped_raw)
+                if m:
+                    line = stripped_raw.count("\n", 0, m.start()) + 1
+                    self.error(f"{path}:{line}: {message}")
 
             # Any remaining non-qsTr string literal must be allowlisted data/symbol.
             for m in STRING_LITERAL.finditer(cleaned):
@@ -506,6 +520,49 @@ def self_test():
         'import QtQuick 2.0\nItem { color: "#3fa9d6" }\n',
         [],
         lambda s: "        <translation>Hallo</translation>",
+    )
+    run_case(
+        "domain normalization",
+        "angle normalization helper in QML",
+        'import QtQuick 2.0\nItem { function normalizeDegrees(d) { return d % 360 } }\n',
+        [],
+        lambda s: "        <translation>Hallo</translation>",
+    )
+    run_case(
+        "domain sweep",
+        "signed arc/sweep calculation in QML",
+        'import QtQuick 2.0\nItem { property double x: clockwiseSweep + 1 }\n',
+        [],
+        lambda s: "        <translation>Hallo</translation>",
+    )
+    run_case(
+        "domain polar branch",
+        "dial polar reason branching in QML",
+        'import QtQuick 2.0\nItem { property bool x: false\nfunction f() { var polarDay = true } }\n',
+        [],
+        lambda s: "        <translation>Hallo</translation>",
+    )
+    run_case(
+        "domain declination rounding",
+        "raw declination rounding in QML",
+        'import QtQuick 2.0\nItem { property double x: appController.magneticDeclinationDeg }\n',
+        [],
+        lambda s: "        <translation>Hallo</translation>",
+    )
+    run_case(
+        "allowed drawing and text helpers",
+        None,
+        'import QtQuick 2.0\nItem {\n'
+        '    function paint(deg, outer, count) {\n'
+        '        var a = (deg - 90) * Math.PI / 180\n'
+        '        var x = Math.cos(a) * outer\n'
+        '        var slider = Math.round(value)\n'
+        '        var fontSize = Math.round(outer * 0.10)\n'
+        '        return qsTr("%n minutes", "", count) + x + slider + fontSize\n'
+        '    }\n'
+        '}\n',
+        ["%n minutes"],
+        lambda s: '        <translation><numerusform>%n Minute</numerusform><numerusform>%n Minuten</numerusform></translation>',
     )
     run_case(
         "C++ current-location prose",

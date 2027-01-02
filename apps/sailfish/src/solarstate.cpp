@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-#include <numeric>
 
 uint64_t RequestGate::begin() {
     ++generation;
@@ -175,198 +174,18 @@ CoverWindowSelection select_cover_window(int64_t selectedEpochMs,
     return next;
 }
 
-namespace {
-struct RelativeBoundary {
-    RelativeBoundaryKind kind;
-    std::string windowId;
-    int64_t epochMs;
-    int rank;
-};
-
-bool valid_relative_window(const RelativeWindowInput &window) {
-    return window.available && window.hasStart && window.hasEnd
-        && window.endEpochMs > window.startEpochMs;
-}
-
-int relative_boundary_rank(RelativeBoundaryKind kind) {
-    switch (kind) {
-    case RelativeBoundaryKind::WindowStart:
-        return 0;
-    case RelativeBoundaryKind::WindowEnd:
-        return 1;
-    case RelativeBoundaryKind::Sunrise:
-        return 2;
-    case RelativeBoundaryKind::Sunset:
-        return 3;
-    case RelativeBoundaryKind::SolarNoon:
-        return 4;
-    default:
-        return 5;
+RelativeGateDecision relative_status_gate(const RelativeGateInput &input) {
+    if (input.startupRequired) {
+        return RelativeGateDecision::Loading;
     }
-}
-
-RelativeStatusSelection unavailable_relative_status(RelativeUnavailableReason reason) {
-    RelativeStatusSelection out;
-    out.kind = RelativeStatusKind::Unavailable;
-    out.reason = reason;
-    return out;
-}
-
-void set_relative_duration(int64_t deltaMs, RelativeStatusSelection *out) {
-    if (deltaMs < 0) {
-        deltaMs = 0;
+    if (input.hasDayError) {
+        return input.dayErrorSkippedDate ? RelativeGateDecision::SkippedDate
+                                         : RelativeGateDecision::ScheduleError;
     }
-    if (out->kind == RelativeStatusKind::Past && deltaMs == 0) {
-        out->justNow = true;
-        return;
+    if (!input.dayLoading && input.dayDataReady && input.hasSun && input.hasSelectedEpoch) {
+        return RelativeGateDecision::Evaluate;
     }
-    const int64_t wholeMinutes = deltaMs / 60000;
-    const int64_t remainder = deltaMs % 60000;
-    const int64_t roundedMinutes = wholeMinutes + (remainder >= 30000 ? 1 : 0);
-    if (roundedMinutes <= 0) {
-        out->lessThanMinute = true;
-        return;
-    }
-    out->hours = static_cast<int>(roundedMinutes / 60);
-    out->minutes = static_cast<int>(roundedMinutes % 60);
-}
-} // namespace
-
-RelativeStatusSelection select_relative_status(
-    int64_t selectedEpochMs,
-    const RelativeEventInput &sunrise,
-    const RelativeEventInput &sunset,
-    const RelativeEventInput &solarNoon,
-    const std::vector<RelativeWindowInput> &windows) {
-    bool hasUsableWindow = false;
-    for (const auto &window : windows) {
-        if (valid_relative_window(window)) {
-            hasUsableWindow = true;
-            break;
-        }
-    }
-    if (!hasUsableWindow && !sunrise.available && !sunset.available) {
-        if (sunrise.reason == RelativeReason::AlwaysAbove
-            && sunset.reason == RelativeReason::AlwaysAbove) {
-            return unavailable_relative_status(RelativeUnavailableReason::PolarDay);
-        }
-        if (sunrise.reason == RelativeReason::AlwaysBelow
-            && sunset.reason == RelativeReason::AlwaysBelow) {
-            return unavailable_relative_status(RelativeUnavailableReason::PolarNight);
-        }
-    }
-
-    for (const auto &window : windows) {
-        if (valid_relative_window(window) && selectedEpochMs >= window.startEpochMs
-            && selectedEpochMs < window.endEpochMs) {
-            RelativeStatusSelection out;
-            out.kind = RelativeStatusKind::Current;
-            out.boundaryKind = RelativeBoundaryKind::WindowEnd;
-            out.windowId = window.id;
-            out.boundaryEpochMs = window.endEpochMs;
-            out.reason = RelativeUnavailableReason::None;
-            set_relative_duration(window.endEpochMs - selectedEpochMs, &out);
-            return out;
-        }
-    }
-
-    std::vector<RelativeBoundary> boundaries;
-    auto addEvent = [&](const RelativeEventInput &event, RelativeBoundaryKind kind) {
-        if (event.available && event.hasTime) {
-            boundaries.push_back(
-                RelativeBoundary{kind, std::string(), event.epochMs, relative_boundary_rank(kind)});
-        }
-    };
-    addEvent(sunrise, RelativeBoundaryKind::Sunrise);
-    addEvent(sunset, RelativeBoundaryKind::Sunset);
-    addEvent(solarNoon, RelativeBoundaryKind::SolarNoon);
-    for (const auto &window : windows) {
-        if (!valid_relative_window(window)) {
-            continue;
-        }
-        boundaries.push_back(RelativeBoundary{RelativeBoundaryKind::WindowStart, window.id,
-                                              window.startEpochMs,
-                                              relative_boundary_rank(RelativeBoundaryKind::WindowStart)});
-        boundaries.push_back(RelativeBoundary{RelativeBoundaryKind::WindowEnd, window.id,
-                                              window.endEpochMs,
-                                              relative_boundary_rank(RelativeBoundaryKind::WindowEnd)});
-    }
-
-    if (boundaries.empty()) {
-        bool crossesMidnight = false;
-        for (const auto &window : windows) {
-            if (window.reason == RelativeReason::CrossesMidnight) {
-                crossesMidnight = true;
-                break;
-            }
-        }
-        return unavailable_relative_status(crossesMidnight
-            ? RelativeUnavailableReason::CrossesMidnight
-            : RelativeUnavailableReason::NoEvents);
-    }
-
-    const RelativeBoundary *exact = nullptr;
-    const RelativeBoundary *upcoming = nullptr;
-    const RelativeBoundary *past = nullptr;
-    for (const auto &boundary : boundaries) {
-        if (boundary.epochMs == selectedEpochMs) {
-            if (!exact || boundary.rank < exact->rank) {
-                exact = &boundary;
-            }
-        } else if (boundary.epochMs > selectedEpochMs) {
-            if (!upcoming || boundary.epochMs < upcoming->epochMs
-                || (boundary.epochMs == upcoming->epochMs && boundary.rank < upcoming->rank)) {
-                upcoming = &boundary;
-            }
-        } else {
-            if (!past || boundary.epochMs > past->epochMs
-                || (boundary.epochMs == past->epochMs && boundary.rank < past->rank)) {
-                past = &boundary;
-            }
-        }
-    }
-    if (exact) {
-        RelativeStatusSelection out;
-        out.kind = RelativeStatusKind::Past;
-        out.boundaryKind = exact->kind;
-        out.windowId = exact->windowId;
-        out.boundaryEpochMs = exact->epochMs;
-        out.reason = RelativeUnavailableReason::None;
-        set_relative_duration(0, &out);
-        return out;
-    }
-
-    const RelativeBoundary *chosen = upcoming ? upcoming : past;
-    RelativeStatusSelection out;
-    out.kind = upcoming ? RelativeStatusKind::Upcoming : RelativeStatusKind::Past;
-    out.boundaryKind = chosen->kind;
-    out.windowId = chosen->windowId;
-    out.boundaryEpochMs = chosen->epochMs;
-    out.reason = RelativeUnavailableReason::None;
-
-    const int64_t deltaMs = chosen->epochMs >= selectedEpochMs
-        ? chosen->epochMs - selectedEpochMs
-        : selectedEpochMs - chosen->epochMs;
-    set_relative_duration(deltaMs, &out);
-    return out;
-}
-
-std::vector<std::size_t> order_schedule_events(
-    const std::vector<ScheduleEventOrderInput> &events) {
-    std::vector<std::size_t> order(events.size());
-    std::iota(order.begin(), order.end(), static_cast<std::size_t>(0));
-    std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
-        const ScheduleEventOrderInput &ea = events[a];
-        const ScheduleEventOrderInput &eb = events[b];
-        if (ea.hasTime != eb.hasTime) {
-            return ea.hasTime;
-        }
-        if (ea.hasTime && ea.epochMs != eb.epochMs) {
-            return ea.epochMs < eb.epochMs;
-        }
-        return ea.canonicalRank < eb.canonicalRank;
-    });
-    return order;
+    return RelativeGateDecision::Loading;
 }
 
 void StartupSession::initialize(bool hasValidStoredActive, bool activeNow) {

@@ -12,17 +12,13 @@ Item {
     property double azimuth: 0
     property double elevation: 0
     property bool belowHorizon: false
-    property bool sunriseAvailable: false
-    property double sunriseAzimuth: 0
-    property string sunriseReason: ""
-    property bool sunsetAvailable: false
-    property double sunsetAzimuth: 0
-    property string sunsetReason: ""
-    property bool solarNoonAvailable: false
-    property double solarNoonAzimuth: 0
-    property var windows: []
+    property bool dialArcFull: false
+    property bool dialArcHasArc: false
+    property double dialArcStartAzimuthDeg: 0
+    property double dialArcSweepDeg: 0
+    property var dialWedges: []
     property bool hasDeclination: false
-    property double declinationDeg: 0
+    property double declinationAzimuthDeg: 0
     property bool showNeedle: false
     property double needleRotation: 0
 
@@ -36,11 +32,6 @@ Item {
 
     function degToRad(deg) {
         return (deg - 90) * Math.PI / 180
-    }
-
-    function normalizeDegrees(deg) {
-        var r = deg % 360
-        return r < 0 ? r + 360 : r
     }
 
     function outerRadius(w, h) {
@@ -87,46 +78,10 @@ Item {
                 nightGradient.addColorStop(0, appConstants.colors.dialNightSkyInner)
                 nightGradient.addColorStop(1, appConstants.colors.dialNightSkyOuter)
 
-                var polarDay = !dial.sunriseAvailable && !dial.sunsetAvailable
-                    && dial.sunriseReason === appConstants.reason.alwaysAbove
-                    && dial.sunsetReason === appConstants.reason.alwaysAbove
-                var polarNight = !dial.sunriseAvailable && !dial.sunsetAvailable
-                    && dial.sunriseReason === appConstants.reason.alwaysBelow
-                    && dial.sunsetReason === appConstants.reason.alwaysBelow
-                var bothEvents = dial.sunriseAvailable && dial.sunsetAvailable
-                var partialArc = !bothEvents && !polarDay && !polarNight
-                    && dial.solarNoonAvailable
-                    && (dial.sunriseAvailable || dial.sunsetAvailable)
-                var hasDayArc = bothEvents || partialArc
-                var fillDayWhole = polarDay
-                var arcStartAzimuth = 0
-                var arcSweep = 0
-                if (bothEvents) {
-                    var clockwiseSweep = dial.normalizeDegrees(
-                        dial.sunsetAzimuth - dial.sunriseAzimuth)
-                    arcSweep = clockwiseSweep
-                    if (dial.solarNoonAvailable) {
-                        var noonOffset = dial.normalizeDegrees(
-                            dial.solarNoonAzimuth - dial.sunriseAzimuth)
-                        if (noonOffset > clockwiseSweep + 0.001)
-                            arcSweep = clockwiseSweep - 360
-                    }
-                    arcStartAzimuth = dial.sunriseAzimuth
-                } else if (partialArc) {
-                    var clockwisePath = dial.solarNoonAzimuth >= 90
-                        && dial.solarNoonAzimuth <= 270
-                    if (dial.sunriseAvailable) {
-                        arcStartAzimuth = dial.sunriseAzimuth
-                        arcSweep = clockwisePath
-                            ? dial.normalizeDegrees(dial.solarNoonAzimuth - dial.sunriseAzimuth)
-                            : -dial.normalizeDegrees(dial.sunriseAzimuth - dial.solarNoonAzimuth)
-                    } else {
-                        arcStartAzimuth = dial.solarNoonAzimuth
-                        arcSweep = clockwisePath
-                            ? dial.normalizeDegrees(dial.sunsetAzimuth - dial.solarNoonAzimuth)
-                            : -dial.normalizeDegrees(dial.solarNoonAzimuth - dial.sunsetAzimuth)
-                    }
-                }
+                var hasDayArc = dial.dialArcHasArc
+                var fillDayWhole = dial.dialArcFull
+                var arcStartAzimuth = dial.dialArcStartAzimuthDeg
+                var arcSweep = dial.dialArcSweepDeg
                 var startAngle = hasDayArc ? dial.degToRad(arcStartAzimuth) : 0
 
                 if (!fillDayWhole) {
@@ -142,14 +97,8 @@ Item {
                         var h3 = Math.abs(Math.sin((s + 1) * 37.719) * 43758.5453) % 1
                         var starAngle = h2 * Math.PI * 2
                         if (hasDayArc) {
-                            var starBearing = dial.normalizeDegrees(
-                                starAngle * 180 / Math.PI + 90)
-                            var starOffset = dial.normalizeDegrees(
-                                starBearing - arcStartAzimuth)
-                            var inDayArc = arcSweep > 0
-                                ? starOffset <= arcSweep
-                                : starOffset >= 360 + arcSweep
-                            if (inDayArc)
+                            var starBearing = starAngle * 180 / Math.PI + 90
+                            if (appController.dialAzimuthInDayArc(starBearing))
                                 continue
                         }
                         var sr = ringInner * (0.55 + 0.42 * Math.sqrt(h1))
@@ -210,19 +159,12 @@ Item {
             }
             ctx.globalAlpha = 1.0
 
-            for (var w = 0; w < dial.windows.length; ++w) {
-                var win = dial.windows[w]
-                if (!win || !win.available)
+            for (var w = 0; w < dial.dialWedges.length; ++w) {
+                var win = dial.dialWedges[w]
+                if (!win || !win.valid)
                     continue
-                var startDeg = Number(win.startAzimuth)
-                var endDeg = Number(win.endAzimuth)
-                if (!isFinite(startDeg) || !isFinite(endDeg))
-                    continue
-                var delta = endDeg - startDeg
-                while (delta > 180)
-                    delta -= 360
-                while (delta <= -180)
-                    delta += 360
+                var startDeg = Number(win.startAzimuthDeg)
+                var delta = Number(win.deltaDeg)
                 var s = dial.degToRad(startDeg)
                 var eEnd = dial.degToRad(startDeg + delta)
                 var anticlockwise = delta < 0
@@ -237,7 +179,7 @@ Item {
             }
 
             if (dial.hasDeclination) {
-                var mn = dial.degToRad(dial.declinationDeg)
+                var mn = dial.degToRad(dial.declinationAzimuthDeg)
                 var tickR = ringOuter
                 var tickLen = outer * 0.055
                 ctx.strokeStyle = appConstants.colors.compassNeedle
@@ -449,7 +391,7 @@ Item {
             }
 
             if (dial.hasDeclination) {
-                var mn = dial.degToRad(dial.declinationDeg)
+                var mn = dial.degToRad(dial.declinationAzimuthDeg)
                 var mnR = outer * 0.66
                 var mnX = cx + Math.cos(mn) * mnR
                 var mnY = cy + Math.sin(mn) * mnR
@@ -469,15 +411,11 @@ Item {
         onAzimuthChanged: sunCanvas.requestPaint()
         onElevationChanged: sunCanvas.requestPaint()
         onBelowHorizonChanged: sunCanvas.requestPaint()
-        onWindowsChanged: backgroundCanvas.requestPaint()
-        onSunriseAvailableChanged: backgroundCanvas.requestPaint()
-        onSunriseAzimuthChanged: backgroundCanvas.requestPaint()
-        onSunriseReasonChanged: backgroundCanvas.requestPaint()
-        onSunsetAvailableChanged: backgroundCanvas.requestPaint()
-        onSunsetAzimuthChanged: backgroundCanvas.requestPaint()
-        onSunsetReasonChanged: backgroundCanvas.requestPaint()
-        onSolarNoonAvailableChanged: backgroundCanvas.requestPaint()
-        onSolarNoonAzimuthChanged: backgroundCanvas.requestPaint()
+        onDialArcFullChanged: backgroundCanvas.requestPaint()
+        onDialArcHasArcChanged: backgroundCanvas.requestPaint()
+        onDialArcStartAzimuthDegChanged: backgroundCanvas.requestPaint()
+        onDialArcSweepDegChanged: backgroundCanvas.requestPaint()
+        onDialWedgesChanged: backgroundCanvas.requestPaint()
         onHasSunChanged: {
             sunCanvas.requestPaint()
             backgroundCanvas.requestPaint()
@@ -486,7 +424,7 @@ Item {
             backgroundCanvas.requestPaint()
             labelsCanvas.requestPaint()
         }
-        onDeclinationDegChanged: {
+        onDeclinationAzimuthDegChanged: {
             backgroundCanvas.requestPaint()
             labelsCanvas.requestPaint()
         }

@@ -10,12 +10,17 @@ Read first:
 ## Architecture
 
 - `core/` — **solar-core**: platform-neutral Rust library (astronomy, local-day/DST
-  resolution, offline city search, saved-location rules). Dependencies are limited to
-  `chrono`, `chrono-tz`, `serde`, `serde_json`; solar formulas and city data are a minimal
-  MIT-attributed vendored subset of solunatus 0.2.0 (see `core/THIRD_PARTY_NOTICES.md`).
+  resolution, offline city search, saved-location rules, day dial geometry, locale-free
+  formatting rules, relative-status selection/schedule ordering, canonical enum tokens).
+  Dependencies are limited to `chrono`, `chrono-tz`, `serde`, `serde_json`; solar formulas
+  and city data are a minimal MIT-attributed vendored subset of solunatus 0.2.0 (see
+  `core/THIRD_PARTY_NOTICES.md`).
 - `apps/sailfish/` — Sailfish OS Silica QML app: thin cxx bridge (`rust/`), C++ controller
   (`src/solarcontroller.*`), Qt-free request state (`src/solarstate.*`), QML UI (`qml/`),
-  RPM packaging (`rpm/`), icons, German translations.
+  RPM packaging (`rpm/`), icons, German translations. QML keeps drawing/layout/colors/
+  localization only; domain normalization, sweeps, formatting rules, and relative status
+  selection come from core/controller DTOs. `QLocale` localizes already-rounded values
+  without re-rounding, and translations stay in QML.
 - Future Android/iOS apps should add `apps/<platform>/` with their own thin FFI crate
   depending on `../../../core`; never add platform code to `core/`.
 

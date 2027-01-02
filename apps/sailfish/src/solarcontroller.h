@@ -24,18 +24,20 @@ struct EventUiData {
     bool available = false;
     bool hasReason = false;
     QString reason;
+    solarcompass::AvailabilityReason reasonValue = solarcompass::AvailabilityReason::NotCrossed;
     QString localTime;
     double azimuth = 0.0;
     bool hasTime = false;
     qint64 epochMs = 0;
-    RelativeReason relativeReason = RelativeReason::None;
 };
 
 struct WindowUiData {
     QString id;
+    solarcompass::WindowId idCode = solarcompass::WindowId::MorningBlue;
     bool available = false;
     bool hasReason = false;
     QString reason;
+    solarcompass::AvailabilityReason reasonValue = solarcompass::AvailabilityReason::NotCrossed;
     QString startTime;
     QString endTime;
     double startAzimuth = 0.0;
@@ -44,7 +46,13 @@ struct WindowUiData {
     bool hasEnd = false;
     qint64 startEpochMs = 0;
     qint64 endEpochMs = 0;
-    RelativeReason relativeReason = RelativeReason::None;
+};
+
+struct DialWedgeUiData {
+    QString id;
+    bool valid = false;
+    double startAzimuthDeg = 0.0;
+    double deltaDeg = 0.0;
 };
 
 struct DayUiData {
@@ -55,6 +63,10 @@ struct DayUiData {
     EventUiData sunset;
     EventUiData solarNoon;
     QVector<WindowUiData> windows;
+    solarcompass::DayArcKind dialArcKind = solarcompass::DayArcKind::None;
+    double dialArcStartAzimuthDeg = 0.0;
+    double dialArcSweepDeg = 0.0;
+    QVector<DialWedgeUiData> dialWedges;
 };
 
 struct CityUiData {
@@ -97,8 +109,14 @@ class SolarController : public QObject
 
     Q_PROPERTY(bool hasSun READ hasSun NOTIFY sunChanged)
     Q_PROPERTY(double sunAzimuth READ sunAzimuth NOTIFY sunChanged)
+    Q_PROPERTY(double sunMarkerAzimuthDeg READ sunMarkerAzimuthDeg NOTIFY sunChanged)
     Q_PROPERTY(double sunElevation READ sunElevation NOTIFY sunChanged)
     Q_PROPERTY(bool sunBelowHorizon READ sunBelowHorizon NOTIFY sunChanged)
+    Q_PROPERTY(bool dialArcFull READ dialArcFull NOTIFY dayChanged)
+    Q_PROPERTY(bool dialArcHasArc READ dialArcHasArc NOTIFY dayChanged)
+    Q_PROPERTY(double dialArcStartAzimuthDeg READ dialArcStartAzimuthDeg NOTIFY dayChanged)
+    Q_PROPERTY(double dialArcSweepDeg READ dialArcSweepDeg NOTIFY dayChanged)
+    Q_PROPERTY(QVariantList dialWedges READ dialWedges NOTIFY dayChanged)
 
     Q_PROPERTY(bool sunriseAvailable READ sunriseAvailable NOTIFY dayChanged)
     Q_PROPERTY(QString sunriseTime READ sunriseTime NOTIFY dayChanged)
@@ -135,6 +153,9 @@ class SolarController : public QObject
     Q_PROPERTY(double magneticDeclinationDeg READ magneticDeclinationDeg NOTIFY declinationChanged)
     Q_PROPERTY(bool hasDeclination READ hasDeclination NOTIFY declinationChanged)
     Q_PROPERTY(bool declinationCaution READ declinationCaution NOTIFY declinationChanged)
+    Q_PROPERTY(QString declinationState READ declinationState NOTIFY declinationChanged)
+    Q_PROPERTY(QString declinationMagnitudeText READ declinationMagnitudeText NOTIFY declinationChanged)
+    Q_PROPERTY(double declinationMarkerAzimuthDeg READ declinationMarkerAzimuthDeg NOTIFY declinationChanged)
     Q_PROPERTY(bool compassSensorActive READ compassSensorActive NOTIFY compassSensorActiveChanged)
     Q_PROPERTY(QString compassSensorState READ compassSensorState NOTIFY compassStateChanged)
     Q_PROPERTY(QString compassSensorReason READ compassSensorReason NOTIFY compassStateChanged)
@@ -142,6 +163,7 @@ class SolarController : public QObject
     Q_PROPERTY(QString compassWarning READ compassWarning NOTIFY compassStateChanged)
     Q_PROPERTY(bool compassNeedleVisible READ compassNeedleVisible NOTIFY compassStateChanged)
     Q_PROPERTY(double compassNeedleRotationDeg READ compassNeedleRotationDeg NOTIFY compassNeedleRotationChanged)
+    Q_PROPERTY(int compassNeedleHeadingDeg READ compassNeedleHeadingDeg NOTIFY compassNeedleRotationChanged)
 
 public:
     explicit SolarController(QObject *parent = nullptr);
@@ -176,8 +198,14 @@ public:
 
     bool hasSun() const { return m_hasSun; }
     double sunAzimuth() const { return m_sunAzimuth; }
+    double sunMarkerAzimuthDeg() const { return m_sunMarkerAzimuthDeg; }
     double sunElevation() const { return m_sunElevation; }
     bool sunBelowHorizon() const { return m_sunElevation < 0.0; }
+    bool dialArcFull() const { return m_dialArcKind == solarcompass::DayArcKind::Full; }
+    bool dialArcHasArc() const { return m_dialArcKind == solarcompass::DayArcKind::Arc; }
+    double dialArcStartAzimuthDeg() const { return m_dialArcStartAzimuthDeg; }
+    double dialArcSweepDeg() const { return m_dialArcSweepDeg; }
+    QVariantList dialWedges() const { return m_dialWedges; }
 
     bool sunriseAvailable() const { return m_sunrise.available; }
     QString sunriseTime() const { return m_sunrise.localTime; }
@@ -214,6 +242,9 @@ public:
     double magneticDeclinationDeg() const { return m_magneticDeclinationDeg; }
     bool hasDeclination() const { return m_hasDeclination; }
     bool declinationCaution() const { return m_declinationCaution; }
+    QString declinationState() const { return m_declinationState; }
+    QString declinationMagnitudeText() const { return m_declinationMagnitudeText; }
+    double declinationMarkerAzimuthDeg() const { return m_declinationMarkerAzimuthDeg; }
     bool compassSensorActive() const { return m_compassSensorActive; }
     QString compassSensorState() const { return m_compassSensorState; }
     QString compassSensorReason() const { return m_compassSensorReason; }
@@ -221,11 +252,13 @@ public:
     QString compassWarning() const { return m_compassWarning; }
     bool compassNeedleVisible() const { return m_compassNeedleVisible; }
     double compassNeedleRotationDeg() const { return m_compassNeedleRotationDeg; }
+    int compassNeedleHeadingDeg() const { return m_compassNeedleHeadingDeg; }
 
     Q_INVOKABLE QString formatMinuteOfDay(int minute) const;
     Q_INVOKABLE QString formatCoordinates(double lat, double lon) const;
     Q_INVOKABLE QString formatDegrees(double value) const;
     Q_INVOKABLE QString formatSignedDegrees(double value) const;
+    Q_INVOKABLE bool dialAzimuthInDayArc(double azimuthDeg) const;
 
     Q_INVOKABLE void setMinute(int minute);
     Q_INVOKABLE void setDateFromPicker(int year, int month, int day);
@@ -358,7 +391,12 @@ private:
 
     bool m_hasSun = false;
     double m_sunAzimuth = 0.0;
+    double m_sunMarkerAzimuthDeg = 0.0;
     double m_sunElevation = 0.0;
+    solarcompass::DayArcKind m_dialArcKind = solarcompass::DayArcKind::None;
+    double m_dialArcStartAzimuthDeg = 0.0;
+    double m_dialArcSweepDeg = 0.0;
+    QVariantList m_dialWedges;
 
     EventUiData m_sunrise;
     EventUiData m_sunset;
@@ -390,6 +428,9 @@ private:
     double m_magneticDeclinationDeg = 0.0;
     bool m_hasDeclination = false;
     bool m_declinationCaution = false;
+    QString m_declinationState = QStringLiteral("unavailable");
+    QString m_declinationMagnitudeText;
+    double m_declinationMarkerAzimuthDeg = 0.0;
     qint64 m_declinationCheckedUtcMs = 0;
     QString m_compassSensorState = QStringLiteral("pending");
     QString m_compassSensorReason = QStringLiteral("warmup");
@@ -397,6 +438,7 @@ private:
     QString m_compassWarning;
     bool m_compassNeedleVisible = false;
     double m_compassNeedleRotationDeg = 0.0;
+    int m_compassNeedleHeadingDeg = 0;
 
     QString m_savedJson;
     QVector<SavedLocationUi> m_savedList;

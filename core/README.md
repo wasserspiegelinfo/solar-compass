@@ -114,6 +114,33 @@ solar time.
   exact/prefix name first, then `(name, country, state)`. Duplicate names (e.g.
   Portland OR/ME) remain distinct by context.
 
+## Presentation rules (dial, formatting, relative status)
+
+- `compute_day_dial(sunrise, sunset, solar_noon, windows) -> DayDialGeometry`
+  returns the immutable per-day dial geometry: signed day sky arc (`none`, `full`, or
+  `Arc { start_azimuth_deg, sweep_deg }` with positive clockwise sweep), ordered window
+  wedges with shortest signed delta in `(-180, 180]`, and typed day-arc membership
+  (`DayArc::contains_azimuth`). Endpoint/zero/full/none/-360-sweep behavior preserves the
+  Sailfish dial baseline. Sun and declination marker bearings are intentionally separate
+  from day geometry because they update on selection/live/declination refreshes without
+  recomputing the day.
+- `format::{degrees_display, signed_degrees_display, coordinates_display,
+  declination_display, needle_heading_deg, normalize_azimuth_deg, utc_offset_text,
+  clamp_minute_of_day}` owns locale-independent rounding/sign/classification/precision
+  rules and already-rounded `RoundedDecimal` values. Rounding parity is pinned to the
+  existing QML/QLocale behavior (`Math.round` ties toward `+∞` for declination/needle,
+  half-away for fixed display values, negative zero preserved). Platform adapters apply
+  locale digits/separators/signs/12h-24h/short dates without re-rounding.
+- `select_relative_status(...)` and `order_schedule_events(...)` own relative status
+  selection and chronological schedule ordering from resolved UTC instants, including
+  half-open windows, exact-boundary precedence, polar day/night precedence, DST instants,
+  and nearest-minute duration decomposition. Localized wording and plural assembly stay
+  in platform views.
+- Core-owned enums expose canonical stable `as_str()` tokens (errors/details, availability
+  reasons, time resolution/occurrence, window IDs, declination states, relative status/
+  boundary/unavailable reasons). Tokens are locale-independent and separate from
+  translated labels.
+
 ## Verification
 
 From repository root:

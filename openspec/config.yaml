@@ -22,11 +22,11 @@ schema: spec-driven
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.
 # This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+operations:
+  apply:
+    guidance:
+      - After finishing all implementation and verification tasks, run OpenCodeReview on the change (for example `ocr review --from main --to HEAD --audience agent --format json`; use the actual base ref when it differs from `main`) and address or explicitly triage its findings before reporting the plan complete.
+      - Re-run affected offline tests/build checks after fixing OCR findings, and record any declined findings with a short reason.
+  archive:
+    guidance:
+      - Summarize the archive outcome before finishing.
