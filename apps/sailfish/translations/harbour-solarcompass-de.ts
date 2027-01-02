@@ -505,7 +505,7 @@
     <message>
         <location filename="../qml/components/SolarText.qml" line="46"/>
         <source>less than a minute</source>
-        <translation>weniger als eine Minute</translation>
+        <translation>weniger als einer Minute</translation>
     </message>
     <message>
         <location filename="../qml/components/SolarText.qml" line="62"/>

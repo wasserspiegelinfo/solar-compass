@@ -191,7 +191,7 @@ public:
     QString solarNoonTime() const { return m_solarNoon.localTime; }
     double solarNoonAzimuth() const { return m_solarNoon.azimuth; }
     QString solarNoonReason() const { return m_solarNoon.reason; }
-    QVariantList scheduleEvents() const;
+    QVariantList scheduleEvents() const { return m_scheduleEvents; }
     QVariantList windows() const { return m_windows; }
     bool dayLoading() const { return m_dayLoading; }
     QString dayErrorKind() const { return m_dayErrorKind; }
@@ -320,6 +320,7 @@ private:
     void stopLiveTimer();
     void onLiveTimerTimeout();
     void applyDayData(const DayUiData &data);
+    void rebuildScheduleEvents();
     void refreshCoverWindow();
     void refreshRelativeStatus();
     void clearSelectedEpoch();
@@ -364,6 +365,7 @@ private:
     EventUiData m_solarNoon;
     QVector<WindowUiData> m_windowData;
     QVariantList m_windows;
+    QVariantList m_scheduleEvents;
     bool m_dayDataReady = false;
     bool m_dayLoading = false;
     QString m_dayErrorKind;

@@ -1,6 +1,7 @@
 #ifndef SOLARSTATE_H
 #define SOLARSTATE_H
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -210,7 +211,8 @@ struct ScheduleEventOrderInput {
     int canonicalRank = 0;
 };
 
-std::vector<int> order_schedule_events(const std::vector<ScheduleEventOrderInput> &events);
+std::vector<std::size_t> order_schedule_events(
+    const std::vector<ScheduleEventOrderInput> &events);
 
 // Sensor trust/filter state for the live magnetic compass. Qt-free so the
 // freshness, hysteresis, smoothing, and warning-precedence rules are host-tested.

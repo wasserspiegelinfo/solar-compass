@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <numeric>
 
 uint64_t RequestGate::begin() {
     ++generation;
@@ -212,11 +213,16 @@ RelativeStatusSelection unavailable_relative_status(RelativeUnavailableReason re
 }
 
 void set_relative_duration(int64_t deltaMs, RelativeStatusSelection *out) {
+    if (deltaMs < 0) {
+        deltaMs = 0;
+    }
     if (out->kind == RelativeStatusKind::Past && deltaMs == 0) {
         out->justNow = true;
         return;
     }
-    const int64_t roundedMinutes = (deltaMs + 30000) / 60000;
+    const int64_t wholeMinutes = deltaMs / 60000;
+    const int64_t remainder = deltaMs % 60000;
+    const int64_t roundedMinutes = wholeMinutes + (remainder >= 30000 ? 1 : 0);
     if (roundedMinutes <= 0) {
         out->lessThanMinute = true;
         return;
@@ -300,10 +306,23 @@ RelativeStatusSelection select_relative_status(
     }
 
     const RelativeBoundary *exact = nullptr;
+    const RelativeBoundary *upcoming = nullptr;
+    const RelativeBoundary *past = nullptr;
     for (const auto &boundary : boundaries) {
-        if (boundary.epochMs == selectedEpochMs
-            && (!exact || boundary.rank < exact->rank)) {
-            exact = &boundary;
+        if (boundary.epochMs == selectedEpochMs) {
+            if (!exact || boundary.rank < exact->rank) {
+                exact = &boundary;
+            }
+        } else if (boundary.epochMs > selectedEpochMs) {
+            if (!upcoming || boundary.epochMs < upcoming->epochMs
+                || (boundary.epochMs == upcoming->epochMs && boundary.rank < upcoming->rank)) {
+                upcoming = &boundary;
+            }
+        } else {
+            if (!past || boundary.epochMs > past->epochMs
+                || (boundary.epochMs == past->epochMs && boundary.rank < past->rank)) {
+                past = &boundary;
+            }
         }
     }
     if (exact) {
@@ -312,26 +331,9 @@ RelativeStatusSelection select_relative_status(
         out.boundaryKind = exact->kind;
         out.windowId = exact->windowId;
         out.boundaryEpochMs = exact->epochMs;
-        out.justNow = true;
         out.reason = RelativeUnavailableReason::None;
+        set_relative_duration(0, &out);
         return out;
-    }
-
-    const RelativeBoundary *upcoming = nullptr;
-    const RelativeBoundary *past = nullptr;
-    for (const auto &boundary : boundaries) {
-        if (boundary.epochMs > selectedEpochMs) {
-            if (!upcoming || boundary.epochMs < upcoming->epochMs
-                || (boundary.epochMs == upcoming->epochMs && boundary.rank < upcoming->rank)) {
-                upcoming = &boundary;
-            }
-        }
-        if (boundary.epochMs <= selectedEpochMs) {
-            if (!past || boundary.epochMs > past->epochMs
-                || (boundary.epochMs == past->epochMs && boundary.rank < past->rank)) {
-                past = &boundary;
-            }
-        }
     }
 
     const RelativeBoundary *chosen = upcoming ? upcoming : past;
@@ -349,14 +351,13 @@ RelativeStatusSelection select_relative_status(
     return out;
 }
 
-std::vector<int> order_schedule_events(const std::vector<ScheduleEventOrderInput> &events) {
-    std::vector<int> order(events.size());
-    for (std::size_t i = 0; i < order.size(); ++i) {
-        order[i] = static_cast<int>(i);
-    }
-    std::stable_sort(order.begin(), order.end(), [&](int a, int b) {
-        const ScheduleEventOrderInput &ea = events[static_cast<std::size_t>(a)];
-        const ScheduleEventOrderInput &eb = events[static_cast<std::size_t>(b)];
+std::vector<std::size_t> order_schedule_events(
+    const std::vector<ScheduleEventOrderInput> &events) {
+    std::vector<std::size_t> order(events.size());
+    std::iota(order.begin(), order.end(), static_cast<std::size_t>(0));
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
+        const ScheduleEventOrderInput &ea = events[a];
+        const ScheduleEventOrderInput &eb = events[b];
         if (ea.hasTime != eb.hasTime) {
             return ea.hasTime;
         }

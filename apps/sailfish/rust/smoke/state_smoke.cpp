@@ -584,7 +584,7 @@ int main() {
         {true, 14400000LL, 1},
         {true, 36000000LL, 2},
     };
-    const std::vector<int> ordered = order_schedule_events(timezoneOrder);
+    const std::vector<std::size_t> ordered = order_schedule_events(timezoneOrder);
     check(ordered.size() == 3 && ordered[0] == 1 && ordered[1] == 2 && ordered[2] == 0,
           "schedule events sort noon, sunset, sunrise for UTC+8 location");
     const std::vector<ScheduleEventOrderInput> polarOrder = {
@@ -592,7 +592,7 @@ int main() {
         {true, 43200000LL, 1},
         {false, 0, 2},
     };
-    const std::vector<int> polarOrdered = order_schedule_events(polarOrder);
+    const std::vector<std::size_t> polarOrdered = order_schedule_events(polarOrder);
     check(polarOrdered.size() == 3 && polarOrdered[0] == 1 && polarOrdered[1] == 0
               && polarOrdered[2] == 2,
           "timed schedule row precedes untimed rows in canonical order");
