@@ -29,13 +29,25 @@ QtObject {
         return ""
     }
 
+    function hourUnitText(count) {
+        if (count === 1)
+            return qsTr("1 hour")
+        return qsTr("%n hours", "", count)
+    }
+
+    function minuteUnitText(count) {
+        if (count === 1)
+            return qsTr("1 minute")
+        return qsTr("%n minutes", "", count)
+    }
+
     function relativeDurationText(status) {
         if (status.lessThanMinute)
             return qsTr("less than a minute")
         var hours = Number(status.hours)
         var minutes = Number(status.minutes)
-        var hoursText = hours > 0 ? qsTr("%n hour(s)", "", hours) : ""
-        var minutesText = minutes > 0 ? qsTr("%n minute(s)", "", minutes) : ""
+        var hoursText = hours > 0 ? hourUnitText(hours) : ""
+        var minutesText = minutes > 0 ? minuteUnitText(minutes) : ""
         if (hoursText !== "" && minutesText !== "")
             return hoursText + " " + minutesText
         if (hoursText !== "")
