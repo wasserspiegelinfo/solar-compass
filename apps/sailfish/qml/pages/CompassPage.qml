@@ -1,9 +1,108 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import QtSensors 5.2
 import "../components"
 
 Page {
     id: page
+
+    Compass {
+        id: compassSensor
+        active: appController.compassSensorActive
+        dataRate: 10
+        onReadingChanged: {
+            if (!reading)
+                return
+            appController.onCompassReading(reading.azimuth, reading.calibrationLevel)
+        }
+        onErrorChanged: {
+            if (active && error !== 0)
+                appController.onCompassSensorError()
+        }
+    }
+
+    Accelerometer {
+        id: accelerometerSensor
+        active: appController.compassSensorActive
+        dataRate: 10
+        accelerationMode: Accelerometer.Gravity
+        onReadingChanged: {
+            if (!reading)
+                return
+            appController.onAccelerometerReading(reading.x, reading.y, reading.z)
+        }
+        onErrorChanged: {
+            if (active && error !== 0)
+                appController.onAccelerometerSensorError()
+        }
+    }
+
+    onStatusChanged: appController.setCompassPageActive(status === PageStatus.Active)
+    Component.onCompleted: appController.setCompassPageActive(status === PageStatus.Active)
+    Component.onDestruction: appController.setCompassPageActive(false)
+
+    function indicatorGlyph(state) {
+        if (state === "good")
+            return "✓"
+        if (state === "bad")
+            return "✕"
+        if (state === "not_applicable")
+            return "–"
+        return "…"
+    }
+
+    function indicatorColor(state) {
+        if (state === "good")
+            return "#4caf50"
+        if (state === "bad")
+            return "#ff5a5a"
+        return Theme.secondaryColor
+    }
+
+    function sensorAccessible(state) {
+        if (state === "good")
+            return qsTr("Compass sensor ready")
+        if (state === "bad")
+            return qsTr("No compass sensor")
+        return qsTr("Compass sensor warming up")
+    }
+
+    function calibrationAccessible(state) {
+        if (state === "good")
+            return qsTr("Compass calibration good")
+        if (state === "bad")
+            return qsTr("Calibrate compass")
+        if (state === "not_applicable")
+            return qsTr("Compass calibration not applicable")
+        return qsTr("Compass calibration warming up")
+    }
+
+    function declinationText() {
+        if (!appController.hasDeclination)
+            return qsTr("Declination unavailable")
+        var rounded = Math.round(Number(appController.magneticDeclinationDeg) * 10) / 10
+        if (Math.abs(rounded) < 0.05)
+            return "MN 0.0°"
+        var dir = rounded > 0 ? qsTr("E") : qsTr("W")
+        return "MN " + (rounded > 0 ? "+" : "−") + Math.abs(rounded).toFixed(1) + "° " + dir
+    }
+
+    function declinationAccessibleText() {
+        var status = declinationText()
+        return status + ". " + qsTr("Uses the active location. Physical True North alignment requires the active location to be your current location.")
+    }
+
+    function warningText(warning) {
+        if (warning === "hold_flat")
+            return qsTr("Hold phone flat")
+        if (warning === "tilt_unavailable")
+            return qsTr("Tilt sensor unavailable")
+        if (warning === "declination_unavailable")
+            return qsTr("Declination unavailable")
+        if (warning === "weak_field_caution")
+            return qsTr("Weak magnetic field — compass unreliable")
+        return ""
+    }
 
     function reasonText(reason) {
         if (reason === "always_above")
@@ -131,6 +230,81 @@ Page {
                 elevation: appController.sunElevation
                 belowHorizon: appController.sunBelowHorizon
                 windows: appController.windows
+                hasDeclination: appController.hasDeclination
+                declinationDeg: appController.magneticDeclinationDeg
+                showNeedle: appController.compassNeedleVisible
+                needleRotation: appController.compassNeedleRotationDeg
+            }
+
+            Item {
+                width: parent.width
+                height: Theme.fontSizeSmall * 1.6
+
+                Label {
+                    anchors.centerIn: parent
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    visible: appController.compassWarning !== ""
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.highlightColor
+                    text: warningText(appController.compassWarning)
+                }
+            }
+
+            Column {
+                width: parent.width
+                spacing: Theme.paddingSmall / 2
+
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: Theme.paddingMedium
+
+                    Row {
+                        spacing: Theme.paddingSmall / 2
+
+                        Label {
+                            text: indicatorGlyph(appController.compassSensorState)
+                            color: indicatorColor(appController.compassSensorState)
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+
+                        Label {
+                            text: qsTr("Sensor")
+                            font.pixelSize: Theme.fontSizeExtraSmall
+                            color: Theme.secondaryColor
+                            Accessible.name: sensorAccessible(appController.compassSensorState)
+                        }
+                    }
+
+                    Row {
+                        spacing: Theme.paddingSmall / 2
+
+                        Label {
+                            text: indicatorGlyph(appController.compassCalibrationState)
+                            color: indicatorColor(appController.compassCalibrationState)
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+
+                        Label {
+                            text: qsTr("Calibration")
+                            font.pixelSize: Theme.fontSizeExtraSmall
+                            color: Theme.secondaryColor
+                            Accessible.name: calibrationAccessible(appController.compassCalibrationState)
+                        }
+                    }
+                }
+
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: appController.declinationCaution ? Theme.highlightColor : Theme.secondaryColor
+                    text: declinationText()
+                    Accessible.name: declinationAccessibleText()
+                }
             }
 
             Column {

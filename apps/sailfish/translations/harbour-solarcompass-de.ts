@@ -36,8 +36,8 @@
         <translation>Datenschutz</translation>
     </message>
     <message>
-        <source>Solar Compass calculates offline, with no network access or telemetry, and does not log or transmit coordinates. Optional startup tracing (SOLARCOMPASS_TRACE_STARTUP=1) records startup events without coordinates. When no valid stored active location exists, startup may request a GPS fix automatically. GPS uses the device-configured time zone, which you may need to correct in Sailfish Settings. Active and saved locations are stored only locally in settings.ini.</source>
-        <translation>Sonnenkompass berechnet offline, ohne Netzwerkzugriff oder Telemetrie, und protokolliert oder überträgt keine Koordinaten. Die optionale Startdiagnose (SOLARCOMPASS_TRACE_STARTUP=1) protokolliert Startereignisse ohne Koordinaten. Wenn kein gültiger gespeicherter aktiver Ort vorhanden ist, kann beim Start automatisch eine GPS-Position angefordert werden. GPS verwendet die in den Geräteeinstellungen konfigurierte Zeitzone, die Sie möglicherweise in den Sailfish-Einstellungen korrigieren müssen. Aktive und gespeicherte Orte werden nur lokal in settings.ini gespeichert.</translation>
+        <source>Solar Compass calculates offline, with no network access or telemetry, and does not log or transmit coordinates. Optional startup tracing (SOLARCOMPASS_TRACE_STARTUP=1) records startup and compass sensor lifecycle events without coordinates, headings, or declination. Compass and tilt readings stay on-device and are not stored or logged. When no valid stored active location exists, startup may request a GPS fix automatically. GPS uses the device-configured time zone, which you may need to correct in Sailfish Settings. Active and saved locations are stored only locally in settings.ini.</source>
+        <translation>Sonnenkompass berechnet offline, ohne Netzwerkzugriff oder Telemetrie, und protokolliert oder überträgt keine Koordinaten. Die optionale Startdiagnose (SOLARCOMPASS_TRACE_STARTUP=1) protokolliert Start- und Kompasssensor-Lebenszyklusereignisse ohne Koordinaten, Kurse oder Deklination. Kompass- und Neigungswerte bleiben auf dem Gerät und werden nicht gespeichert oder protokolliert. Wenn kein gültiger gespeicherter aktiver Ort vorhanden ist, kann beim Start automatisch eine GPS-Position angefordert werden. GPS verwendet die in den Geräteeinstellungen konfigurierte Zeitzone, die Sie möglicherweise in den Sailfish-Einstellungen korrigieren müssen. Aktive und gespeicherte Orte werden nur lokal in settings.ini gespeichert.</translation>
     </message>
     <message>
         <source>Links</source>
@@ -68,8 +68,16 @@
         <translation>Sonnenkompass wird unter der MIT-Lizenz veröffentlicht. Copyright (c) 2026 Timo Sulg.</translation>
     </message>
     <message>
-        <source>Solar position formulas and the embedded city database are a minimal vendored subset of solunatus 0.2.0 (https://github.com/FunKite/solunatus), MIT License, Copyright (c) 2025 Michael A. McLarney. The subset is patched for this project. Full license and notice texts are packaged with the app.</source>
-        <translation>Die Sonnenstandformeln und die eingebettete Städtedatenbank stammen aus einem minimalen, für dieses Projekt angepassten Auszug von solunatus 0.2.0 (https://github.com/FunKite/solunatus), MIT-Lizenz, Copyright (c) 2025 Michael A. McLarney. Die vollständigen Lizenz- und Hinweistexte sind in der App enthalten.</translation>
+        <source>Solar position formulas and the embedded city database are a minimal vendored subset of solunatus 0.2.0 (https://github.com/FunKite/solunatus), MIT License, Copyright (c) 2025 Michael A. McLarney. The subset is patched for this project. Magnetic declination uses the public-domain NOAA NCEI World Magnetic Model 2025 (WMM2025.COF, valid 2025–2029 UTC) developed by NGA and DGC; source and validity notes are included in the packaged notices.</source>
+        <translation>Die Sonnenstandformeln und die eingebettete Städtedatenbank stammen aus einem minimalen, für dieses Projekt angepassten Auszug von solunatus 0.2.0 (https://github.com/FunKite/solunatus), MIT-Lizenz, Copyright (c) 2025 Michael A. McLarney. Die vollständigen Lizenz- und Hinweistexte sind in der App enthalten. Die magnetische Deklination nutzt das gemeinfreie NOAA-NCEI-World-Magnetic-Model-2025 (WMM2025.COF, gültig 2025–2029 UTC) von NGA und DGC; Quell- und Gültigkeitshinweise sind in den mitgelieferten Hinweisen enthalten.</translation>
+    </message>
+    <message>
+        <source>Magnetic compass</source>
+        <translation>Magnetkompass</translation>
+    </message>
+    <message>
+        <source>The moving magnetic needle uses the device compass locally and remains phone-relative magnetic north. Only the fixed MN tick and declination readout use the active location's model: offline WMM2025 for the current real instant, valid 2025-01-01 through 2029-12-31 (UTC), with blackout and weak-field caution limits. Solar azimuths remain relative to True North. Physical True North alignment requires the active location to be your current location; remote or saved planning locations give estimate-only declination. Compass and tilt sensor readings are processed on-device only, are not stored or logged, and any opt-in sensor lifecycle trace omits headings, coordinates, and declination.</source>
+        <translation>Die bewegte Magnetnadel nutzt den Gerätekompass lokal und bleibt magnetisch Nord relativ zum Telefon. Nur die feste MN-Marke und die Deklinationsanzeige verwenden das Modell des aktiven Orts: offline WMM2025 für den aktuellen realen Zeitpunkt, gültig vom 01.01.2025 bis 31.12.2029 (UTC), mit Schwarzzonen- und Schwachfeldgrenzen. Sonnenazimute beziehen sich weiterhin auf Wahr Nord. Die physische Ausrichtung nach Wahr Nord erfordert, dass der aktive Ort Ihr aktueller Standort ist; entfernte oder gespeicherte Planungsorte liefern nur eine geschätzte Deklination. Kompass- und Neigungssensorwerte werden ausschließlich auf dem Gerät verarbeitet, nicht gespeichert oder protokolliert; eine optionale Sensor-Lebenszyklusdiagnose enthält keine Kurse, Koordinaten oder Deklination.</translation>
     </message>
 </context>
 <context>
@@ -212,6 +220,70 @@
     <message>
         <source>Azimuths relative to True North • Offline calculations</source>
         <translation>Azimut relativ zu Wahr Nord • Offline-Berechnungen</translation>
+    </message>
+    <message>
+        <source>Compass sensor ready</source>
+        <translation>Kompasssensor bereit</translation>
+    </message>
+    <message>
+        <source>No compass sensor</source>
+        <translation>Kein Kompasssensor</translation>
+    </message>
+    <message>
+        <source>Compass sensor warming up</source>
+        <translation>Kompasssensor wird vorbereitet</translation>
+    </message>
+    <message>
+        <source>Compass calibration good</source>
+        <translation>Kompasskalibrierung gut</translation>
+    </message>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>Kompass kalibrieren</translation>
+    </message>
+    <message>
+        <source>Compass calibration not applicable</source>
+        <translation>Kompasskalibrierung nicht anwendbar</translation>
+    </message>
+    <message>
+        <source>Compass calibration warming up</source>
+        <translation>Kompasskalibrierung wird vorbereitet</translation>
+    </message>
+    <message>
+        <source>Declination unavailable</source>
+        <translation>Deklination nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>E</source>
+        <translation>O</translation>
+    </message>
+    <message>
+        <source>W</source>
+        <translation>W</translation>
+    </message>
+    <message>
+        <source>Uses the active location. Physical True North alignment requires the active location to be your current location.</source>
+        <translation>Verwendet den aktiven Ort. Die physische Ausrichtung nach Wahr Nord erfordert, dass der aktive Ort Ihr aktueller Standort ist.</translation>
+    </message>
+    <message>
+        <source>Hold phone flat</source>
+        <translation>Telefon flach halten</translation>
+    </message>
+    <message>
+        <source>Tilt sensor unavailable</source>
+        <translation>Neigungssensor nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>Weak magnetic field — compass unreliable</source>
+        <translation>Schwaches Magnetfeld — Kompass unzuverlässig</translation>
+    </message>
+    <message>
+        <source>Sensor</source>
+        <translation>Sensor</translation>
+    </message>
+    <message>
+        <source>Calibration</source>
+        <translation>Kalibrierung</translation>
     </message>
 </context>
 <context>

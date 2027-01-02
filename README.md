@@ -25,9 +25,13 @@ depending on `core/`; core never depends on platform code.
   saved locations with per-location IANA time zones.
 - Sailfish Silica main screen with compass dial/arcs, time slider, date picker,
   schedule summary, Jump to Now, and True North footer.
-- 100% offline calculations and search; no Internet permission. All azimuths use
-  True North (magnetic decline deferred). Target MVP: aarch64 Sailfish devices +
-  host tests.
+- Live magnetic compass needle on the main dial, fixed declination-adjusted
+  Magnetic North tick/readout from offline WMM2025 (valid 2025–2029 UTC, active
+  location/current instant), sensor/calibration/tilt trust indicators, and a
+  refreshed dial (30° bearing labels, sun glyph, distinct needle).
+- 100% offline calculations and search; no Internet permission. All solar
+  azimuths use True North; the moving needle stays phone-relative. Target MVP:
+  aarch64 Sailfish devices + host tests.
 
 ## Quick start
 

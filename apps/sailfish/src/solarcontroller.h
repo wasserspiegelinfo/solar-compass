@@ -2,6 +2,7 @@
 #define SOLARCONTROLLER_H
 
 #include <QDate>
+#include <QElapsedTimer>
 #include <QFutureWatcher>
 #include <QGeoPositionInfo>
 #include <QList>
@@ -123,6 +124,16 @@ class SolarController : public QObject
     Q_PROPERTY(QString gpsError READ gpsError NOTIFY gpsChanged)
     Q_PROPERTY(QString gpsErrorKind READ gpsErrorKind NOTIFY gpsChanged)
 
+    Q_PROPERTY(double magneticDeclinationDeg READ magneticDeclinationDeg NOTIFY declinationChanged)
+    Q_PROPERTY(bool hasDeclination READ hasDeclination NOTIFY declinationChanged)
+    Q_PROPERTY(bool declinationCaution READ declinationCaution NOTIFY declinationChanged)
+    Q_PROPERTY(bool compassSensorActive READ compassSensorActive NOTIFY compassSensorActiveChanged)
+    Q_PROPERTY(QString compassSensorState READ compassSensorState NOTIFY compassStateChanged)
+    Q_PROPERTY(QString compassCalibrationState READ compassCalibrationState NOTIFY compassStateChanged)
+    Q_PROPERTY(QString compassWarning READ compassWarning NOTIFY compassStateChanged)
+    Q_PROPERTY(bool compassNeedleVisible READ compassNeedleVisible NOTIFY compassStateChanged)
+    Q_PROPERTY(double compassNeedleRotationDeg READ compassNeedleRotationDeg NOTIFY compassStateChanged)
+
 public:
     explicit SolarController(QObject *parent = nullptr);
     ~SolarController() override;
@@ -187,6 +198,16 @@ public:
     QString gpsError() const { return m_gpsError; }
     QString gpsErrorKind() const { return m_gpsErrorKind; }
 
+    double magneticDeclinationDeg() const { return m_magneticDeclinationDeg; }
+    bool hasDeclination() const { return m_hasDeclination; }
+    bool declinationCaution() const { return m_declinationCaution; }
+    bool compassSensorActive() const { return m_compassSensorActive; }
+    QString compassSensorState() const { return m_compassSensorState; }
+    QString compassCalibrationState() const { return m_compassCalibrationState; }
+    QString compassWarning() const { return m_compassWarning; }
+    bool compassNeedleVisible() const { return m_compassNeedleVisible; }
+    double compassNeedleRotationDeg() const { return m_compassNeedleRotationDeg; }
+
     Q_INVOKABLE void setMinute(int minute);
     Q_INVOKABLE void setDateFromPicker(int year, int month, int day);
     Q_INVOKABLE void resetToNow();
@@ -198,6 +219,12 @@ public:
     Q_INVOKABLE void cancelGpsLookup();
     Q_INVOKABLE void setStartupPageVisible(bool visible);
     Q_INVOKABLE bool continueWithBerlin();
+
+    Q_INVOKABLE void setCompassPageActive(bool active);
+    Q_INVOKABLE void onCompassReading(double azimuth, double calibrationLevel);
+    Q_INVOKABLE void onCompassSensorError();
+    Q_INVOKABLE void onAccelerometerReading(double x, double y, double z);
+    Q_INVOKABLE void onAccelerometerSensorError();
 
     Q_INVOKABLE void searchCities(const QString &query);
     Q_INVOKABLE void clearSearch();
@@ -224,6 +251,9 @@ signals:
     void savedChanged();
     void searchChanged();
     void gpsChanged();
+    void declinationChanged();
+    void compassSensorActiveChanged();
+    void compassStateChanged();
 
 private:
     struct SavedLocationUi {
@@ -256,6 +286,11 @@ private:
     bool exitLiveForManualEdit();
     bool isApplicationActive() const;
     void onApplicationActiveChanged(bool active);
+    void updateCompassActiveState();
+    void refreshDeclination(bool force);
+    void publishCompassState();
+    void onCompassWatchdogTick();
+    int screenOrientationDegrees() const;
     void scheduleLiveTimer(qint64 nowMs, int offsetSeconds);
     void stopLiveTimer();
     void onLiveTimerTimeout();
@@ -315,6 +350,21 @@ private:
     QTimer *m_liveTimer = nullptr;
     qint64 m_lastLiveRefreshMs = 0;
     int m_lastLiveOffsetSeconds = 0;
+
+    CompassTrust m_compassTrust;
+    bool m_compassPageActive = false;
+    bool m_compassSensorActive = false;
+    QTimer *m_compassWatchdogTimer = nullptr;
+    QElapsedTimer m_compassMono;
+    double m_magneticDeclinationDeg = 0.0;
+    bool m_hasDeclination = false;
+    bool m_declinationCaution = false;
+    qint64 m_declinationCheckedUtcMs = 0;
+    QString m_compassSensorState = QStringLiteral("pending");
+    QString m_compassCalibrationState = QStringLiteral("pending");
+    QString m_compassWarning;
+    bool m_compassNeedleVisible = false;
+    double m_compassNeedleRotationDeg = 0.0;
 
     QString m_savedJson;
     QVector<SavedLocationUi> m_savedList;

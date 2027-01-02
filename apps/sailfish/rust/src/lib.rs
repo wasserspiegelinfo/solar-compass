@@ -8,7 +8,7 @@ use solar_core::{
     add_saved_location as core_add_saved_location, compute_day as core_compute_day,
     decode_saved_locations as core_decode_saved_locations,
     delete_saved_location as core_delete_saved_location,
-    encode_saved_locations as core_encode_saved_locations, parse_date,
+    encode_saved_locations as core_encode_saved_locations, magnetic_declination, parse_date,
     rename_saved_location as core_rename_saved_location, resolve_explicit_instant,
     search_cities as core_search_cities, sun_position, sun_position_at_local,
     validate_saved_locations as core_validate_saved_locations,
@@ -29,6 +29,7 @@ mod ffi {
         InvalidSavedData,
         NotFound,
         Internal,
+        Unavailable,
     }
 
     enum AvailabilityReason {
@@ -174,6 +175,15 @@ mod ffi {
         locations: Vec<FfiLocation>,
     }
 
+    struct FfiDeclinationResult {
+        ok: bool,
+        error_kind: ErrorKind,
+        error_message: String,
+        declination_deg: f64,
+        horizontal_intensity_nt: f64,
+        caution: bool,
+    }
+
     extern "Rust" {
         fn compute_day(
             name: String,
@@ -205,6 +215,7 @@ mod ffi {
         fn saved_add(json: String, name: String, lat: f64, lon: f64, tz: String) -> FfiJsonResult;
         fn saved_rename(json: String, index: u32, new_name: String) -> FfiJsonResult;
         fn saved_delete(json: String, index: u32) -> FfiJsonResult;
+        fn declination(lat: f64, lon: f64, epoch_ms: i64) -> FfiDeclinationResult;
     }
 }
 
@@ -218,6 +229,7 @@ fn map_error_kind(kind: CoreErrorKind) -> ErrorKind {
         CoreErrorKind::InvalidSavedData => ErrorKind::InvalidSavedData,
         CoreErrorKind::NotFound => ErrorKind::NotFound,
         CoreErrorKind::Internal => ErrorKind::Internal,
+        CoreErrorKind::Unavailable => ErrorKind::Unavailable,
     }
 }
 
@@ -817,6 +829,40 @@ fn saved_delete(json: String, index: u32) -> FfiJsonResult {
     }
 }
 
+fn declination(lat: f64, lon: f64, epoch_ms: i64) -> FfiDeclinationResult {
+    match catch_unwind(AssertUnwindSafe(|| {
+        let err = |e: CoreError| FfiDeclinationResult {
+            ok: false,
+            error_kind: map_error_kind(e.kind),
+            error_message: e.message,
+            declination_deg: 0.0,
+            horizontal_intensity_nt: 0.0,
+            caution: false,
+        };
+        match magnetic_declination(lat, lon, epoch_ms) {
+            Ok(v) => FfiDeclinationResult {
+                ok: true,
+                error_kind: ErrorKind::InvalidInput,
+                error_message: String::new(),
+                declination_deg: v.declination_deg,
+                horizontal_intensity_nt: v.horizontal_intensity_nt,
+                caution: v.caution,
+            },
+            Err(e) => err(e),
+        }
+    })) {
+        Ok(v) => v,
+        Err(_) => FfiDeclinationResult {
+            ok: false,
+            error_kind: ErrorKind::Internal,
+            error_message: "rust panic caught at FFI boundary".into(),
+            declination_deg: 0.0,
+            horizontal_intensity_nt: 0.0,
+            caution: false,
+        },
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -886,6 +932,15 @@ mod tests {
         let invalid = validate_location("X".into(), 0.0, 0.0, "Bad/Zone".into());
         assert!(!invalid.ok);
         assert!(invalid.error_kind == ErrorKind::InvalidTimezone);
+
+        let decl = declination(80.0, 0.0, 1_735_689_600_000);
+        assert!(decl.ok, "{}", decl.error_message);
+        assert!((decl.declination_deg - 1.28).abs() <= 0.05);
+        assert!(!decl.caution);
+        let caution = declination(82.0, 87.0, 1_735_689_600_000);
+        assert!(caution.ok && caution.caution);
+        let unavailable = declination(52.52, 13.405, 1_893_456_000_000);
+        assert!(!unavailable.ok && unavailable.error_kind == ErrorKind::Unavailable);
     }
 
     #[test]

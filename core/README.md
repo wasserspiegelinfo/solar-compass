@@ -56,6 +56,31 @@ solar time.
   - Unavailable reason values: `always_above`, `always_below`, `not_crossed`,
     `tangent`, `crosses_midnight`, `no_daily_extremum`.
 
+## Geomagnetic declination
+
+- `magnetic_declination(lat_deg, lon_deg, epoch_ms) -> MagneticDeclination`
+  returns east-positive declination degrees (`+` means magnetic north east of
+  True North), model horizontal intensity in nT, and a `caution` flag.
+- Uses the WMM2025 degree/order-12 coefficients at `h = 0 m` above the WGS84
+  ellipsoid (NOAA `WMM2025.COF`, public domain; see `THIRD_PARTY_NOTICES.md`).
+- Valid UTC instants are `[2025-01-01T00:00:00Z, 2030-01-01T00:00:00Z)`;
+  outside that window returns typed `ErrorKind::Unavailable`. Non-finite or
+  out-of-range coordinates return `InvalidInput`; exact ±90° latitude and
+  low-field/pole cases return `Unavailable` instead of NaN or a fabricated
+  `0.0°`.
+- NOAA blackout (`H < 2,000 nT`) returns `Unavailable`; caution zone
+  (`2,000 <= H < 6,000 nT`) returns the computed declination with
+  `caution = true` so callers can hide the compass needle while showing the
+  declination as a weak-field estimate.
+- Reference fixtures use pinned NOAA WMM2025 test rows at 2025.0 and 2027.5,
+  `h = 0 km`, e.g. `(80°, 0°)` declinaton `1.28°` / `2.59°`, `(0°, 120°)`
+  `-0.16°` / `-0.24°`, `(-80°, -120°)` `68.78°` / `68.49°`; tolerance `0.05°`.
+- Declination depends only on the active location and real UTC instant (never
+  the scrubbed planning date/time). Physical True North alignment requires the
+  active location to be the phone's actual location; remote saved locations are
+  estimates only. The moving compass needle remains phone-relative and is never
+  rotated by a remote location's declination.
+
 ## Time resolution
 
 - `resolve_local_minute(tz, date, minute)` returns `requested_local`,

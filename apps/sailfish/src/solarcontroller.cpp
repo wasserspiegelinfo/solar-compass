@@ -8,6 +8,7 @@
 #include <QCoreApplication>
 #include <QGeoPositionInfoSource>
 #include <QGuiApplication>
+#include <QScreen>
 #include <QStandardPaths>
 #include <QTime>
 #include <QTimeZone>
@@ -49,8 +50,40 @@ QString errorKindString(ErrorKind kind) {
         return QStringLiteral("not_found");
     case ErrorKind::Internal:
         return QStringLiteral("internal");
+    case ErrorKind::Unavailable:
+        return QStringLiteral("unavailable");
     }
     return QStringLiteral("internal");
+}
+
+QString indicatorString(TrustIndicator indicator) {
+    switch (indicator) {
+    case TrustIndicator::Pending:
+        return QStringLiteral("pending");
+    case TrustIndicator::Good:
+        return QStringLiteral("good");
+    case TrustIndicator::Bad:
+        return QStringLiteral("bad");
+    case TrustIndicator::NotApplicable:
+        return QStringLiteral("not_applicable");
+    }
+    return QStringLiteral("pending");
+}
+
+QString warningString(CompassWarning warning) {
+    switch (warning) {
+    case CompassWarning::None:
+        return QString();
+    case CompassWarning::HoldFlat:
+        return QStringLiteral("hold_flat");
+    case CompassWarning::TiltUnavailable:
+        return QStringLiteral("tilt_unavailable");
+    case CompassWarning::DeclinationUnavailable:
+        return QStringLiteral("declination_unavailable");
+    case CompassWarning::WeakFieldCaution:
+        return QStringLiteral("weak_field_caution");
+    }
+    return QString();
 }
 
 QString reasonString(AvailabilityReason reason) {
@@ -274,6 +307,9 @@ SolarController::SolarController(QObject *parent) : QObject(parent) {
 
 SolarController::~SolarController() {
     stopLiveTimer();
+    if (m_compassWatchdogTimer) {
+        m_compassWatchdogTimer->stop();
+    }
     cleanupGps();
 }
 
@@ -374,13 +410,17 @@ void SolarController::initialize() {
 
     emit locationChanged();
     emit savedChanged();
+    m_declinationCheckedUtcMs = 0;
     if (hasValidStoredActive) {
         m_liveSession.initialize(m_startup.appActive);
         applyLiveCurrentEpoch(QDateTime::currentMSecsSinceEpoch(), true);
+        refreshDeclination(true);
         emit liveModeChanged();
     } else {
+        refreshDeclination(true);
         emit startupLocationRequiredChanged();
     }
+    publishCompassState();
 }
 
 bool SolarController::persistState(const QString &name, double lat, double lon,
@@ -465,6 +505,7 @@ bool SolarController::applyActiveLocation(const QString &name, double lat, doubl
     m_locationTz = newTz;
     clearSearchState();
     emit locationChanged();
+    refreshDeclination(true);
 
     if (wasLive) {
         applyLiveCurrentEpoch(QDateTime::currentMSecsSinceEpoch(), true);
@@ -561,10 +602,12 @@ bool SolarController::completeStartupLocation(const QString &name, double lat, d
     m_startup.completeStartup(startupSelection, true);
     m_liveSession = LiveSession();
     m_liveSession.initialize(active);
+    refreshDeclination(true);
     applyLiveCurrentEpoch(QDateTime::currentMSecsSinceEpoch(), true);
     emit locationChanged();
     emit liveModeChanged();
     emit startupLocationRequiredChanged();
+    publishCompassState();
     return true;
 }
 
@@ -791,6 +834,7 @@ void SolarController::onApplicationActiveChanged(bool active) {
         cancelStartupGpsDispatch();
         cancelGpsLookup();
     }
+    updateCompassActiveState();
     if (m_liveSession.appActive == active) {
         return;
     }
@@ -897,6 +941,7 @@ void SolarController::setDateFromPicker(int year, int month, int day) {
 
 void SolarController::resetToNow() {
     applyLiveCurrentEpoch(QDateTime::currentMSecsSinceEpoch(), true);
+    refreshDeclination(true);
 }
 
 void SolarController::refreshLiveForCover() {
@@ -908,6 +953,153 @@ void SolarController::refreshLiveForCover() {
 
 void SolarController::jumpToNow() {
     resetToNow();
+}
+
+void SolarController::setCompassPageActive(bool active) {
+    if (m_compassPageActive == active) {
+        return;
+    }
+    m_compassPageActive = active;
+    updateCompassActiveState();
+}
+
+int SolarController::screenOrientationDegrees() const {
+    QScreen *screen = QGuiApplication::primaryScreen();
+    if (!screen) {
+        return 0;
+    }
+    switch (screen->orientation()) {
+    case Qt::LandscapeOrientation:
+        return 90;
+    case Qt::InvertedPortraitOrientation:
+        return 180;
+    case Qt::InvertedLandscapeOrientation:
+        return 270;
+    case Qt::PortraitOrientation:
+    default:
+        return 0;
+    }
+}
+
+void SolarController::updateCompassActiveState() {
+    const bool shouldRun = m_compassPageActive && isApplicationActive() && !m_startup.required;
+    if (shouldRun == m_compassSensorActive) {
+        return;
+    }
+    m_compassSensorActive = shouldRun;
+    if (shouldRun) {
+        if (!m_compassWatchdogTimer) {
+            m_compassWatchdogTimer = new QTimer(this);
+            m_compassWatchdogTimer->setInterval(250);
+            connect(m_compassWatchdogTimer, &QTimer::timeout, this,
+                    &SolarController::onCompassWatchdogTick);
+        }
+        m_compassMono.start();
+        refreshDeclination(true);
+        m_compassTrust.activate(m_compassMono.elapsed());
+        m_compassWatchdogTimer->start();
+        traceStartup(QStringLiteral("compass_sensor_start"));
+    } else {
+        if (m_compassWatchdogTimer) {
+            m_compassWatchdogTimer->stop();
+        }
+        m_compassTrust.deactivate();
+        traceStartup(QStringLiteral("compass_sensor_stop"));
+    }
+    emit compassSensorActiveChanged();
+    publishCompassState();
+}
+
+void SolarController::refreshDeclination(bool force) {
+    const qint64 nowUtc = QDateTime::currentMSecsSinceEpoch();
+    if (!force && !compass_declination_refresh_due(m_declinationCheckedUtcMs, nowUtc)) {
+        return;
+    }
+    m_declinationCheckedUtcMs = nowUtc;
+    bool available = false;
+    bool caution = false;
+    double declinationDeg = 0.0;
+    if (!m_locationName.trimmed().isEmpty()) {
+        const FfiDeclinationResult result =
+            declination(m_locationLat, m_locationLon, static_cast<int64_t>(nowUtc));
+        if (result.ok) {
+            available = true;
+            caution = result.caution;
+            declinationDeg = result.declination_deg;
+        }
+    }
+    const bool changed = available != m_hasDeclination || caution != m_declinationCaution
+        || declinationDeg != m_magneticDeclinationDeg;
+    m_hasDeclination = available;
+    m_declinationCaution = caution;
+    m_magneticDeclinationDeg = declinationDeg;
+    m_compassTrust.setDeclination(m_hasDeclination, m_declinationCaution);
+    if (changed) {
+        emit declinationChanged();
+    }
+    publishCompassState();
+}
+
+void SolarController::publishCompassState() {
+    const int64_t mono =
+        m_compassMono.isValid() ? static_cast<int64_t>(m_compassMono.elapsed()) : 0;
+    const CompassTrustSnapshot snapshot = m_compassTrust.snapshot(mono);
+    const QString sensor = indicatorString(snapshot.sensor);
+    const QString calibration = indicatorString(snapshot.calibration);
+    const QString warning = warningString(snapshot.warning);
+    const double rotation = snapshot.needleRotationDeg;
+    if (sensor == m_compassSensorState && calibration == m_compassCalibrationState
+        && warning == m_compassWarning && snapshot.needleVisible == m_compassNeedleVisible
+        && rotation == m_compassNeedleRotationDeg) {
+        return;
+    }
+    m_compassSensorState = sensor;
+    m_compassCalibrationState = calibration;
+    m_compassWarning = warning;
+    m_compassNeedleVisible = snapshot.needleVisible;
+    m_compassNeedleRotationDeg = rotation;
+    emit compassStateChanged();
+}
+
+void SolarController::onCompassWatchdogTick() {
+    if (!m_compassSensorActive) {
+        return;
+    }
+    refreshDeclination(false);
+    publishCompassState();
+}
+
+void SolarController::onCompassReading(double azimuth, double calibrationLevel) {
+    if (!m_compassSensorActive || !m_compassMono.isValid()) {
+        return;
+    }
+    m_compassTrust.onCompassSample(m_compassMono.elapsed(), azimuth, calibrationLevel,
+                                   screenOrientationDegrees());
+    publishCompassState();
+}
+
+void SolarController::onCompassSensorError() {
+    if (!m_compassSensorActive) {
+        return;
+    }
+    m_compassTrust.onCompassUnavailable();
+    publishCompassState();
+}
+
+void SolarController::onAccelerometerReading(double x, double y, double z) {
+    if (!m_compassSensorActive || !m_compassMono.isValid()) {
+        return;
+    }
+    m_compassTrust.onAccelerometerSample(m_compassMono.elapsed(), x, y, z);
+    publishCompassState();
+}
+
+void SolarController::onAccelerometerSensorError() {
+    if (!m_compassSensorActive) {
+        return;
+    }
+    m_compassTrust.onAccelerometerUnavailable();
+    publishCompassState();
 }
 
 void SolarController::clearSearchState() {
