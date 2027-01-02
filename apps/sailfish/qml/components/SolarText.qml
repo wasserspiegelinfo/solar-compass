@@ -74,7 +74,8 @@ QtObject {
             return qsTr("Solar events unavailable for this date.")
         }
         if (status.kind === appConstants.relativeStatusKind.current)
-            return windowTitle(status.windowId)
+            return qsTr("%1 ends in %2").arg(windowTitle(status.windowId))
+                .arg(relativeDurationText(status))
         if (status.kind === appConstants.relativeStatusKind.upcoming) {
             var duration = relativeDurationText(status)
             if (status.boundaryKind === appConstants.boundaryKind.windowStart)

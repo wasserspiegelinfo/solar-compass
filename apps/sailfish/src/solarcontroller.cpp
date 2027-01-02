@@ -713,15 +713,12 @@ void SolarController::refreshRelativeStatus() {
             } else {
                 map[fromToken(solarids::kFieldKind)] =
                     fromToken(solarids::relativeStatusKindToken(selection.kind));
-                if (selection.kind == RelativeStatusKind::Upcoming
-                    || selection.kind == RelativeStatusKind::Past) {
-                    map[fromToken(solarids::kFieldBoundaryKind)] =
-                        fromToken(solarids::relativeBoundaryKindToken(selection.boundaryKind));
-                    map[fromToken(solarids::kFieldHours)] = selection.hours;
-                    map[fromToken(solarids::kFieldMinutes)] = selection.minutes;
-                    map[fromToken(solarids::kFieldLessThanMinute)] = selection.lessThanMinute;
-                    map[fromToken(solarids::kFieldJustNow)] = selection.justNow;
-                }
+                map[fromToken(solarids::kFieldBoundaryKind)] =
+                    fromToken(solarids::relativeBoundaryKindToken(selection.boundaryKind));
+                map[fromToken(solarids::kFieldHours)] = selection.hours;
+                map[fromToken(solarids::kFieldMinutes)] = selection.minutes;
+                map[fromToken(solarids::kFieldLessThanMinute)] = selection.lessThanMinute;
+                map[fromToken(solarids::kFieldJustNow)] = selection.justNow;
                 map[fromToken(solarids::kFieldWindowId)] =
                     QString::fromStdString(selection.windowId);
             }

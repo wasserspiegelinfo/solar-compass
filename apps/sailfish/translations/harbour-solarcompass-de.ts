@@ -548,88 +548,93 @@
         <translation>Solarereignisse sind für dieses Datum nicht verfügbar.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="81"/>
-        <location filename="../qml/components/SolarText.qml" line="84"/>
+        <location filename="../qml/components/SolarText.qml" line="77"/>
+        <source>%1 ends in %2</source>
+        <translation>%1 endet in %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="82"/>
+        <location filename="../qml/components/SolarText.qml" line="85"/>
         <source>%1 in %2</source>
         <translation>%1 in %2</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="91"/>
+        <location filename="../qml/components/SolarText.qml" line="92"/>
         <source>%1 just ended</source>
         <translation>%1 endete gerade</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="92"/>
+        <location filename="../qml/components/SolarText.qml" line="93"/>
         <source>%1 ended %2 ago</source>
         <translation>%1 endete vor %2</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="97"/>
+        <location filename="../qml/components/SolarText.qml" line="98"/>
         <source>%1 just now</source>
         <translation>%1 gerade eben</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="98"/>
+        <location filename="../qml/components/SolarText.qml" line="99"/>
         <source>%1 %2 ago</source>
         <translation>%1 vor %2</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="117"/>
+        <location filename="../qml/components/SolarText.qml" line="118"/>
         <source>Sun always above threshold</source>
         <translation>Sonne immer über dem Schwellenwert</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="119"/>
+        <location filename="../qml/components/SolarText.qml" line="120"/>
         <source>Sun always below threshold</source>
         <translation>Sonne immer unter dem Schwellenwert</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="121"/>
+        <location filename="../qml/components/SolarText.qml" line="122"/>
         <source>Threshold not crossed</source>
         <translation>Schwellenwert nicht überschritten</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="123"/>
+        <location filename="../qml/components/SolarText.qml" line="124"/>
         <source>Only touches threshold</source>
         <translation>Berührt Schwellenwert nur</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="125"/>
+        <location filename="../qml/components/SolarText.qml" line="126"/>
         <source>Crosses midnight</source>
         <translation>Überschreitet Mitternacht</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="127"/>
+        <location filename="../qml/components/SolarText.qml" line="128"/>
         <source>No daily solar noon</source>
         <translation>Kein täglicher Sonnenhöchststand</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="128"/>
+        <location filename="../qml/components/SolarText.qml" line="129"/>
         <source>Unavailable</source>
         <translation>Nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="133"/>
+        <location filename="../qml/components/SolarText.qml" line="134"/>
         <source>Hold phone flat</source>
         <translation>Telefon flach halten</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="135"/>
+        <location filename="../qml/components/SolarText.qml" line="136"/>
         <source>Tilt sensor unavailable</source>
         <translation>Neigungssensor nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="137"/>
+        <location filename="../qml/components/SolarText.qml" line="138"/>
         <source>Declination unavailable</source>
         <translation>Deklination nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="139"/>
+        <location filename="../qml/components/SolarText.qml" line="140"/>
         <source>Weak magnetic field — compass unreliable</source>
         <translation>Schwaches Magnetfeld — Kompass unzuverlässig</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/SolarText.qml" line="143"/>
+        <location filename="../qml/components/SolarText.qml" line="144"/>
         <source>Results: %n</source>
         <translation>
             <numerusform>Ergebnis: %n</numerusform>
@@ -637,72 +642,72 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="148"/>
+        <location filename="../qml/components/SolarText.qml" line="149"/>
         <source>Enter a location name.</source>
         <translation>Geben Sie einen Ortsnamen ein.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="150"/>
+        <location filename="../qml/components/SolarText.qml" line="151"/>
         <source>A saved location with this name already exists.</source>
         <translation>Ein gespeicherter Ort mit diesem Namen existiert bereits.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="152"/>
+        <location filename="../qml/components/SolarText.qml" line="153"/>
         <source>The location coordinates are invalid.</source>
         <translation>Die Koordinaten des Orts sind ungültig.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="154"/>
+        <location filename="../qml/components/SolarText.qml" line="155"/>
         <source>The selected date is invalid.</source>
         <translation>Das ausgewählte Datum ist ungültig.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="155"/>
+        <location filename="../qml/components/SolarText.qml" line="156"/>
         <source>This location could not be used. Try again or choose another location.</source>
         <translation>Dieser Ort konnte nicht verwendet werden. Versuchen Sie es erneut oder wählen Sie einen anderen Ort.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="161"/>
+        <location filename="../qml/components/SolarText.qml" line="162"/>
         <source>This date does not exist in the selected time zone.</source>
         <translation>Dieses Datum existiert in der ausgewählten Zeitzone nicht.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="163"/>
-        <location filename="../qml/components/SolarText.qml" line="176"/>
-        <location filename="../qml/components/SolarText.qml" line="188"/>
+        <location filename="../qml/components/SolarText.qml" line="164"/>
+        <location filename="../qml/components/SolarText.qml" line="177"/>
+        <location filename="../qml/components/SolarText.qml" line="189"/>
         <source>The time zone is unavailable.</source>
         <translation>Die Zeitzone ist nicht verfügbar.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="166"/>
+        <location filename="../qml/components/SolarText.qml" line="167"/>
         <source>The selected date is outside the supported range.</source>
         <translation>Das ausgewählte Datum liegt außerhalb des unterstützten Bereichs.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="168"/>
+        <location filename="../qml/components/SolarText.qml" line="169"/>
         <source>Solar data is unavailable for this time and place.</source>
         <translation>Für diese Zeit und diesen Ort sind keine Sonnendaten verfügbar.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="169"/>
+        <location filename="../qml/components/SolarText.qml" line="170"/>
         <source>Could not calculate the solar schedule.</source>
         <translation>Der Sonnenverlauf konnte nicht berechnet werden.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="179"/>
+        <location filename="../qml/components/SolarText.qml" line="180"/>
         <source>City search is unavailable. Try again.</source>
         <translation>Die Stadtsuche ist nicht verfügbar. Versuchen Sie es erneut.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="184"/>
+        <location filename="../qml/components/SolarText.qml" line="185"/>
         <source>Saved locations data is corrupt. Reset saved locations before making changes.</source>
         <translation>Die Daten der gespeicherten Orte sind beschädigt. Setzen Sie die gespeicherten Orte zurück, bevor Sie Änderungen vornehmen.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="178"/>
-        <location filename="../qml/components/SolarText.qml" line="190"/>
-        <location filename="../qml/components/SolarText.qml" line="210"/>
-        <location filename="../qml/components/SolarText.qml" line="230"/>
+        <location filename="../qml/components/SolarText.qml" line="179"/>
+        <location filename="../qml/components/SolarText.qml" line="191"/>
+        <location filename="../qml/components/SolarText.qml" line="211"/>
+        <location filename="../qml/components/SolarText.qml" line="231"/>
         <source>Could not save the location. Check available storage and try again.</source>
         <translation>Der Ort konnte nicht gespeichert werden. Prüfen Sie den verfügbaren Speicher und versuchen Sie es erneut.</translation>
     </message>
@@ -738,75 +743,75 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="192"/>
-        <location filename="../qml/components/SolarText.qml" line="212"/>
-        <location filename="../qml/components/SolarText.qml" line="232"/>
+        <location filename="../qml/components/SolarText.qml" line="193"/>
+        <location filename="../qml/components/SolarText.qml" line="213"/>
+        <location filename="../qml/components/SolarText.qml" line="233"/>
         <source>Choose a location first.</source>
         <translation>Bitte zuerst einen Ort auswählen.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="194"/>
+        <location filename="../qml/components/SolarText.qml" line="195"/>
         <source>The saved location could not be found.</source>
         <translation>Der gespeicherte Ort wurde nicht gefunden.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="195"/>
+        <location filename="../qml/components/SolarText.qml" line="196"/>
         <source>Saved locations could not be updated.</source>
         <translation>Gespeicherte Orte konnten nicht aktualisiert werden.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="200"/>
+        <location filename="../qml/components/SolarText.qml" line="201"/>
         <source>Location permission denied</source>
         <translation>Standortberechtigung verweigert</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="202"/>
+        <location filename="../qml/components/SolarText.qml" line="203"/>
         <source>Location lookup timed out</source>
         <translation>Standortsuche hat das Zeitlimit überschritten</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="204"/>
-        <location filename="../qml/components/SolarText.qml" line="215"/>
+        <location filename="../qml/components/SolarText.qml" line="205"/>
+        <location filename="../qml/components/SolarText.qml" line="216"/>
         <source>Location unavailable</source>
         <translation>Standort nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="206"/>
+        <location filename="../qml/components/SolarText.qml" line="207"/>
         <source>Device time zone unavailable</source>
         <translation>Gerätezeitzone nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="208"/>
+        <location filename="../qml/components/SolarText.qml" line="209"/>
         <source>Location lookup cancelled</source>
         <translation>Standortsuche abgebrochen</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="220"/>
+        <location filename="../qml/components/SolarText.qml" line="221"/>
         <source>Location permission is denied. Enable Positioning for Solar Compass in Sailfish Settings, then tap Retry.</source>
         <translation>Die Standortberechtigung wurde verweigert. Aktivieren Sie Ortung für Sonnenkompass in den Sailfish-Einstellungen und tippen Sie dann auf Wiederholen.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="222"/>
+        <location filename="../qml/components/SolarText.qml" line="223"/>
         <source>Location lookup timed out. Tap Retry or choose a city below.</source>
         <translation>Die Standortsuche hat zu lange gedauert. Tippen Sie auf Wiederholen oder wählen Sie unten eine Stadt.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="224"/>
+        <location filename="../qml/components/SolarText.qml" line="225"/>
         <source>Location lookup cancelled. Tap Retry or choose a city below.</source>
         <translation>Die Standortsuche wurde abgebrochen. Tippen Sie auf Wiederholen oder wählen Sie unten eine Stadt.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="226"/>
+        <location filename="../qml/components/SolarText.qml" line="227"/>
         <source>Location is unavailable. Check Positioning in Sailfish Settings, then tap Retry.</source>
         <translation>Der Standort ist nicht verfügbar. Prüfen Sie die Ortung in den Sailfish-Einstellungen und tippen Sie dann auf Wiederholen.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="228"/>
+        <location filename="../qml/components/SolarText.qml" line="229"/>
         <source>The device time zone is unavailable. Set a time zone in Sailfish Settings, then tap Retry.</source>
         <translation>Die Gerätezeitzone ist nicht verfügbar. Legen Sie eine Zeitzone in den Sailfish-Einstellungen fest und tippen Sie dann auf Wiederholen.</translation>
     </message>
     <message>
-        <location filename="../qml/components/SolarText.qml" line="235"/>
+        <location filename="../qml/components/SolarText.qml" line="236"/>
         <source>Could not use this location. Try again or choose another location.</source>
         <translation>Dieser Ort konnte nicht verwendet werden. Versuchen Sie es erneut oder wählen Sie einen anderen Ort.</translation>
     </message>

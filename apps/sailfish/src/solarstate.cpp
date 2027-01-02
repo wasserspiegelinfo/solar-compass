@@ -210,6 +210,20 @@ RelativeStatusSelection unavailable_relative_status(RelativeUnavailableReason re
     out.reason = reason;
     return out;
 }
+
+void set_relative_duration(int64_t deltaMs, RelativeStatusSelection *out) {
+    if (out->kind == RelativeStatusKind::Past && deltaMs == 0) {
+        out->justNow = true;
+        return;
+    }
+    const int64_t roundedMinutes = (deltaMs + 30000) / 60000;
+    if (roundedMinutes <= 0) {
+        out->lessThanMinute = true;
+        return;
+    }
+    out->hours = static_cast<int>(roundedMinutes / 60);
+    out->minutes = static_cast<int>(roundedMinutes % 60);
+}
 } // namespace
 
 RelativeStatusSelection select_relative_status(
@@ -241,8 +255,11 @@ RelativeStatusSelection select_relative_status(
             && selectedEpochMs < window.endEpochMs) {
             RelativeStatusSelection out;
             out.kind = RelativeStatusKind::Current;
+            out.boundaryKind = RelativeBoundaryKind::WindowEnd;
             out.windowId = window.id;
+            out.boundaryEpochMs = window.endEpochMs;
             out.reason = RelativeUnavailableReason::None;
+            set_relative_duration(window.endEpochMs - selectedEpochMs, &out);
             return out;
         }
     }
@@ -310,17 +327,7 @@ RelativeStatusSelection select_relative_status(
     const int64_t deltaMs = chosen->epochMs >= selectedEpochMs
         ? chosen->epochMs - selectedEpochMs
         : selectedEpochMs - chosen->epochMs;
-    if (out.kind == RelativeStatusKind::Past && deltaMs == 0) {
-        out.justNow = true;
-        return out;
-    }
-    const int64_t roundedMinutes = (deltaMs + 30000) / 60000;
-    if (roundedMinutes <= 0) {
-        out.lessThanMinute = true;
-        return out;
-    }
-    out.hours = static_cast<int>(roundedMinutes / 60);
-    out.minutes = static_cast<int>(roundedMinutes % 60);
+    set_relative_duration(deltaMs, &out);
     return out;
 }
 

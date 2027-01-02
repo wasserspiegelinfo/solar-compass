@@ -381,13 +381,18 @@ int main() {
         15 * minute, missingEvent, missingEvent, missingEvent, blueWindow);
     check(relative.kind == RelativeStatusKind::Current
               && relative.windowId == "morning_blue" && relative.hours == 0
-              && relative.minutes == 0 && !relative.lessThanMinute && !relative.justNow,
-          "relative status inside window reports localized window only (no countdown)");
+              && relative.minutes == 5 && !relative.lessThanMinute && !relative.justNow,
+          "relative status inside window reports remaining time until end");
     relative = select_relative_status(10 * minute, missingEvent, missingEvent, missingEvent,
                                       blueWindow);
     check(relative.kind == RelativeStatusKind::Current
-              && relative.windowId == "morning_blue",
-          "relative status at window start is current");
+              && relative.windowId == "morning_blue" && relative.minutes == 10,
+          "relative status at window start reports full remaining window duration");
+    relative = select_relative_status(20 * minute - 10000, missingEvent, missingEvent,
+                                      missingEvent, blueWindow);
+    check(relative.kind == RelativeStatusKind::Current && relative.lessThanMinute
+              && relative.minutes == 0,
+          "relative status just before window end uses less-than-a-minute flag");
     relative = select_relative_status(20 * minute, missingEvent, missingEvent, missingEvent,
                                       blueWindow);
     check(relative.kind == RelativeStatusKind::Past
@@ -399,8 +404,8 @@ int main() {
         20 * minute, missingEvent, missingEvent, missingEvent,
         {windowAt("morning_blue", 10, 20), windowAt("morning_golden", 20, 30)});
     check(relative.kind == RelativeStatusKind::Current
-              && relative.windowId == "morning_golden",
-          "adjacent window start selects the next window as current");
+              && relative.windowId == "morning_golden" && relative.minutes == 10,
+          "adjacent window start selects next window with remaining time");
     relative = select_relative_status(0, missingEvent, missingEvent, missingEvent, blueWindow);
     check(relative.kind == RelativeStatusKind::Upcoming
               && relative.boundaryKind == RelativeBoundaryKind::WindowStart
@@ -494,8 +499,9 @@ int main() {
           "pre-1970 epochs compute relative status");
     relative = select_relative_status(-15 * minute, missingEvent, missingEvent, missingEvent,
                                       {windowAt("past", -20, -10)});
-    check(relative.kind == RelativeStatusKind::Current && relative.windowId == "past",
-          "pre-1970 window is current");
+    check(relative.kind == RelativeStatusKind::Current && relative.windowId == "past"
+              && relative.minutes == 5,
+          "pre-1970 window is current with remaining time");
 
     RelativeWindowInput springWindow;
     springWindow.id = "morning_blue";
@@ -510,8 +516,8 @@ int main() {
           "DST gap instant uses UTC epoch difference");
     relative = select_relative_status(springEnd - minute, missingEvent, missingEvent,
                                       missingEvent, {springWindow});
-    check(relative.kind == RelativeStatusKind::Current,
-          "DST gap window end boundary uses UTC instant");
+    check(relative.kind == RelativeStatusKind::Current && relative.minutes == 1,
+          "DST gap window end boundary gives remaining UTC time");
     RelativeWindowInput fallWindow;
     fallWindow.id = "evening_golden";
     fallWindow.available = true;
@@ -521,8 +527,8 @@ int main() {
     fallWindow.endEpochMs = fallEnd;
     relative = select_relative_status(fallStart + minute, missingEvent, missingEvent,
                                       missingEvent, {fallWindow});
-    check(relative.kind == RelativeStatusKind::Current,
-          "DST overlap instant stays inside current window");
+    check(relative.kind == RelativeStatusKind::Current && relative.minutes == 59,
+          "DST overlap instant stays inside current window with remaining time");
 
     relative = select_relative_status(
         0, unavailableEvent(RelativeReason::AlwaysAbove),

@@ -37,8 +37,8 @@ Unavailable/invalid windows are skipped.
 
 ### Selection and ordering rules
 - Polar precedence runs before normal boundary selection: when no light window is available and both sunrise and sunset are unavailable due to `always_above` (or both `always_below`), return `unavailable` with `polarDay` (or `polarNight`) even if solar noon is available. A polar-twilight day with an available light window keeps normal selection.
-- If the selected instant lies in an available window `[start, end)`, select `current` with that window ID and no duration. This takes precedence over all boundaries; no window-end countdown is shown while the window is current.
-- Otherwise choose the earliest boundary strictly after the selected instant (`upcoming`). Because a current window wins while active, an available window’s end boundary can never be selected as `upcoming`; window ends only participate in past/just-ended selection.
+- If the selected instant lies in an available window `[start, end)`, select `current` with that window ID and remaining duration to the window end (using the same nearest-minute rounding as other boundaries). This takes precedence over all boundaries; the current window displays its remaining time until end.
+- Otherwise choose the earliest boundary strictly after the selected instant (`upcoming`). Because a current window wins while active, an available window’s end boundary is never selected as a separate `upcoming` row; its end time is shown as the current-window remaining duration, and window ends otherwise participate in past/just-ended selection.
 - If none exists, choose the latest boundary at or before the selected instant (`past`). Exact equality with an event instant or window end produces a `justNow` flag instead of a duration; exact equality with a window start is already handled as `current`.
 - Ties at the same instant use a deterministic order: window start, window end, sunrise, sunset, solar noon.
 - Otherwise (not polar, no candidate boundaries) return `unavailable` with a typed reason derived from availability reasons: `polarDay`/`polarNight` when applicable, `crossesMidnight` when midnight-crossing windows are the only reason, otherwise `noEvents`. Skipped-date and other day errors are controller-level typed states.
@@ -61,8 +61,8 @@ Add stable tokens to `solarids` and expose them through `appConstants` in `main.
 Mapping helpers use exhaustive switches and are checked by `identifiers_smoke.cpp` with `-Wswitch-enum -Werror=switch-enum`; new QML constants are exposed only from these tokens.
 
 Extend `SolarText.qml` with one `relativeStatusText(status)` helper (and shared event/window label mapping) that returns:
-- current window: the localized morning/evening window title alone (for example `Morning golden hour`), without a `Now:` prefix, in both live and scrubbed modes, and with no end countdown;
-- upcoming event/window start: `<label> in <duration>` (events include sunrise, sunset, and solar noon; window ends are never upcoming because the current-window rule wins);
+- current window: `<window> ends in <duration>` using the localized morning/evening window title (for example `Morning golden hour ends in 25 minutes`), without a `Now:` prefix, in both live and scrubbed modes;
+- upcoming event/window start: `<label> in <duration>` (events include sunrise, sunset, and solar noon; window ends are shown as remaining current-window duration rather than a separate upcoming row);
 - past event/window end: `<event> <duration> ago`, `<window> ended <duration> ago`, or just-happened forms for exact boundaries;
 - duration text using Qt plural translations (`qsTr("%n hour(s)", "", n)`, `qsTr("%n minute(s)", "", n)`) and `less than a minute`;
 - typed loading/unavailable messages, including polar day/night, skipped date, and check-next-day wording.
