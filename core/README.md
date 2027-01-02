@@ -43,8 +43,8 @@ solar time.
     and bisects to ~1 s.
   - Sunrise/sunset threshold `-0.833°` (standard refraction + solar radius);
     sunrise/sunset include azimuth at the event instant. Solar noon is the
-    highest refined interior elevation maximum (earliest on tie); exact poles
-    report `no_daily_extremum`.
+    highest refined interior elevation maximum (earliest on tie) and also
+    includes its True North azimuth; exact poles report `no_daily_extremum`.
   - Supported dates are `1900-01-01..2100-12-31`; outside that range core returns
     typed `InvalidInput` (pre-1900 LMT transitions are out of scope).
   - Photographic windows use geometric elevation thresholds: blue hour `-6°` to

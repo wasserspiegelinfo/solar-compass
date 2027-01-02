@@ -19,7 +19,7 @@ depending on `core/`; core never depends on platform code.
 ## Features (MVP)
 
 - Offline sun azimuth and geometric elevation for a location and local time.
-- Sunrise/sunset times with True North bearings, solar noon, and photographic
+- Sunrise/sunset/solar noon times with True North bearings and photographic
   morning/evening blue-hour and golden-hour windows with start/end azimuths.
 - Location selection: device GPS, offline city search (~570 major cities), and
   saved locations with per-location IANA time zones.

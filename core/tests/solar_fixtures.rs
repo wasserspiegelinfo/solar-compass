@@ -181,6 +181,12 @@ fn sun_position_is_clockwise_from_true_north_and_matches_boundary_azimuths() {
     // Sun is due south at solar noon in the northern mid-latitudes.
     assert!(circular_diff(noon_sun.azimuth_deg, 180.0) < 1.0);
     assert!(noon_sun.elevation_deg > 35.0);
+    assert!(
+        circular_diff(
+            noon_sun.azimuth_deg,
+            snapshot.solar_noon.azimuth_deg.unwrap()
+        ) < 0.001
+    );
 
     // Northern hemisphere summer sunrise is north-east, sunset north-west.
     let summer = compute_day(&location, date("2026-06-21")).unwrap();
