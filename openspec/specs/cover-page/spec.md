@@ -39,7 +39,7 @@ When `startupLocationRequired` is true, the cover SHALL show a localized placeho
 - **THEN** the cover shows the app name and “Choose a location” placeholder without solar values
 
 ### Requirement: Current or next light window
-The cover SHALL select the current/next available photographic light window by UTC instant: current is `[start, end)`, next is the earliest `start > selected`; unavailable/invalid windows are skipped and `HH:MM` is only displayed. Selection MUST be host-tested for exact boundaries and DST transitions.
+The cover SHALL select the current/next available photographic light window by UTC instant: current is `[start, end)`, next is the earliest `start > selected`; unavailable/invalid windows are skipped and displayed times MUST use the active display locale's formatting. Display formatting MUST be presentation-only and MUST NOT affect selection. Selection MUST be host-tested for exact boundaries and DST transitions.
 
 #### Scenario: Inside a window
 - **WHEN** the selected instant is within `[start, end)` of an available window
