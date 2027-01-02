@@ -2,9 +2,9 @@
 
 ## 1. Device and dependency verification
 
-- [ ] 1.1 Run a minimal sensor probe under Sailjail with `Permissions=Location` only; confirm `Compass` and `Accelerometer` availability and temporarily record actual `calibrationLevel` values (qreal 0.0–1.0) flat, upright, portrait, and landscape plus the face-up accelerometer `z` sign; verify probe output is temporary and never persisted/logged by the app.
+- [x] 1.1 Run a minimal sensor probe under Sailjail with `Permissions=Location` only; confirm `Compass` and `Accelerometer` availability and temporarily record actual `calibrationLevel` values (qreal 0.0–1.0) flat, upright, portrait, and landscape plus the face-up accelerometer `z` sign; verify probe output is temporary and never persisted/logged by the app.
 - [ ] 1.2 Verify the QtSensors azimuth sign/orientation in portrait, both supported landscape directions, and the transition against a known heading; account for sensorfw forwarding native azimuth (unsupported axes orientation mode), record the explicit native-to-page conversion mapping/results in `apps/sailfish/notes/harbour-packaging.md`.
-- [ ] 1.3 Confirm the SDK target has `QtSensors 5.2` QML and that adding `qt5-qtdeclarative-import-sensors` to the RPM `Requires` is accepted by Harbour validation without a new Sailjail permission.
+- [x] 1.3 Confirm the SDK target has `QtSensors 5.2` QML and that adding `qt5-qtdeclarative-import-sensors` to the RPM `Requires` is accepted by Harbour validation without a new Sailjail permission.
 
 ## 2. Core offline WMM2025 declination
 
@@ -23,7 +23,7 @@
 
 ## 4. QML compass sensors, status row, and lifecycle
 
-- [ ] 4.1 Add `QtSensors 5.2` `Compass` and `Accelerometer` objects on `CompassPage.qml` wired to the controller, active only when `page.status === PageStatus.Active` and the app is active, with `if (!reading)` guards and bounded data rate/throttle; report readings/availability/errors to the controller without relying on `axesOrientationMode`, pass/derive the current page orientation for explicit native-to-page conversion, and verify imports load on the Sailfish target without QML-owned timeouts.
+- [x] 4.1 Add `QtSensors 5.2` `Compass` and `Accelerometer` objects on `CompassPage.qml` wired to the controller, active only when `page.status === PageStatus.Active` and the app is active, with `if (!reading)` guards and bounded data rate/throttle; report readings/availability/errors to the controller without relying on `axesOrientationMode`, pass/derive the current page orientation for explicit native-to-page conversion, and verify imports load on the Sailfish target without QML-owned timeouts.
 - [ ] 4.2 Implement the compact centered status row below the dial with separate `Sensor` and `Calibration` indicators using distinct non-color state glyphs, labels, and accessible reasons (warm-up, no sensor, calibrate, not applicable, healthy), the localized declination readout, declination-unavailable and weak-field caution states, and declination accessibility wording noting the active-location/remote-alignment limitation; verify all states render without clipping on narrow widths and German strings.
 - [ ] 4.3 Implement the transient localized `Hold phone flat` and tilt-unavailable warnings in reserved space or an overlay near the dial without shifting the time/slider, honoring single-warning precedence and hysteresis; verify on device that layouts do not jump and warnings never overlap.
 - [ ] 4.4 Ensure startup unresolved, navigation away, dialog/page deactivation, backgrounding, and cover activation stop subscriptions/watchdog and show no stale needle/declination; verify with `compass_sensor_start`/`compass_sensor_stop` traces and device lifecycle checks.
@@ -33,15 +33,15 @@
 - [ ] 5.1 Add every-30° bearing labels to `CompassDial.qml` (`30, 60, 120, 150, 210, 240, 300, 330`) while keeping `N/E/S/W` unnumbered and international in all locales; wire Theme color/colorScheme repaint triggers and verify labels scale/render without overlap on dial resize and dark/light ambience.
 - [ ] 5.2 Replace the plain sun dot with a yellow sun glyph (disc + rays, contrast outline), keep below-horizon treatment using manual dashes or hollow stroke without `setLineDash()`, and verify readability over golden/blue wedges in both ambiences without changing wedge colors/geometry.
 - [ ] 5.3 Add the fixed declination-positioned `MN` tick and offset `MN` tag avoiding `N`/`30`/`330` and the sun track across small, zero, and ±30° declinations; verify reference renderings at representative declinations.
-- [ ] 5.4 Split `CompassDial.qml` into four layers: static background Canvas (rings, ticks, wedges, `MN` tick), rotating segmented needle item/Canvas around the upright readout with non-yellow shape + contrast halo, sun glyph overlay Canvas above the needle, and top labels/readout; verify needle rotation uses a QML transform without static/sun Canvas repaint per sensor sample.
-- [ ] 5.5 Add/update dial accessibility descriptions and all new compass/dial strings in both translation catalogs with real German translations (formal *Sie*, zero `unfinished`), including statuses, caution/tilt/declination warnings, remote-location disclaimer, and localized declination directions; verify German locale render has no untranslated placeholders.
+- [x] 5.4 Split `CompassDial.qml` into four layers: static background Canvas (rings, ticks, wedges, `MN` tick), rotating segmented needle item/Canvas around the upright readout with non-yellow shape + contrast halo, sun glyph overlay Canvas above the needle, and top labels/readout; verify needle rotation uses a QML transform without static/sun Canvas repaint per sensor sample.
+- [x] 5.5 Add/update dial accessibility descriptions and all new compass/dial strings in both translation catalogs with real German translations (formal *Sie*, zero `unfinished`), including statuses, caution/tilt/declination warnings, remote-location disclaimer, and localized declination directions; verify German locale render has no untranslated placeholders.
 
 ## 6. Packaging, docs, and release identity
 
-- [ ] 6.1 Add new QML files/imports to `DISTFILES` (it lists new or moved files; QtSensors import is covered by the RPM runtime dependency), add `qt5-qtdeclarative-import-sensors` to RPM `Requires`, keep `Permissions=Location` only, and keep `core/THIRD_PARTY_NOTICES.md` and `apps/sailfish/THIRD_PARTY_NOTICES.md` in sync; verify packaged files, notices, and permissions in the built RPM.
+- [x] 6.1 Add new QML files/imports to `DISTFILES` (it lists new or moved files; QtSensors import is covered by the RPM runtime dependency), add `qt5-qtdeclarative-import-sensors` to RPM `Requires`, keep `Permissions=Location` only, and keep `core/THIRD_PARTY_NOTICES.md` and `apps/sailfish/THIRD_PARTY_NOTICES.md` in sync; verify packaged files, notices, and permissions in the built RPM.
 - [x] 6.2 Update README/About text to describe the magnetic needle, WGS84/UTC-validity WMM2025 scope, blackout/caution policy, local-only sensor privacy, remote-location alignment limitation, trust states, and no background compass, and apply the `about-page` modified-capability delta; verify docs and About page match implemented behavior.
-- [ ] 6.3 Refresh translation catalogs and verify a clean-tree build leaves both catalogs unchanged and the German catalog has zero unfinished entries.
-- [ ] 6.4 Keep package `Version`/`Release`, `%changelog`, and About identity at `0.1-1` matching the RPM and base `about-page` spec (do not bump in this change); if a release bump is wanted with this change, add `MODIFIED` identity/changelog requirements to the `about-page` delta and update spec/RPM/About together; verify `task build` and `task check` pass with 0 errors/warnings.
+- [x] 6.3 Refresh translation catalogs and verify a clean-tree build leaves both catalogs unchanged and the German catalog has zero unfinished entries.
+- [x] 6.4 Keep package `Version`/`Release`, `%changelog`, and About identity at `0.1-1` matching the RPM and base `about-page` spec (do not bump in this change); if a release bump is wanted with this change, add `MODIFIED` identity/changelog requirements to the `about-page` delta and update spec/RPM/About together; verify `task build` and `task check` pass with 0 errors/warnings.
 
 ## 7. Device acceptance and integration verification
 
@@ -50,7 +50,7 @@
 - [ ] 7.3 On device/host fixtures, verify trust scenarios: neutral warm-up without red flash, 2,000 ms freshness boundary and warm-up timeout, missing sensor, poor calibration, missing/unusable/stale accelerometer/tilt-only dropout and recovery, excessive tilt with hysteresis, face-down/upside-down rejection, single-warning precedence/no overlap, blackout/caution/declination-unavailable fail-closed states, and scrubbed expiry/clock-correction handling where feasible.
 - [ ] 7.4 On device, verify sensor lifecycle on background/resume, page navigation, dialog deactivation, startup-unresolved, and cover activation; confirm trace events are coordinate/heading-free, no stale needle, and no background timer.
 - [ ] 7.5 On device, visually verify the dial refresh (30° labels, sun glyph, distinct needle, MN tick collision, four-layer stacking, dark/light ambience theme changes) and German locale strings/accessibility.
-- [ ] 7.6 Run `task test`, `task lint`, `task smoke`, and `task check` after the final changes and record results in the change notes.
+- [x] 7.6 Run `task test`, `task lint`, `task smoke`, and `task check` after the final changes and record results in the change notes.
 
 ## Workflow follow-up
 

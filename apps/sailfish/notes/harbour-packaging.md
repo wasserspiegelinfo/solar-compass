@@ -302,3 +302,30 @@ launch path, so trace uses flushed `stderr`.
   `settings.ini` restored afterward.
 - Loading/error cover states were not separately captured on device because
   local day computation is near-instant; no-window was verified on polar dates.
+
+## Live magnetic compass device probe and checks (2027-01-02)
+
+- `task engine:rust`, `task build`, and `task check` passed for
+  `harbour-solarcompass-0.1-1.aarch64.rpm`; Harbour + rpmlint reported 0 errors/0
+  warnings, both tracked translation catalogs were unchanged after the clean
+  rebuild (140 finished German strings, 0 unfinished), RPM `Requires` includes
+  `qt5-qtdeclarative-import-sensors`, packaged desktop keeps
+  `Permissions=Location` only, and packaged notices include WMM2025 attribution.
+- Temporary probe run under Sailjail with `Permissions=Location` only (not
+  shipped): `Compass` and `Accelerometer` are available. Stationary flat
+  calibration started at `0.0000`; after a flat figure-8/rotation it rose to
+  `0.6667` and the needle appeared with both `Sensor` and `Calibration` green.
+  Relaunching a fresh process reset calibration to `0.0000` until movement
+  again. Face-up flat accelerometer was about `(0.2, 1.5, 9.65)` m/s² (z
+  positive, ~9° tilt); an upright ~56° posture was rejected by the 30° tilt
+  threshold.
+- Orientation handling uses `QScreen::angleBetween(nativeOrientation,
+  orientation())` (page-rotation correction) because QtSensors/sensorfw reports
+  native-screen azimuth. Portrait and German locale (`Sonnenkompass`,
+  `über dem Horizont`, `Kalibrierung`, `MN +3.7° O`, `Zeitplan`) were verified
+  visually by screenshot; needle, 30° labels, sun glyph, wedges, status row,
+  declination readout, and schedule render cleanly in dark ambience.
+- Remaining device acceptance (landscape rotation/transition, tilt warning and
+  hysteresis, missing/poor sensor states, lifecycle traces, light ambience,
+  remote-location disclaimer) is tracked in tasks 1.2, 4.2–4.4, 5.1–5.3, and
+  7.1–7.5.
