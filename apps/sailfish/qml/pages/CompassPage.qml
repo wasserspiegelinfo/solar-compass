@@ -59,11 +59,16 @@ Page {
         return Theme.secondaryColor
     }
 
-    function sensorAccessible(state) {
+    function sensorAccessible(state, reason) {
         if (state === "good")
             return qsTr("Compass sensor ready")
-        if (state === "bad")
+        if (state === "bad") {
+            if (reason === "stale")
+                return qsTr("Compass readings stopped")
+            if (reason === "invalid")
+                return qsTr("Invalid compass reading")
             return qsTr("No compass sensor")
+        }
         return qsTr("Compass sensor warming up")
     }
 
@@ -87,9 +92,19 @@ Page {
         return "MN " + (rounded > 0 ? "+" : "−") + Math.abs(rounded).toFixed(1) + "° " + dir
     }
 
+    function needleAccessibleText() {
+        if (!appController.compassNeedleVisible)
+            return ""
+        var deg = Math.round(Number(appController.compassNeedleRotationDeg)) % 360
+        return qsTr("Magnetic north is %1 degrees clockwise from the top of the dial. Turn the phone until the moving needle overlaps the MN tick.").arg(deg)
+    }
+
     function declinationAccessibleText() {
-        var status = declinationText()
-        return status + ". " + qsTr("Uses the active location. Physical True North alignment requires the active location to be your current location.")
+        var status = declinationText() + ". " + qsTr("Uses the active location. Physical True North alignment requires the active location to be your current location.")
+        var needle = needleAccessibleText()
+        if (needle !== "")
+            status += " " + needle
+        return status
     }
 
     function warningText(warning) {
@@ -273,7 +288,7 @@ Page {
                             text: qsTr("Sensor")
                             font.pixelSize: Theme.fontSizeExtraSmall
                             color: Theme.secondaryColor
-                            Accessible.name: sensorAccessible(appController.compassSensorState)
+                            Accessible.name: sensorAccessible(appController.compassSensorState, appController.compassSensorReason)
                         }
                     }
 

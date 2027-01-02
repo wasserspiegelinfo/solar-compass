@@ -377,13 +377,17 @@ int main() {
     trust.setDeclination(true, false);
     CompassTrustSnapshot snap = trust.snapshot(1000);
     check(snap.sensor == TrustIndicator::Pending
+              && snap.sensorReason == CompassSensorReason::Warmup
               && snap.calibration == TrustIndicator::Pending && !snap.needleVisible,
           "activation starts in neutral warm-up state");
+    check(trust.next_expiry_mono_ms() == 3000,
+          "trust exposes the next warm-up expiry deadline");
     snap = trust.snapshot(2999);
     check(snap.sensor == TrustIndicator::Pending,
           "warm-up stays pending before 2000 ms");
     snap = trust.snapshot(3000);
-    check(snap.sensor == TrustIndicator::Bad && snap.calibration == TrustIndicator::NotApplicable
+    check(snap.sensor == TrustIndicator::Bad && snap.sensorReason == CompassSensorReason::NoSensor
+              && snap.calibration == TrustIndicator::NotApplicable
               && !snap.needleVisible,
           "warm-up timeout marks sensor unavailable at 2000 ms");
 
@@ -393,14 +397,19 @@ int main() {
     healthy.onCompassSample(1000, 90.0, 0.8, 0);
     healthy.onAccelerometerSample(1000, 0.0, 0.0, 9.81);
     snap = healthy.snapshot(1000);
-    check(snap.sensor == TrustIndicator::Good && snap.calibration == TrustIndicator::Good
+    check(snap.sensor == TrustIndicator::Good
+              && snap.sensorReason == CompassSensorReason::Ready
+              && snap.calibration == TrustIndicator::Good
               && snap.needleVisible && snap.warning == CompassWarning::None
               && std::fabs(snap.needleRotationDeg - 270.0) < 1e-9,
           "healthy compass and accelerometer show needle at converted rotation");
+    check(healthy.next_expiry_mono_ms() == 3000,
+          "trust expiry deadline tracks the oldest fresh sample");
     snap = healthy.snapshot(2999);
     check(snap.needleVisible, "samples are fresh at 1999 ms");
     snap = healthy.snapshot(3000);
-    check(!snap.needleVisible && snap.sensor == TrustIndicator::Bad,
+    check(!snap.needleVisible && snap.sensor == TrustIndicator::Bad
+              && snap.sensorReason == CompassSensorReason::Stale,
           "samples are stale at 2000 ms");
     healthy.onCompassSample(3100, 90.0, 1.5, 0);
     snap = healthy.snapshot(3100);
@@ -592,8 +601,9 @@ int main() {
     nonFinite.setDeclination(true, false);
     nonFinite.onCompassSample(0, std::nan(""), 0.8, 0);
     snap = nonFinite.snapshot(0);
-    check(snap.sensor == TrustIndicator::Bad && !snap.needleVisible,
-          "non-finite compass sample marks sensor unavailable");
+    check(snap.sensor == TrustIndicator::Bad
+              && snap.sensorReason == CompassSensorReason::Invalid && !snap.needleVisible,
+          "non-finite compass sample marks sensor invalid");
     nonFinite.onCompassSample(10, 0.0, 0.8, 0);
     nonFinite.onAccelerometerSample(10, 0.0, 0.0, std::nan(""));
     snap = nonFinite.snapshot(10);

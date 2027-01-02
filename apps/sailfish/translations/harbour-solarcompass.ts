@@ -357,6 +357,18 @@
         <source>Calibration</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Compass readings stopped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid compass reading</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Magnetic north is %1 degrees clockwise from the top of the dial. Turn the phone until the moving needle overlaps the MN tick.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>

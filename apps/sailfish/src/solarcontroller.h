@@ -129,6 +129,7 @@ class SolarController : public QObject
     Q_PROPERTY(bool declinationCaution READ declinationCaution NOTIFY declinationChanged)
     Q_PROPERTY(bool compassSensorActive READ compassSensorActive NOTIFY compassSensorActiveChanged)
     Q_PROPERTY(QString compassSensorState READ compassSensorState NOTIFY compassStateChanged)
+    Q_PROPERTY(QString compassSensorReason READ compassSensorReason NOTIFY compassStateChanged)
     Q_PROPERTY(QString compassCalibrationState READ compassCalibrationState NOTIFY compassStateChanged)
     Q_PROPERTY(QString compassWarning READ compassWarning NOTIFY compassStateChanged)
     Q_PROPERTY(bool compassNeedleVisible READ compassNeedleVisible NOTIFY compassStateChanged)
@@ -203,6 +204,7 @@ public:
     bool declinationCaution() const { return m_declinationCaution; }
     bool compassSensorActive() const { return m_compassSensorActive; }
     QString compassSensorState() const { return m_compassSensorState; }
+    QString compassSensorReason() const { return m_compassSensorReason; }
     QString compassCalibrationState() const { return m_compassCalibrationState; }
     QString compassWarning() const { return m_compassWarning; }
     bool compassNeedleVisible() const { return m_compassNeedleVisible; }
@@ -221,6 +223,7 @@ public:
     Q_INVOKABLE bool continueWithBerlin();
 
     Q_INVOKABLE void setCompassPageActive(bool active);
+    Q_INVOKABLE void setCoverActive(bool active);
     Q_INVOKABLE void onCompassReading(double azimuth, double calibrationLevel);
     Q_INVOKABLE void onCompassSensorError();
     Q_INVOKABLE void onAccelerometerReading(double x, double y, double z);
@@ -288,6 +291,7 @@ private:
     bool isApplicationActive() const;
     void onApplicationActiveChanged(bool active);
     void updateCompassActiveState();
+    void scheduleCompassWatchdog();
     void refreshDeclination(bool force);
     void publishCompassState();
     void onCompassWatchdogTick();
@@ -354,6 +358,7 @@ private:
 
     CompassTrust m_compassTrust;
     bool m_compassPageActive = false;
+    bool m_coverActive = false;
     bool m_compassSensorActive = false;
     QTimer *m_compassWatchdogTimer = nullptr;
     QElapsedTimer m_compassMono;
@@ -362,6 +367,7 @@ private:
     bool m_declinationCaution = false;
     qint64 m_declinationCheckedUtcMs = 0;
     QString m_compassSensorState = QStringLiteral("pending");
+    QString m_compassSensorReason = QStringLiteral("warmup");
     QString m_compassCalibrationState = QStringLiteral("pending");
     QString m_compassWarning;
     bool m_compassNeedleVisible = false;

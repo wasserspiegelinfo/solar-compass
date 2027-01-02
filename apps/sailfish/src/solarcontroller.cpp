@@ -13,6 +13,7 @@
 #include <QTime>
 #include <QTimeZone>
 #include <QTimer>
+#include <QWindow>
 #include <QVariantMap>
 #include <QtConcurrent>
 
@@ -68,6 +69,22 @@ QString indicatorString(TrustIndicator indicator) {
         return QStringLiteral("not_applicable");
     }
     return QStringLiteral("pending");
+}
+
+QString sensorReasonString(CompassSensorReason reason) {
+    switch (reason) {
+    case CompassSensorReason::Warmup:
+        return QStringLiteral("warmup");
+    case CompassSensorReason::Ready:
+        return QStringLiteral("ready");
+    case CompassSensorReason::NoSensor:
+        return QStringLiteral("no_sensor");
+    case CompassSensorReason::Stale:
+        return QStringLiteral("stale");
+    case CompassSensorReason::Invalid:
+        return QStringLiteral("invalid");
+    }
+    return QStringLiteral("warmup");
 }
 
 QString warningString(CompassWarning warning) {
@@ -962,28 +979,42 @@ void SolarController::setCompassPageActive(bool active) {
     updateCompassActiveState();
 }
 
+void SolarController::setCoverActive(bool active) {
+    if (m_coverActive == active) {
+        return;
+    }
+    m_coverActive = active;
+    updateCompassActiveState();
+}
+
 int SolarController::screenOrientationDegrees() const {
     QScreen *screen = QGuiApplication::primaryScreen();
     if (!screen) {
         return 0;
     }
-    // Sensorfw reports azimuth relative to the device's primary portrait top;
-    // use primaryOrientation here rather than nativeOrientation, which on this
-    // Sailfish device can be inverted and introduce a 180° offset.
-    const int angle =
-        screen->angleBetween(screen->primaryOrientation(), screen->orientation());
+    Qt::ScreenOrientation content = screen->orientation();
+    if (QWindow *window = QGuiApplication::focusWindow()) {
+        content = window->contentOrientation();
+    }
+    if (content == Qt::PrimaryOrientation) {
+        content = screen->primaryOrientation();
+    }
+    // Use the rendered page/window content rotation relative to the primary
+    // screen top; sensorfw reports azimuth relative to that primary top.
+    const int angle = screen->angleBetween(screen->primaryOrientation(), content);
     return (360 - angle) % 360;
 }
 
 void SolarController::updateCompassActiveState() {
-    const bool shouldRun = m_compassPageActive && isApplicationActive() && !m_startup.required;
+    const bool shouldRun = m_compassPageActive && !m_coverActive
+        && isApplicationActive() && !m_startup.required;
     if (shouldRun == m_compassSensorActive) {
         return;
     }
     if (shouldRun) {
         if (!m_compassWatchdogTimer) {
             m_compassWatchdogTimer = new QTimer(this);
-            m_compassWatchdogTimer->setInterval(250);
+            m_compassWatchdogTimer->setSingleShot(true);
             connect(m_compassWatchdogTimer, &QTimer::timeout, this,
                     &SolarController::onCompassWatchdogTick);
         }
@@ -991,7 +1022,7 @@ void SolarController::updateCompassActiveState() {
         m_compassTrust.activate(m_compassMono.elapsed());
         refreshDeclination(true);
         m_compassSensorActive = true;
-        m_compassWatchdogTimer->start();
+        scheduleCompassWatchdog();
         traceStartup(QStringLiteral("compass_sensor_start"));
     } else {
         m_compassSensorActive = false;
@@ -1003,6 +1034,29 @@ void SolarController::updateCompassActiveState() {
     }
     emit compassSensorActiveChanged();
     publishCompassState();
+}
+
+void SolarController::scheduleCompassWatchdog() {
+    if (!m_compassWatchdogTimer) {
+        return;
+    }
+    m_compassWatchdogTimer->stop();
+    if (!m_compassSensorActive || !m_compassMono.isValid()) {
+        return;
+    }
+    const int64_t now = static_cast<int64_t>(m_compassMono.elapsed());
+    int delayMs = 1000;
+    const int64_t deadline = m_compassTrust.next_expiry_mono_ms();
+    if (deadline > 0) {
+        const int64_t until = deadline - now;
+        if (until < delayMs) {
+            delayMs = static_cast<int>(until > 0 ? until : 1);
+        }
+    }
+    if (delayMs < 1) {
+        delayMs = 1;
+    }
+    m_compassWatchdogTimer->start(delayMs);
 }
 
 void SolarController::refreshDeclination(bool force) {
@@ -1040,10 +1094,12 @@ void SolarController::publishCompassState() {
         m_compassMono.isValid() ? static_cast<int64_t>(m_compassMono.elapsed()) : 0;
     const CompassTrustSnapshot snapshot = m_compassTrust.snapshot(mono);
     const QString sensor = indicatorString(snapshot.sensor);
+    const QString sensorReason = sensorReasonString(snapshot.sensorReason);
     const QString calibration = indicatorString(snapshot.calibration);
     const QString warning = warningString(snapshot.warning);
     const double rotation = snapshot.needleRotationDeg;
     const bool stateChanged = sensor != m_compassSensorState
+        || sensorReason != m_compassSensorReason
         || calibration != m_compassCalibrationState || warning != m_compassWarning
         || snapshot.needleVisible != m_compassNeedleVisible;
     const bool rotationChanged = rotation != m_compassNeedleRotationDeg;
@@ -1051,6 +1107,7 @@ void SolarController::publishCompassState() {
         return;
     }
     m_compassSensorState = sensor;
+    m_compassSensorReason = sensorReason;
     m_compassCalibrationState = calibration;
     m_compassWarning = warning;
     m_compassNeedleVisible = snapshot.needleVisible;
@@ -1069,6 +1126,7 @@ void SolarController::onCompassWatchdogTick() {
     }
     refreshDeclination(false);
     publishCompassState();
+    scheduleCompassWatchdog();
 }
 
 void SolarController::onCompassReading(double azimuth, double calibrationLevel) {
@@ -1078,6 +1136,7 @@ void SolarController::onCompassReading(double azimuth, double calibrationLevel) 
     m_compassTrust.onCompassSample(m_compassMono.elapsed(), azimuth, calibrationLevel,
                                    screenOrientationDegrees());
     publishCompassState();
+    scheduleCompassWatchdog();
 }
 
 void SolarController::onCompassSensorError() {
@@ -1086,6 +1145,7 @@ void SolarController::onCompassSensorError() {
     }
     m_compassTrust.onCompassUnavailable();
     publishCompassState();
+    scheduleCompassWatchdog();
 }
 
 void SolarController::onAccelerometerReading(double x, double y, double z) {
@@ -1094,6 +1154,7 @@ void SolarController::onAccelerometerReading(double x, double y, double z) {
     }
     m_compassTrust.onAccelerometerSample(m_compassMono.elapsed(), x, y, z);
     publishCompassState();
+    scheduleCompassWatchdog();
 }
 
 void SolarController::onAccelerometerSensorError() {
@@ -1102,6 +1163,7 @@ void SolarController::onAccelerometerSensorError() {
     }
     m_compassTrust.onAccelerometerUnavailable();
     publishCompassState();
+    scheduleCompassWatchdog();
 }
 
 void SolarController::clearSearchState() {

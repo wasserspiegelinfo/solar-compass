@@ -62,14 +62,18 @@ CoverBackground {
     }
 
     onStatusChanged: {
+        appController.setCoverActive(status === Cover.Active)
         if (status === Cover.Active)
             appController.refreshLiveForCover()
     }
 
     Component.onCompleted: {
+        appController.setCoverActive(status === Cover.Active)
         if (status === Cover.Active)
             appController.refreshLiveForCover()
     }
+
+    Component.onDestruction: appController.setCoverActive(false)
 
     Column {
         anchors.centerIn: parent

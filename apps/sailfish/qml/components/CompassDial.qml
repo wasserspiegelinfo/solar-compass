@@ -213,12 +213,14 @@ Item {
             var cosA = Math.cos(sa)
             var sinA = Math.sin(sa)
             var safeStartR = outer * 0.43
-            var dotR = outer * 0.60
-            var dotSize = outer * 0.052
+            var dotR = outer * 0.54
+            var dotSize = outer * 0.040
             var shaftEndR = dotR - dotSize
 
             ctx.lineCap = "round"
             if (dial.belowHorizon) {
+                ctx.strokeStyle = dial.themeSecondary
+                ctx.lineWidth = Math.max(2, outer * 0.022)
                 var dash = outer * 0.04
                 var gap = outer * 0.028
                 var pos = safeStartR
@@ -341,9 +343,15 @@ Item {
             if (dial.hasDeclination) {
                 var mn = dial.degToRad(dial.declinationDeg)
                 var mnR = outer * 0.66
+                var mnX = cx + Math.cos(mn) * mnR
+                var mnY = cy + Math.sin(mn) * mnR
+                ctx.fillStyle = "rgba(20, 20, 20, 0.82)"
+                ctx.beginPath()
+                ctx.arc(mnX, mnY, outer * 0.040, 0, Math.PI * 2, false)
+                ctx.fill()
                 ctx.fillStyle = "#ff5a5a"
-                ctx.font = "bold " + numberSize + "px sans-serif"
-                ctx.fillText("MN", cx + Math.cos(mn) * mnR, cy + Math.sin(mn) * mnR)
+                ctx.font = "bold " + Math.round(outer * 0.060) + "px sans-serif"
+                ctx.fillText("MN", mnX, mnY)
             }
         }
     }

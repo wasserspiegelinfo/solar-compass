@@ -145,9 +145,18 @@ enum class CompassWarning {
     WeakFieldCaution,
 };
 
+enum class CompassSensorReason {
+    Warmup,
+    Ready,
+    NoSensor,
+    Stale,
+    Invalid,
+};
+
 struct CompassTrustSnapshot {
     bool active = false;
     TrustIndicator sensor = TrustIndicator::Pending;
+    CompassSensorReason sensorReason = CompassSensorReason::Warmup;
     TrustIndicator calibration = TrustIndicator::Pending;
     bool needleVisible = false;
     CompassWarning warning = CompassWarning::None;
@@ -182,6 +191,7 @@ public:
     void onAccelerometerSample(int64_t monoMs, double x, double y, double z);
     void onAccelerometerUnavailable();
     CompassTrustSnapshot snapshot(int64_t monoMs) const;
+    int64_t next_expiry_mono_ms() const;
 
 private:
     bool active = false;

@@ -1,6 +1,8 @@
 #include "solarstate.h"
 
+#include <algorithm>
 #include <cmath>
+#include <limits>
 
 uint64_t RequestGate::begin() {
     ++generation;
@@ -457,12 +459,21 @@ CompassTrustSnapshot CompassTrust::snapshot(int64_t monoMs) const {
         && monoMs - lastCompassMonoMs < kFreshnessMs;
     const bool compassWarmupTimedOut = !compassEverValid && !compassInvalid
         && monoMs - activationMonoMs >= kFreshnessMs;
-    if (compassInvalid || compassWarmupTimedOut || (compassEverValid && !compassFresh)) {
+    if (compassInvalid) {
         out.sensor = TrustIndicator::Bad;
+        out.sensorReason = CompassSensorReason::Invalid;
+    } else if (compassWarmupTimedOut) {
+        out.sensor = TrustIndicator::Bad;
+        out.sensorReason = CompassSensorReason::NoSensor;
+    } else if (compassEverValid && !compassFresh) {
+        out.sensor = TrustIndicator::Bad;
+        out.sensorReason = CompassSensorReason::Stale;
     } else if (!compassEverValid) {
         out.sensor = TrustIndicator::Pending;
+        out.sensorReason = CompassSensorReason::Warmup;
     } else {
         out.sensor = TrustIndicator::Good;
+        out.sensorReason = CompassSensorReason::Ready;
     }
 
     if (out.sensor == TrustIndicator::Bad) {
@@ -497,4 +508,20 @@ CompassTrustSnapshot CompassTrust::snapshot(int64_t monoMs) const {
     out.needleVisible = compassHealthy && declinationAvailable && !declinationCaution
         && accelFresh && !accelInvalid && tiltAcceptable;
     return out;
+}
+
+int64_t CompassTrust::next_expiry_mono_ms() const {
+    if (!active) {
+        return 0;
+    }
+    int64_t next = std::numeric_limits<int64_t>::max();
+    if (!compassInvalid) {
+        next = std::min(next, (compassEverValid ? lastCompassMonoMs : activationMonoMs)
+                                  + kFreshnessMs);
+    }
+    if (!accelInvalid) {
+        next = std::min(next, (accelEverValid ? lastAccelMonoMs : activationMonoMs)
+                                  + kFreshnessMs);
+    }
+    return next == std::numeric_limits<int64_t>::max() ? 0 : next;
 }
