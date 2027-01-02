@@ -103,17 +103,17 @@
 <context>
     <name>CompassDial</name>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="402"/>
+        <location filename="../qml/components/CompassDial.qml" line="410"/>
         <source>below horizon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="402"/>
+        <location filename="../qml/components/CompassDial.qml" line="410"/>
         <source>above horizon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="409"/>
+        <location filename="../qml/components/CompassDial.qml" line="417"/>
         <source>Loading…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -121,158 +121,158 @@
 <context>
     <name>CompassPage</name>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="109"/>
+        <location filename="../qml/pages/CompassPage.qml" line="124"/>
         <source>Sun always above threshold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="111"/>
+        <location filename="../qml/pages/CompassPage.qml" line="126"/>
         <source>Sun always below threshold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="113"/>
+        <location filename="../qml/pages/CompassPage.qml" line="128"/>
         <source>Threshold not crossed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="115"/>
+        <location filename="../qml/pages/CompassPage.qml" line="130"/>
         <source>Only touches threshold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="117"/>
+        <location filename="../qml/pages/CompassPage.qml" line="132"/>
         <source>Crosses midnight</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="119"/>
+        <location filename="../qml/pages/CompassPage.qml" line="134"/>
         <source>No daily solar noon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="120"/>
+        <location filename="../qml/pages/CompassPage.qml" line="135"/>
         <source>Unavailable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="125"/>
+        <location filename="../qml/pages/CompassPage.qml" line="140"/>
         <source>Morning blue hour</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="127"/>
+        <location filename="../qml/pages/CompassPage.qml" line="142"/>
         <source>Morning golden hour</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="129"/>
+        <location filename="../qml/pages/CompassPage.qml" line="144"/>
         <source>Evening golden hour</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="131"/>
+        <location filename="../qml/pages/CompassPage.qml" line="146"/>
         <source>Evening blue hour</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="146"/>
+        <location filename="../qml/pages/CompassPage.qml" line="161"/>
         <source>Select location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="150"/>
+        <location filename="../qml/pages/CompassPage.qml" line="165"/>
         <source>Switch date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="160"/>
+        <location filename="../qml/pages/CompassPage.qml" line="175"/>
         <source>Jump to Now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="164"/>
+        <location filename="../qml/pages/CompassPage.qml" line="179"/>
         <source>About</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="179"/>
+        <location filename="../qml/pages/CompassPage.qml" line="194"/>
         <source>Solar Compass</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="192"/>
+        <location filename="../qml/pages/CompassPage.qml" line="207"/>
         <source>Time zone: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="203"/>
+        <location filename="../qml/pages/CompassPage.qml" line="218"/>
         <source>Calculating solar schedule…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="342"/>
+        <location filename="../qml/pages/CompassPage.qml" line="357"/>
         <source>Live</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="345"/>
+        <location filename="../qml/pages/CompassPage.qml" line="360"/>
         <source>Live mode active</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="353"/>
-        <location filename="../qml/pages/CompassPage.qml" line="354"/>
+        <location filename="../qml/pages/CompassPage.qml" line="368"/>
+        <location filename="../qml/pages/CompassPage.qml" line="369"/>
         <source>Reset to Now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="367"/>
+        <location filename="../qml/pages/CompassPage.qml" line="382"/>
         <source>Time of day</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="412"/>
+        <location filename="../qml/pages/CompassPage.qml" line="427"/>
         <source>Selected time does not exist in this time zone; using %1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="416"/>
+        <location filename="../qml/pages/CompassPage.qml" line="431"/>
         <source>Selected time occurs twice; using first occurrence %1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="420"/>
+        <location filename="../qml/pages/CompassPage.qml" line="435"/>
         <source>Current time occurs twice; using second occurrence %1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="423"/>
+        <location filename="../qml/pages/CompassPage.qml" line="438"/>
         <source>Current time occurs twice; using first occurrence %1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="429"/>
+        <location filename="../qml/pages/CompassPage.qml" line="444"/>
         <source>Schedule</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="448"/>
+        <location filename="../qml/pages/CompassPage.qml" line="463"/>
         <source>Sunrise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="478"/>
+        <location filename="../qml/pages/CompassPage.qml" line="493"/>
         <source>Sunset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="509"/>
+        <location filename="../qml/pages/CompassPage.qml" line="524"/>
         <source>Solar noon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="611"/>
+        <location filename="../qml/pages/CompassPage.qml" line="626"/>
         <source>Azimuths relative to True North • Offline calculations</source>
         <translation type="unfinished"></translation>
     </message>
@@ -282,90 +282,93 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="66"/>
+        <location filename="../qml/pages/CompassPage.qml" line="70"/>
         <source>No compass sensor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="67"/>
+        <location filename="../qml/pages/CompassPage.qml" line="72"/>
         <source>Compass sensor warming up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="72"/>
+        <location filename="../qml/pages/CompassPage.qml" line="77"/>
         <source>Compass calibration good</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="74"/>
+        <location filename="../qml/pages/CompassPage.qml" line="79"/>
         <source>Calibrate compass</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="76"/>
+        <location filename="../qml/pages/CompassPage.qml" line="81"/>
         <source>Compass calibration not applicable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="77"/>
+        <location filename="../qml/pages/CompassPage.qml" line="82"/>
         <source>Compass calibration warming up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="82"/>
-        <location filename="../qml/pages/CompassPage.qml" line="101"/>
+        <location filename="../qml/pages/CompassPage.qml" line="87"/>
+        <location filename="../qml/pages/CompassPage.qml" line="116"/>
         <source>Declination unavailable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="86"/>
+        <location filename="../qml/pages/CompassPage.qml" line="91"/>
         <source>E</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="86"/>
+        <location filename="../qml/pages/CompassPage.qml" line="91"/>
         <source>W</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="92"/>
+        <location filename="../qml/pages/CompassPage.qml" line="103"/>
         <source>Uses the active location. Physical True North alignment requires the active location to be your current location.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="97"/>
+        <location filename="../qml/pages/CompassPage.qml" line="112"/>
         <source>Hold phone flat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="99"/>
+        <location filename="../qml/pages/CompassPage.qml" line="114"/>
         <source>Tilt sensor unavailable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="103"/>
+        <location filename="../qml/pages/CompassPage.qml" line="118"/>
         <source>Weak magnetic field — compass unreliable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="273"/>
+        <location filename="../qml/pages/CompassPage.qml" line="288"/>
         <source>Sensor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="290"/>
+        <location filename="../qml/pages/CompassPage.qml" line="305"/>
         <source>Calibration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../qml/pages/CompassPage.qml" line="67"/>
         <source>Compass readings stopped</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../qml/pages/CompassPage.qml" line="69"/>
         <source>Invalid compass reading</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../qml/pages/CompassPage.qml" line="99"/>
         <source>Magnetic north is %1 degrees clockwise from the top of the dial. Turn the phone until the moving needle overlaps the MN tick.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -418,42 +421,42 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="85"/>
+        <location filename="../qml/cover/CoverPage.qml" line="89"/>
         <source>Solar Compass</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="94"/>
+        <location filename="../qml/cover/CoverPage.qml" line="98"/>
         <source>Choose a location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="113"/>
+        <location filename="../qml/cover/CoverPage.qml" line="117"/>
         <source>Live</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="113"/>
+        <location filename="../qml/cover/CoverPage.qml" line="117"/>
         <source>Selected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="133"/>
+        <location filename="../qml/cover/CoverPage.qml" line="137"/>
         <source>below horizon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="134"/>
+        <location filename="../qml/cover/CoverPage.qml" line="138"/>
         <source>above horizon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="145"/>
+        <location filename="../qml/cover/CoverPage.qml" line="149"/>
         <source>Loading…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="146"/>
+        <location filename="../qml/cover/CoverPage.qml" line="150"/>
         <source>Sun unavailable</source>
         <translation type="unfinished"></translation>
     </message>
