@@ -1,6 +1,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
+#include <string>
+#include <vector>
 
 #include "solarids.h"
 
@@ -15,6 +17,130 @@ static void check(bool cond, const char *msg) {
 
 static bool tokenIs(const char *actual, const char *expected) {
     return std::strcmp(actual, expected) == 0;
+}
+
+static bool tokenEq(const char *cppToken, const rust::String &rustToken) {
+    return std::string(cppToken) == std::string(rustToken);
+}
+
+static bool findEntryToken(const std::vector<solarids::AppConstantEntry> &entries,
+                           const char *group, const char *key, const char *token,
+                           bool *found) {
+    *found = false;
+    for (const auto &entry : entries) {
+        const char *entryGroup = entry.group ? entry.group : "";
+        if (std::strcmp(entryGroup, group) == 0 && std::strcmp(entry.key, key) == 0) {
+            *found = true;
+            return std::strcmp(entry.token, token) == 0;
+        }
+    }
+    return true;
+}
+
+static bool validateAppConstants(const std::vector<solarids::AppConstantEntry> &entries) {
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        for (std::size_t j = i + 1; j < entries.size(); ++j) {
+            if (entries[i].group == nullptr || entries[j].group == nullptr) {
+                continue;
+            }
+            if (std::strcmp(entries[i].group, entries[j].group) == 0
+                && std::strcmp(entries[i].key, entries[j].key) == 0) {
+                return false;
+            }
+        }
+    }
+    auto expect = [&](const char *group, const char *key, const rust::String &expected) {
+        bool found = false;
+        const std::string expectedToken = std::string(expected);
+        const bool matches = findEntryToken(entries, group, key, expectedToken.c_str(), &found);
+        return found && matches;
+    };
+    bool ok = true;
+    ok = ok && expect("resolution", "exact", time_resolution_kind_token(TimeResolutionKind::Exact));
+    ok = ok && expect("resolution", "ambiguousEarliest",
+                      time_resolution_kind_token(TimeResolutionKind::AmbiguousEarliest));
+    ok = ok && expect("resolution", "gapShifted",
+                      time_resolution_kind_token(TimeResolutionKind::GapShifted));
+    ok = ok && expect("occurrence", "unique", local_occurrence_token(LocalOccurrence::Unique));
+    ok = ok && expect("occurrence", "ambiguousFirst",
+                      local_occurrence_token(LocalOccurrence::AmbiguousFirst));
+    ok = ok && expect("occurrence", "ambiguousSecond",
+                      local_occurrence_token(LocalOccurrence::AmbiguousSecond));
+    ok = ok && expect("reason", "alwaysAbove",
+                      availability_reason_token(AvailabilityReason::AlwaysAbove));
+    ok = ok && expect("reason", "alwaysBelow",
+                      availability_reason_token(AvailabilityReason::AlwaysBelow));
+    ok = ok && expect("reason", "notCrossed",
+                      availability_reason_token(AvailabilityReason::NotCrossed));
+    ok = ok && expect("reason", "tangent", availability_reason_token(AvailabilityReason::Tangent));
+    ok = ok && expect("reason", "crossesMidnight",
+                      availability_reason_token(AvailabilityReason::CrossesMidnight));
+    ok = ok && expect("reason", "noDailyExtremum",
+                      availability_reason_token(AvailabilityReason::NoDailyExtremum));
+    ok = ok && expect("window", "morningBlue", window_id_token(WindowId::MorningBlue));
+    ok = ok && expect("window", "morningGolden", window_id_token(WindowId::MorningGolden));
+    ok = ok && expect("window", "eveningGolden", window_id_token(WindowId::EveningGolden));
+    ok = ok && expect("window", "eveningBlue", window_id_token(WindowId::EveningBlue));
+    ok = ok && expect("errorKind", "invalidInput", error_kind_token(ErrorKind::InvalidInput));
+    ok = ok && expect("errorKind", "invalidTimezone", error_kind_token(ErrorKind::InvalidTimezone));
+    ok = ok && expect("errorKind", "skippedDate", error_kind_token(ErrorKind::SkippedDate));
+    ok = ok && expect("errorKind", "invalidSavedData",
+                      error_kind_token(ErrorKind::InvalidSavedData));
+    ok = ok && expect("errorKind", "notFound", error_kind_token(ErrorKind::NotFound));
+    ok = ok && expect("errorKind", "internal", error_kind_token(ErrorKind::Internal));
+    ok = ok && expect("errorKind", "unavailable", error_kind_token(ErrorKind::Unavailable));
+    ok = ok && expect("errorDetail", "generic", error_detail_token(ErrorDetail::Generic));
+    ok = ok && expect("errorDetail", "emptyName", error_detail_token(ErrorDetail::EmptyName));
+    ok = ok && expect("errorDetail", "duplicateName",
+                      error_detail_token(ErrorDetail::DuplicateName));
+    ok = ok && expect("errorDetail", "invalidCoordinates",
+                      error_detail_token(ErrorDetail::InvalidCoordinates));
+    ok = ok && expect("errorDetail", "invalidDate", error_detail_token(ErrorDetail::InvalidDate));
+    ok = ok && expect("errorDetail", "skippedDate", error_detail_token(ErrorDetail::SkippedDate));
+    ok = ok && expect("errorDetail", "corruptSavedData",
+                      error_detail_token(ErrorDetail::CorruptSavedData));
+    ok = ok && expect("relativeStatusKind", "loading",
+                      relative_status_kind_token(FfiRelativeStatusKind::Loading));
+    ok = ok && expect("relativeStatusKind", "current",
+                      relative_status_kind_token(FfiRelativeStatusKind::Current));
+    ok = ok && expect("relativeStatusKind", "upcoming",
+                      relative_status_kind_token(FfiRelativeStatusKind::Upcoming));
+    ok = ok && expect("relativeStatusKind", "past",
+                      relative_status_kind_token(FfiRelativeStatusKind::Past));
+    ok = ok && expect("relativeStatusKind", "unavailable",
+                      relative_status_kind_token(FfiRelativeStatusKind::Unavailable));
+    ok = ok && expect("boundaryKind", "sunrise",
+                      relative_boundary_kind_token(FfiRelativeBoundaryKind::Sunrise));
+    ok = ok && expect("boundaryKind", "sunset",
+                      relative_boundary_kind_token(FfiRelativeBoundaryKind::Sunset));
+    ok = ok && expect("boundaryKind", "solarNoon",
+                      relative_boundary_kind_token(FfiRelativeBoundaryKind::SolarNoon));
+    ok = ok && expect("boundaryKind", "windowStart",
+                      relative_boundary_kind_token(FfiRelativeBoundaryKind::WindowStart));
+    ok = ok && expect("boundaryKind", "windowEnd",
+                      relative_boundary_kind_token(FfiRelativeBoundaryKind::WindowEnd));
+    ok = ok && expect("statusReason", "polarDay",
+                      relative_unavailable_reason_token(FfiRelativeUnavailableReason::PolarDay));
+    ok = ok && expect("statusReason", "polarNight",
+                      relative_unavailable_reason_token(FfiRelativeUnavailableReason::PolarNight));
+    ok = ok && expect("statusReason", "crossesMidnight",
+                      relative_unavailable_reason_token(
+                          FfiRelativeUnavailableReason::CrossesMidnight));
+    ok = ok && expect("statusReason", "noEvents",
+                      relative_unavailable_reason_token(FfiRelativeUnavailableReason::NoEvents));
+    ok = ok && expect("statusReason", "skippedDate",
+                      relative_unavailable_reason_token(
+                          FfiRelativeUnavailableReason::SkippedDate));
+    ok = ok && expect("statusReason", "scheduleError",
+                      relative_unavailable_reason_token(
+                          FfiRelativeUnavailableReason::ScheduleError));
+    ok = ok && expect("declinationState", "unavailable",
+                      declination_state_token(DeclinationState::Unavailable));
+    ok = ok && expect("declinationState", "nearZero",
+                      declination_state_token(DeclinationState::NearZero));
+    ok = ok && expect("declinationState", "east", declination_state_token(DeclinationState::East));
+    ok = ok && expect("declinationState", "west", declination_state_token(DeclinationState::West));
+    return ok;
 }
 
 int main() {
@@ -129,74 +255,203 @@ int main() {
                   "weak_field_caution"),
           "warning weak_field_caution");
 
-    check(tokenIs(solarids::relativeStatusKindToken(RelativeStatusKind::Loading), "loading"),
+    check(tokenIs(solarids::declinationStateToken(DeclinationState::Unavailable),
+                  "unavailable"),
+          "declination unavailable");
+    check(tokenIs(solarids::declinationStateToken(DeclinationState::NearZero), "near_zero"),
+          "declination near_zero");
+    check(tokenIs(solarids::declinationStateToken(DeclinationState::East), "east"),
+          "declination east");
+    check(tokenIs(solarids::declinationStateToken(DeclinationState::West), "west"),
+          "declination west");
+
+    check(tokenIs(solarids::relativeStatusKindToken(FfiRelativeStatusKind::Loading), "loading"),
           "relative status loading");
-    check(tokenIs(solarids::relativeStatusKindToken(RelativeStatusKind::Current), "current"),
+    check(tokenIs(solarids::relativeStatusKindToken(FfiRelativeStatusKind::Current), "current"),
           "relative status current");
-    check(tokenIs(solarids::relativeStatusKindToken(RelativeStatusKind::Upcoming), "upcoming"),
+    check(tokenIs(solarids::relativeStatusKindToken(FfiRelativeStatusKind::Upcoming), "upcoming"),
           "relative status upcoming");
-    check(tokenIs(solarids::relativeStatusKindToken(RelativeStatusKind::Past), "past"),
+    check(tokenIs(solarids::relativeStatusKindToken(FfiRelativeStatusKind::Past), "past"),
           "relative status past");
-    check(tokenIs(solarids::relativeStatusKindToken(RelativeStatusKind::Unavailable),
+    check(tokenIs(solarids::relativeStatusKindToken(FfiRelativeStatusKind::Unavailable),
                   "unavailable"),
           "relative status unavailable");
 
-    check(tokenIs(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::Sunrise), "sunrise"),
+    check(tokenIs(solarids::relativeBoundaryKindToken(FfiRelativeBoundaryKind::Sunrise), "sunrise"),
           "boundary sunrise");
-    check(tokenIs(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::Sunset), "sunset"),
+    check(tokenIs(solarids::relativeBoundaryKindToken(FfiRelativeBoundaryKind::Sunset), "sunset"),
           "boundary sunset");
-    check(tokenIs(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::SolarNoon),
+    check(tokenIs(solarids::relativeBoundaryKindToken(FfiRelativeBoundaryKind::SolarNoon),
                   "solar_noon"),
           "boundary solar_noon");
-    check(tokenIs(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::WindowStart),
+    check(tokenIs(solarids::relativeBoundaryKindToken(FfiRelativeBoundaryKind::WindowStart),
                   "window_start"),
           "boundary window_start");
-    check(tokenIs(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::WindowEnd),
+    check(tokenIs(solarids::relativeBoundaryKindToken(FfiRelativeBoundaryKind::WindowEnd),
                   "window_end"),
           "boundary window_end");
 
-    check(tokenIs(solarids::relativeUnavailableReasonToken(RelativeUnavailableReason::None), ""),
+    check(tokenIs(solarids::relativeUnavailableReasonToken(FfiRelativeUnavailableReason::None), ""),
           "status reason none");
-    check(tokenIs(solarids::relativeUnavailableReasonToken(RelativeUnavailableReason::PolarDay),
+    check(tokenIs(solarids::relativeUnavailableReasonToken(FfiRelativeUnavailableReason::PolarDay),
                   "polar_day"),
           "status reason polar_day");
-    check(tokenIs(solarids::relativeUnavailableReasonToken(RelativeUnavailableReason::PolarNight),
+    check(tokenIs(solarids::relativeUnavailableReasonToken(FfiRelativeUnavailableReason::PolarNight),
                   "polar_night"),
           "status reason polar_night");
     check(tokenIs(solarids::relativeUnavailableReasonToken(
-                      RelativeUnavailableReason::CrossesMidnight),
+                      FfiRelativeUnavailableReason::CrossesMidnight),
                   "crosses_midnight"),
           "status reason crosses_midnight");
-    check(tokenIs(solarids::relativeUnavailableReasonToken(RelativeUnavailableReason::NoEvents),
+    check(tokenIs(solarids::relativeUnavailableReasonToken(FfiRelativeUnavailableReason::NoEvents),
                   "no_events"),
           "status reason no_events");
     check(tokenIs(solarids::relativeUnavailableReasonToken(
-                      RelativeUnavailableReason::SkippedDate),
+                      FfiRelativeUnavailableReason::SkippedDate),
                   "skipped_date"),
           "status reason skipped_date");
     check(tokenIs(solarids::relativeUnavailableReasonToken(
-                      RelativeUnavailableReason::ScheduleError),
+                      FfiRelativeUnavailableReason::ScheduleError),
                   "schedule_error"),
           "status reason schedule_error");
 
-    check(solarids::relativeReasonFromAvailability(AvailabilityReason::AlwaysAbove)
-              == RelativeReason::AlwaysAbove,
-          "availability always_above maps");
-    check(solarids::relativeReasonFromAvailability(AvailabilityReason::AlwaysBelow)
-              == RelativeReason::AlwaysBelow,
-          "availability always_below maps");
-    check(solarids::relativeReasonFromAvailability(AvailabilityReason::NotCrossed)
-              == RelativeReason::NotCrossed,
-          "availability not_crossed maps");
-    check(solarids::relativeReasonFromAvailability(AvailabilityReason::Tangent)
-              == RelativeReason::Tangent,
-          "availability tangent maps");
-    check(solarids::relativeReasonFromAvailability(AvailabilityReason::CrossesMidnight)
-              == RelativeReason::CrossesMidnight,
-          "availability crosses_midnight maps");
-    check(solarids::relativeReasonFromAvailability(AvailabilityReason::NoDailyExtremum)
-              == RelativeReason::NoDailyExtremum,
-          "availability no_daily_extremum maps");
+    // C++ token switches are a checked mirror of the canonical Rust tokens.
+    check(tokenEq(solarids::errorKindToken(ErrorKind::InvalidInput),
+                  error_kind_token(ErrorKind::InvalidInput)), "rust error invalid_input");
+    check(tokenEq(solarids::errorKindToken(ErrorKind::InvalidTimezone),
+                  error_kind_token(ErrorKind::InvalidTimezone)), "rust error invalid_timezone");
+    check(tokenEq(solarids::errorKindToken(ErrorKind::SkippedDate),
+                  error_kind_token(ErrorKind::SkippedDate)), "rust error skipped_date");
+    check(tokenEq(solarids::errorKindToken(ErrorKind::InvalidSavedData),
+                  error_kind_token(ErrorKind::InvalidSavedData)), "rust error invalid_saved_data");
+    check(tokenEq(solarids::errorKindToken(ErrorKind::NotFound),
+                  error_kind_token(ErrorKind::NotFound)), "rust error not_found");
+    check(tokenEq(solarids::errorKindToken(ErrorKind::Internal),
+                  error_kind_token(ErrorKind::Internal)), "rust error internal");
+    check(tokenEq(solarids::errorKindToken(ErrorKind::Unavailable),
+                  error_kind_token(ErrorKind::Unavailable)), "rust error unavailable");
+    check(tokenEq(solarids::errorDetailToken(ErrorDetail::Generic),
+                  error_detail_token(ErrorDetail::Generic)), "rust detail generic");
+    check(tokenEq(solarids::errorDetailToken(ErrorDetail::EmptyName),
+                  error_detail_token(ErrorDetail::EmptyName)), "rust detail empty_name");
+    check(tokenEq(solarids::errorDetailToken(ErrorDetail::DuplicateName),
+                  error_detail_token(ErrorDetail::DuplicateName)), "rust detail duplicate_name");
+    check(tokenEq(solarids::errorDetailToken(ErrorDetail::InvalidCoordinates),
+                  error_detail_token(ErrorDetail::InvalidCoordinates)),
+          "rust detail invalid_coordinates");
+    check(tokenEq(solarids::errorDetailToken(ErrorDetail::InvalidDate),
+                  error_detail_token(ErrorDetail::InvalidDate)), "rust detail invalid_date");
+    check(tokenEq(solarids::errorDetailToken(ErrorDetail::SkippedDate),
+                  error_detail_token(ErrorDetail::SkippedDate)), "rust detail skipped_date");
+    check(tokenEq(solarids::errorDetailToken(ErrorDetail::CorruptSavedData),
+                  error_detail_token(ErrorDetail::CorruptSavedData)),
+          "rust detail corrupt_saved_data");
+    check(tokenEq(solarids::availabilityReasonToken(AvailabilityReason::AlwaysAbove),
+                  availability_reason_token(AvailabilityReason::AlwaysAbove)),
+          "rust reason always_above");
+    check(tokenEq(solarids::availabilityReasonToken(AvailabilityReason::AlwaysBelow),
+                  availability_reason_token(AvailabilityReason::AlwaysBelow)),
+          "rust reason always_below");
+    check(tokenEq(solarids::availabilityReasonToken(AvailabilityReason::NotCrossed),
+                  availability_reason_token(AvailabilityReason::NotCrossed)),
+          "rust reason not_crossed");
+    check(tokenEq(solarids::availabilityReasonToken(AvailabilityReason::Tangent),
+                  availability_reason_token(AvailabilityReason::Tangent)),
+          "rust reason tangent");
+    check(tokenEq(solarids::availabilityReasonToken(AvailabilityReason::CrossesMidnight),
+                  availability_reason_token(AvailabilityReason::CrossesMidnight)),
+          "rust reason crosses_midnight");
+    check(tokenEq(solarids::availabilityReasonToken(AvailabilityReason::NoDailyExtremum),
+                  availability_reason_token(AvailabilityReason::NoDailyExtremum)),
+          "rust reason no_daily_extremum");
+    check(tokenEq(solarids::resolutionKindToken(TimeResolutionKind::Exact),
+                  time_resolution_kind_token(TimeResolutionKind::Exact)), "rust resolution exact");
+    check(tokenEq(solarids::resolutionKindToken(TimeResolutionKind::AmbiguousEarliest),
+                  time_resolution_kind_token(TimeResolutionKind::AmbiguousEarliest)),
+          "rust resolution ambiguous_earliest");
+    check(tokenEq(solarids::resolutionKindToken(TimeResolutionKind::GapShifted),
+                  time_resolution_kind_token(TimeResolutionKind::GapShifted)),
+          "rust resolution gap_shifted");
+    check(tokenEq(solarids::occurrenceToken(LocalOccurrence::Unique),
+                  local_occurrence_token(LocalOccurrence::Unique)), "rust occurrence unique");
+    check(tokenEq(solarids::occurrenceToken(LocalOccurrence::AmbiguousFirst),
+                  local_occurrence_token(LocalOccurrence::AmbiguousFirst)),
+          "rust occurrence ambiguous_first");
+    check(tokenEq(solarids::occurrenceToken(LocalOccurrence::AmbiguousSecond),
+                  local_occurrence_token(LocalOccurrence::AmbiguousSecond)),
+          "rust occurrence ambiguous_second");
+    check(tokenEq(solarids::windowIdToken(WindowId::MorningBlue),
+                  window_id_token(WindowId::MorningBlue)), "rust window morning_blue");
+    check(tokenEq(solarids::windowIdToken(WindowId::MorningGolden),
+                  window_id_token(WindowId::MorningGolden)), "rust window morning_golden");
+    check(tokenEq(solarids::windowIdToken(WindowId::EveningGolden),
+                  window_id_token(WindowId::EveningGolden)), "rust window evening_golden");
+    check(tokenEq(solarids::windowIdToken(WindowId::EveningBlue),
+                  window_id_token(WindowId::EveningBlue)), "rust window evening_blue");
+    check(tokenEq(solarids::declinationStateToken(DeclinationState::Unavailable),
+                  declination_state_token(DeclinationState::Unavailable)),
+          "rust declination unavailable");
+    check(tokenEq(solarids::declinationStateToken(DeclinationState::NearZero),
+                  declination_state_token(DeclinationState::NearZero)),
+          "rust declination near_zero");
+    check(tokenEq(solarids::declinationStateToken(DeclinationState::East),
+                  declination_state_token(DeclinationState::East)), "rust declination east");
+    check(tokenEq(solarids::declinationStateToken(DeclinationState::West),
+                  declination_state_token(DeclinationState::West)), "rust declination west");
+    check(tokenEq(solarids::relativeStatusKindToken(FfiRelativeStatusKind::Loading),
+                  relative_status_kind_token(FfiRelativeStatusKind::Loading)),
+          "rust relative loading");
+    check(tokenEq(solarids::relativeStatusKindToken(FfiRelativeStatusKind::Current),
+                  relative_status_kind_token(FfiRelativeStatusKind::Current)),
+          "rust relative current");
+    check(tokenEq(solarids::relativeStatusKindToken(FfiRelativeStatusKind::Upcoming),
+                  relative_status_kind_token(FfiRelativeStatusKind::Upcoming)),
+          "rust relative upcoming");
+    check(tokenEq(solarids::relativeStatusKindToken(FfiRelativeStatusKind::Past),
+                  relative_status_kind_token(FfiRelativeStatusKind::Past)),
+          "rust relative past");
+    check(tokenEq(solarids::relativeStatusKindToken(FfiRelativeStatusKind::Unavailable),
+                  relative_status_kind_token(FfiRelativeStatusKind::Unavailable)),
+          "rust relative unavailable");
+    check(tokenEq(solarids::relativeBoundaryKindToken(FfiRelativeBoundaryKind::Sunrise),
+                  relative_boundary_kind_token(FfiRelativeBoundaryKind::Sunrise)),
+          "rust boundary sunrise");
+    check(tokenEq(solarids::relativeBoundaryKindToken(FfiRelativeBoundaryKind::Sunset),
+                  relative_boundary_kind_token(FfiRelativeBoundaryKind::Sunset)),
+          "rust boundary sunset");
+    check(tokenEq(solarids::relativeBoundaryKindToken(FfiRelativeBoundaryKind::SolarNoon),
+                  relative_boundary_kind_token(FfiRelativeBoundaryKind::SolarNoon)),
+          "rust boundary solar_noon");
+    check(tokenEq(solarids::relativeBoundaryKindToken(FfiRelativeBoundaryKind::WindowStart),
+                  relative_boundary_kind_token(FfiRelativeBoundaryKind::WindowStart)),
+          "rust boundary window_start");
+    check(tokenEq(solarids::relativeBoundaryKindToken(FfiRelativeBoundaryKind::WindowEnd),
+                  relative_boundary_kind_token(FfiRelativeBoundaryKind::WindowEnd)),
+          "rust boundary window_end");
+    check(tokenEq(solarids::relativeUnavailableReasonToken(FfiRelativeUnavailableReason::None),
+                  relative_unavailable_reason_token(FfiRelativeUnavailableReason::None)),
+          "rust status reason none");
+    check(tokenEq(solarids::relativeUnavailableReasonToken(FfiRelativeUnavailableReason::PolarDay),
+                  relative_unavailable_reason_token(FfiRelativeUnavailableReason::PolarDay)),
+          "rust status reason polar_day");
+    check(tokenEq(solarids::relativeUnavailableReasonToken(FfiRelativeUnavailableReason::PolarNight),
+                  relative_unavailable_reason_token(FfiRelativeUnavailableReason::PolarNight)),
+          "rust status reason polar_night");
+    check(tokenEq(solarids::relativeUnavailableReasonToken(
+                      FfiRelativeUnavailableReason::CrossesMidnight),
+                  relative_unavailable_reason_token(FfiRelativeUnavailableReason::CrossesMidnight)),
+          "rust status reason crosses_midnight");
+    check(tokenEq(solarids::relativeUnavailableReasonToken(FfiRelativeUnavailableReason::NoEvents),
+                  relative_unavailable_reason_token(FfiRelativeUnavailableReason::NoEvents)),
+          "rust status reason no_events");
+    check(tokenEq(solarids::relativeUnavailableReasonToken(
+                      FfiRelativeUnavailableReason::SkippedDate),
+                  relative_unavailable_reason_token(FfiRelativeUnavailableReason::SkippedDate)),
+          "rust status reason skipped_date");
+    check(tokenEq(solarids::relativeUnavailableReasonToken(
+                      FfiRelativeUnavailableReason::ScheduleError),
+                  relative_unavailable_reason_token(FfiRelativeUnavailableReason::ScheduleError)),
+          "rust status reason schedule_error");
 
     check(std::strcmp(solarids::kFieldKind, "kind") == 0, "field kind");
     check(std::strcmp(solarids::kFieldBoundaryKind, "boundaryKind") == 0,
@@ -263,6 +518,19 @@ int main() {
           "dial star color");
     check(std::strcmp(solarids::kGpsPermissionDenied, "permission_denied") == 0,
           "gps permission_denied");
+
+
+    const std::vector<solarids::AppConstantEntry> constants = solarids::appConstantsEntries();
+    check(!constants.empty(), "app constant table is populated");
+    check(validateAppConstants(constants), "app constant table matches Rust canonical tokens");
+    std::vector<solarids::AppConstantEntry> swapped = constants;
+    for (auto &entry : swapped) {
+        if (entry.group && std::strcmp(entry.group, "boundaryKind") == 0
+            && (std::strcmp(entry.key, "sunrise") == 0 || std::strcmp(entry.key, "sunset") == 0)) {
+            entry.token = std::strcmp(entry.key, "sunrise") == 0 ? "sunset" : "sunrise";
+        }
+    }
+    check(!validateAppConstants(swapped), "swapped app constant entries are rejected");
 
     std::cout << "identifiers smoke OK\n";
     return 0;

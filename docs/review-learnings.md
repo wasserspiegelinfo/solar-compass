@@ -617,3 +617,22 @@ lessons into the plan/specs/tasks, and add new reusable findings after each revi
   time formats can switch to 12-hour AM/PM and localized decimal commas; verify
   schedule rows, slider endpoint labels, DST notices, and both cover locales on
   device, and keep time values for selection/logic as integer minutes/epochs.
+
+## From implementation — `move-presentation-logic-to-core` (#10)
+
+- **Split immutable day geometry from live marker bearings.** Day arcs, wedges,
+  and star-exclusion membership belong to the day snapshot; sun and declination
+  marker bearings change on scrubs/live ticks/declination refresh and must have
+  separate notifications/repaints so they never wait for a day recomputation.
+- **Localize already-rounded values without re-rounding.** Core owns display rounding,
+  signs, precision, and classifications; platform adapters apply locale digits,
+  separators, and clock formats to the already-rounded result. Pin baseline fixtures
+  for JS half-toward-+infinity ties, negative zero, and Unicode/ASCII minus.
+- **Verify the built QML constant map, not just enum-to-token switches.** A C++/Rust
+  token parity check passes when `main.cpp` binds a key to the wrong token; build the
+  `appConstants` map from a Qt-free table and validate key/token pairs with a
+  swapped-entry negative test.
+- **Keep QML domain regressions as named offline checks.** Ban concrete moved helpers
+  (normalization, sweep/noon math, polar reason branching, display rounding) and keep
+  positive fixtures for allowed drawing math, slider rounding, and plural text
+  assembly so the boundary stays testable without the Sailfish SDK.

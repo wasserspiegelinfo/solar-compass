@@ -62,7 +62,7 @@ tasks:
       - target/debug/bridge_smoke
       - g++ -std=c++17 -I apps/sailfish/src apps/sailfish/src/solarstate.cpp apps/sailfish/rust/smoke/state_smoke.cpp -o target/debug/state_smoke
       - target/debug/state_smoke
-      - g++ -std=c++17 -Wswitch-enum -Werror=switch-enum -I apps/sailfish/rust/include -I apps/sailfish/src apps/sailfish/src/solarids.cpp apps/sailfish/rust/smoke/identifiers_smoke.cpp -o target/debug/identifiers_smoke
+      - g++ -std=c++17 -Wswitch-enum -Werror=switch-enum -I apps/sailfish/rust/include -I apps/sailfish/src apps/sailfish/src/solarids.cpp apps/sailfish/rust/smoke/identifiers_smoke.cpp target/debug/libsolar_sailfish_ffi.a -ldl -pthread -lrt -lm -o target/debug/identifiers_smoke
       - target/debug/identifiers_smoke
 
   engine:setup:

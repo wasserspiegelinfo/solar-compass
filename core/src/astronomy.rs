@@ -45,6 +45,17 @@ pub enum WindowId {
     EveningBlue,
 }
 
+impl WindowId {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            WindowId::MorningBlue => "morning_blue",
+            WindowId::MorningGolden => "morning_golden",
+            WindowId::EveningGolden => "evening_golden",
+            WindowId::EveningBlue => "evening_blue",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SunPosition {
     pub azimuth_deg: f64,

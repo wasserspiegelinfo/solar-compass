@@ -1,6 +1,8 @@
 #ifndef SOLARIDS_H
 #define SOLARIDS_H
 
+#include <vector>
+
 #include "solarcompass_core.h"
 #include "solarstate.h"
 
@@ -100,10 +102,18 @@ const char *windowIdToken(solarcompass::WindowId id);
 const char *trustIndicatorToken(TrustIndicator indicator);
 const char *sensorReasonToken(CompassSensorReason reason);
 const char *warningToken(CompassWarning warning);
-const char *relativeStatusKindToken(RelativeStatusKind kind);
-const char *relativeBoundaryKindToken(RelativeBoundaryKind kind);
-const char *relativeUnavailableReasonToken(RelativeUnavailableReason reason);
-RelativeReason relativeReasonFromAvailability(solarcompass::AvailabilityReason reason);
+const char *declinationStateToken(solarcompass::DeclinationState state);
+const char *relativeStatusKindToken(solarcompass::FfiRelativeStatusKind kind);
+const char *relativeBoundaryKindToken(solarcompass::FfiRelativeBoundaryKind kind);
+const char *relativeUnavailableReasonToken(solarcompass::FfiRelativeUnavailableReason reason);
+
+struct AppConstantEntry {
+    const char *group;
+    const char *key;
+    const char *token;
+};
+
+std::vector<AppConstantEntry> appConstantsEntries();
 
 } // namespace solarids
 
