@@ -23,11 +23,11 @@ The core SHALL provide pure day dial geometry (day sky arc, light-window wedges,
 
 #### Scenario: Star exclusion predicate
 - **WHEN** a platform drawing layer asks whether a candidate star bearing lies inside a typed day arc
-- **THEN** core answers the membership test with pinned none/full/partial and zero-sweep endpoint behavior instead of QML reimplementing modular angle arithmetic
+- **THEN** core normalizes finite candidate azimuths, returns false for non-finite bearings, and pins none/full/partial, zero-sweep, and `-360` sweep endpoint behavior instead of QML reimplementing modular angle arithmetic
 
 #### Scenario: Marker updates stay independent of the day
 - **WHEN** the selected time changes within the same day or the real-clock declination refreshes while scrubbed
-- **THEN** core normalized sun/declination marker bearings update without recomputing the day snapshot, and QML repaints only the affected marker layer
+- **THEN** core normalized sun/declination marker bearings update without recomputing the day snapshot, and QML repaints the affected Canvas layer(s)
 
 ### Requirement: Platform-neutral formatting rules
 The core SHALL own locale-independent display rules: degree rounding and sign classification, coordinate precision, local time-of-day parts, UTC-offset text, declination near-zero/direction classification, and needle heading normalization. Locale-dependent digits, decimal separators, minus signs, 12h/24h clock rendering, and short-date formatting SHALL remain in the platform adapter, which MUST NOT re-round core values.
@@ -78,5 +78,5 @@ QML SHALL stay limited to Canvas drawing, polar-to-pixel math, radii, padding, c
 - **THEN** the offline UI check fails before packaging and identifies the regression
 
 #### Scenario: Allowed drawing and text helpers pass
-- **WHEN** QML converts an azimuth or precomputed geometry angle to Canvas coordinates, rounds a slider input value, or assembles pluralized localized status text
+- **WHEN** QML converts an azimuth or precomputed geometry angle to Canvas coordinates, rounds a slider input value or Canvas font size, or assembles pluralized localized status text
 - **THEN** the offline check accepts it because no domain rule is reimplemented
