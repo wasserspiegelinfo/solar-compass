@@ -247,9 +247,9 @@ int main() {
           "icon edit");
     check(std::strcmp(solarids::kWindowMorningBlueColor, "#3fa9d6") == 0,
           "window color morning blue");
-    check(std::strcmp(solarids::kDialDaySkyInnerColor, "rgba(255,235,170,0.38)") == 0,
+    check(std::strcmp(solarids::kDialDaySkyInnerColor, "rgba(255,235,170,0.46)") == 0,
           "dial day sky inner color");
-    check(std::strcmp(solarids::kDialDaySkyOuterColor, "rgba(255,184,77,0.24)") == 0,
+    check(std::strcmp(solarids::kDialDaySkyOuterColor, "rgba(255,184,77,0.30)") == 0,
           "dial day sky outer color");
     check(std::strcmp(solarids::kDialNightSkyInnerColor, "rgba(18,30,58,0.58)") == 0,
           "dial night sky inner color");

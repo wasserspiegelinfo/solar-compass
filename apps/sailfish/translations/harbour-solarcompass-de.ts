@@ -103,17 +103,17 @@
 <context>
     <name>CompassDial</name>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="488"/>
+        <location filename="../qml/components/CompassDial.qml" line="503"/>
         <source>below horizon</source>
         <translation>unter dem Horizont</translation>
     </message>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="488"/>
+        <location filename="../qml/components/CompassDial.qml" line="503"/>
         <source>above horizon</source>
         <translation>über dem Horizont</translation>
     </message>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="495"/>
+        <location filename="../qml/components/CompassDial.qml" line="510"/>
         <source>Loading…</source>
         <translation>Wird geladen…</translation>
     </message>

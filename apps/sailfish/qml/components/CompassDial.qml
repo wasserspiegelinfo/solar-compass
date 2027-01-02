@@ -87,6 +87,20 @@ Item {
 
                 var hasDayArc = dial.sunriseAvailable && dial.sunsetAvailable
                 var fillDayWhole = !hasDayArc && !dial.belowHorizon
+                var arcSweep = 0
+                var startAngle = 0
+                if (hasDayArc) {
+                    var clockwiseSweep = dial.normalizeDegrees(
+                        dial.sunsetAzimuth - dial.sunriseAzimuth)
+                    arcSweep = clockwiseSweep
+                    if (dial.solarNoonAvailable) {
+                        var noonOffset = dial.normalizeDegrees(
+                            dial.solarNoonAzimuth - dial.sunriseAzimuth)
+                        if (noonOffset > clockwiseSweep + 0.001)
+                            arcSweep = clockwiseSweep - 360
+                    }
+                    startAngle = dial.degToRad(dial.sunriseAzimuth)
+                }
 
                 if (!fillDayWhole) {
                     ctx.fillStyle = nightGradient
@@ -99,8 +113,19 @@ Item {
                         var h1 = Math.abs(Math.sin((s + 1) * 12.9898) * 43758.5453) % 1
                         var h2 = Math.abs(Math.sin((s + 1) * 78.233) * 43758.5453) % 1
                         var h3 = Math.abs(Math.sin((s + 1) * 37.719) * 43758.5453) % 1
-                        var sr = ringInner * (0.55 + 0.42 * Math.sqrt(h1))
                         var starAngle = h2 * Math.PI * 2
+                        if (hasDayArc) {
+                            var starBearing = dial.normalizeDegrees(
+                                starAngle * 180 / Math.PI + 90)
+                            var starOffset = dial.normalizeDegrees(
+                                starBearing - dial.sunriseAzimuth)
+                            var inDayArc = arcSweep > 0
+                                ? starOffset <= arcSweep
+                                : starOffset >= 360 + arcSweep
+                            if (inDayArc)
+                                continue
+                        }
+                        var sr = ringInner * (0.55 + 0.42 * Math.sqrt(h1))
                         var starRadius = Math.max(0.9, outer * (0.004 + h3 * 0.007))
                         ctx.globalAlpha = 0.35 + h3 * 0.55
                         ctx.beginPath()
@@ -119,16 +144,6 @@ Item {
                         ctx.arc(cx, cy, ringInner, 0, Math.PI * 2, false)
                         ctx.fill()
                     } else {
-                        var clockwiseSweep = dial.normalizeDegrees(
-                            dial.sunsetAzimuth - dial.sunriseAzimuth)
-                        var arcSweep = clockwiseSweep
-                        if (dial.solarNoonAvailable) {
-                            var noonOffset = dial.normalizeDegrees(
-                                dial.solarNoonAzimuth - dial.sunriseAzimuth)
-                            if (noonOffset > clockwiseSweep + 0.001)
-                                arcSweep = clockwiseSweep - 360
-                        }
-                        var startAngle = dial.degToRad(dial.sunriseAzimuth)
                         var sweepRad = arcSweep * Math.PI / 180
                         ctx.beginPath()
                         ctx.moveTo(cx, cy)
