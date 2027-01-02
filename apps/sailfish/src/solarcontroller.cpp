@@ -968,8 +968,11 @@ int SolarController::screenOrientationDegrees() const {
     if (!screen) {
         return 0;
     }
+    // Sensorfw reports azimuth relative to the device's primary portrait top;
+    // use primaryOrientation here rather than nativeOrientation, which on this
+    // Sailfish device can be inverted and introduce a 180° offset.
     const int angle =
-        screen->angleBetween(screen->nativeOrientation(), screen->orientation());
+        screen->angleBetween(screen->primaryOrientation(), screen->orientation());
     return (360 - angle) % 360;
 }
 

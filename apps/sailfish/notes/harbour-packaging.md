@@ -319,9 +319,11 @@ launch path, so trace uses flushed `stderr`.
   again. Face-up flat accelerometer was about `(0.2, 1.5, 9.65)` m/s² (z
   positive, ~9° tilt); an upright ~56° posture was rejected by the 30° tilt
   threshold.
-- Orientation handling uses `QScreen::angleBetween(nativeOrientation,
+- Orientation handling uses `QScreen::angleBetween(primaryOrientation(),
   orientation())` (page-rotation correction) because QtSensors/sensorfw reports
-  native-screen azimuth. Portrait and German locale (`Sonnenkompass`,
+  azimuth relative to the primary portrait top; `nativeOrientation()` on this
+  device can be inverted and added a 180° offset (caught when facing south).
+  Portrait and German locale (`Sonnenkompass`,
   `über dem Horizont`, `Kalibrierung`, `MN +3.7° O`, `Zeitplan`) were verified
   visually by screenshot; needle, 30° labels, sun glyph, wedges, status row,
   declination readout, and schedule render cleanly in dark ambience.
