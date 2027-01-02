@@ -10,7 +10,8 @@ and daylight windows remain readable alongside the live magnetic compass needle.
 ### Requirement: 30-degree bearing labels
 The static dial ring SHALL label bearings every 30 degrees, showing numbers at `30`, `60`,
 `120`, `150`, `210`, `240`, `300`, and `330`, while `N`, `E`, `S`, and `W` remain at the
-cardinal directions without numeric labels. Numeric labels MUST be visually subordinate
+cardinal directions without numeric labels. Cardinal abbreviations (`N/E/S/W`) and `MN`
+SHALL remain international in all locales. Numeric labels MUST be visually subordinate
 to cardinal labels and remain legible without clipping across dial sizes and ambiences.
 
 #### Scenario: Bearing labels around the dial
@@ -19,7 +20,7 @@ to cardinal labels and remain legible without clipping across dial sizes and amb
 
 #### Scenario: Resize and ambience
 - **WHEN** the dial is resized or the Sailfish ambience changes between dark and light
-- **THEN** all degree and cardinal labels repaint legibly without overlapping or clipping
+- **THEN** all degree and cardinal labels redraw legibly without overlapping or clipping, including theme/color-scheme changes
 
 ### Requirement: Distinct sun glyph and color
 The solar marker SHALL be drawn as a sun glyph with a disc and short rays, filled yellow

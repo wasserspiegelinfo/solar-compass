@@ -22,12 +22,20 @@ elements as more information is added.
   location and the current real date, with host fixtures against reference values. The
   model is valid through 2030 and its coefficients need later refresh.
 - Add trust/status feedback under the dial: separate `Sensor` and `Calibration` indicators
-  (green/red plus text/accessibility, not color alone). The needle is shown only when the
-  sensor and calibration are good. Missing sensor hides the needle and marks the sensor
-  indicator red; low calibration hides the needle and marks calibration red.
-- Add accelerometer tilt detection: hide the needle and show a transient localized
-  `Hold phone flat` warning when the phone is tilted beyond a threshold, with hysteresis
-  to avoid flicker.
+  (distinct non-color state glyphs, labels, and accessibility descriptions, not color
+  alone). The needle is shown only when the compass sensor, calibration, tilt, and
+  declination are all trusted. Missing sensor hides the needle and marks the sensor
+  indicator red; low calibration hides the needle and marks calibration red; missing
+  accelerometer or declination also fail closed. A neutral warm-up state avoids a red
+  flash before the first sample or timeout.
+- Add accelerometer tilt detection with a signed face-up orientation check: hide the
+  needle and show a transient localized `Hold phone flat` warning when the phone is tilted
+  beyond a threshold, with hysteresis to avoid flicker. Missing/unusable accelerometer
+  readings hide the needle with an explicit tilt-unavailable state.
+- Define WMM2025 validity/edge behavior: assume sea level (`0 m`), guard poles and
+  near-zero horizontal field, and fail closed (hide `MN` tick, declination readout, and
+  needle with a localized declination-unavailable state) when declination cannot be
+  computed or the current instant is outside the model window.
 - Refresh the static solar dial visuals: degree labels every 30° around the ring
   (`30, 60`, `E`, `120, 150`, `S`, `210, 240`, `W`, `300, 330`; `N/E/S/W` stay
   unnumbered), a small yellow sun glyph with contrast outline instead of the plain dot
@@ -53,12 +61,15 @@ elements as more information is added.
 
 ### Modified Capabilities
 
-None.
+- `about-page`: disclose the local-only magnetic compass/tilt sensor use and WMM2025
+  scope in the About offline/privacy/attribution text.
 
 ## Impact
 
 - `core/`: new offline declination module (WMM2025 coefficient table and calculation),
-  public API/docs, and deterministic host tests with reference declination fixtures.
+  public API/docs, and deterministic host tests with tight reference declination
+  fixtures, model-window and pole guards. Keep WMM2025 attribution in both
+  `core/THIRD_PARTY_NOTICES.md` and packaged `apps/sailfish/THIRD_PARTY_NOTICES.md`.
 - Sailfish FFI bridge, controller/state: expose declination readout for the active location
   and current date; sensor reading, smoothing, calibration/tilt trust state, and lifecycle
   handling on the Qt event loop.
