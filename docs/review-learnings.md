@@ -587,6 +587,10 @@ lessons into the plan/specs/tasks, and add new reusable findings after each revi
 - **Test both Sailfish cover sizes and long localized strings on device.** Verify large/small cover layouts, German wrapping, no-location placeholder (back up/restore `settings.ini`), scrubbed vs live preservation, in-place reset action behavior, and polar Longyearbyen solstice/twilight plus no-light-window states.
 - **Local-date rollover needs a deliberate device check.** Temporarily moving the device clock across local midnight while minimized verifies `day_request` for the next date, new sun/no-stale-window display, and no timer start; restore the clock and settings immediately afterward and document the temporary change.
 
+## From implementation — `add-relative-event-status`
+
+- **Track cleared day data separately from a valid empty schedule.** Inferring unavailable/no-events status from empty event/window vectors during date/location rollover can briefly show a misleading unavailable state; keep an explicit schedule-valid flag and treat cleared-but-not-errored data as loading until the new day result arrives.
+
 ## From localization and identifier implementation (2027-01-02)
 
 - **Do not expose raw FFI/C++ error text to QML, even temporarily.** Keep
