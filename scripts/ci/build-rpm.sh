@@ -57,28 +57,6 @@ if [ "${#rpm_files[@]}" -eq 0 ]; then
     echo "error: no harbour-solarcompass RPM produced" >&2
     exit 1
 fi
-
-if [[ -n "${SIGNING_KEY:-}" ]]; then
-    export GNUPGHOME
-    GNUPGHOME="$(mktemp -d)"
-    chmod 700 "$GNUPGHOME"
-    printf '%s\n' "$SIGNING_KEY" | gpg2 --batch --import >/dev/null 2>&1
-    key_id="$(gpg2 --batch --with-colons --list-secret-keys \
-        | awk -F: '/^sec:/ {print $5; exit}')"
-    if [[ -z "$key_id" ]]; then
-        echo "error: signing key import failed" >&2
-        exit 1
-    fi
-    for rpm_file in "${rpm_files[@]}"; do
-        rpmsign --addsign --define "_gpg_name ${key_id}" "$rpm_file" >/dev/null
-        signature_info="$(rpm -Kv "$rpm_file" 2>&1 || true)"
-        if ! grep -q 'Header V3 RSA' <<<"$signature_info"; then
-            echo "error: signing failed for $rpm_file" >&2
-            exit 1
-        fi
-    done
-fi
-
 for rpm_file in "${rpm_files[@]}"; do
     # The validator invokes sb2 and needs paths visible under /home/mersdk.
     rpmvalidation -t "$TARGET" "$rpm_file"
