@@ -412,8 +412,9 @@ launch path, so trace uses flushed `stderr`.
   errors/0 warnings; lupdate/lrelease reported 171 finished German translations
   and 0 unfinished; a clean rebuild left both tracked catalogs unchanged; RPM
   contains `qml/components/ScheduleIcon.qml`.
-- Live main screen showed the current window name without a prefix
-  (`Evening golden hour` / `Abendliche goldene Stunde`), the `Live` indicator on
+- Live main screen showed the current window name with remaining time without a
+  prefix (`Evening golden hour ends in 24 minutes` / `Abendliche goldene Stunde
+  endet in 24 Minuten`), the `Live` indicator on
   the clock-time row, and Sensor/Calibration/declination compacted onto one row
   (long `Declination unavailable` also fits without clipping). The status row
   stays visible in live and scrubbed modes.
