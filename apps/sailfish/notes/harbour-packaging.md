@@ -404,3 +404,53 @@ launch path, so trace uses flushed `stderr`.
   byte-identical after tests; no QML/runtime errors were logged.
 - Tests altered the device settings/launch locale only temporarily; original
   `settings.ini` and normal app launch were restored.
+
+## Relative event status device checks (2027-01-02)
+
+- `task test`, `task lint`, `task smoke` (bridge/state/identifiers), and
+  `task i18n` passed offline; `task build` and `task check` passed with 0
+  errors/0 warnings; lupdate/lrelease reported 171 finished German translations
+  and 0 unfinished; a clean rebuild left both tracked catalogs unchanged; RPM
+  contains `qml/components/ScheduleIcon.qml`.
+- Live main screen showed the current window name with remaining time without a
+  prefix (`Evening golden hour ends in 24 minutes` / `Abendliche goldene Stunde
+  endet in 24 Minuten`), the `Live` indicator on
+  the clock-time row, and Sensor/Calibration/declination compacted onto one row
+  (long `Declination unavailable` also fits without clipping). The status row
+  stays visible in live and scrubbed modes.
+- Scrubbing updated the status live: `Morning golden hour` while inside the
+  window, `Morning blue hour in 15 minutes` / `Morgendliche blaue Stunde in 15
+  Minuten` before it, `Solar noon in 2 hours 31 minutes` at 09:59, `Solar noon
+  in 1 minute` singular form, and `Evening blue hour ended 4 hours 46 minutes
+  ago` late evening; tapping Reset returned to live. Live minute refresh moved
+  4:28 PM to 4:29 PM while staying `Live` with the status updated.
+- Inner dial day/night sky verified on device: the sunrise-to-sunset azimuth
+  sector (passing through solar noon, here 125.6°→234.4° through south) is a
+  yellow/gold gradient toward the inner-circle edge with no stars; the remaining
+  night sector is dark navy with deterministic stars, while center readout
+  contrast stays readable. Polar day/night fallback fills the whole circle with
+  day/night sky when sunrise/sunset arcs are unavailable.
+- Schedule rows are ordered Sunrise → Solar noon → Sunset with aligned icon/swatch
+  and text columns, theme-aware mono icons, and solar-noon bearing shown as
+  `180.0°` (core now includes solar-noon azimuth; host fixture verifies it
+  matches sun position at the refined noon instant).
+- Longyearbyen polar night (current date) showed `Die Sonne bleibt den ganzen
+  Tag unter dem Horizont.`; temporarily moving the device clock to 2026-06-21
+  showed polar day `Die Sonne bleibt den ganzen Tag über dem Horizont.` even
+  with solar noon available. Setting location to Apia, clock to 2011-12-29, and
+  selecting 2011-12-30 via the date picker showed `This date does not exist in
+  the selected time zone.` All device clock/settings changes were restored
+  afterwards (original active location and current time).
+- DST checks on the installed app: spring-forward 2026-03-29 at 03:10 CEST showed
+  `Morning blue hour in 3 hours 28 minutes`; scrubbing to 02:29 showed the
+  gap notice resolving to `03:00 AM (UTC+02:00)` and status `in 3 hours 38
+  minutes` (10 minutes later selected instant). Fall-back 2026-10-25 showed
+  `2:30 AM` for both occurrences: first occurrence `UTC+02:00` had
+  `Morning blue hour in 5 hours`, second occurrence `UTC+01:00` had
+  `Morning blue hour in 4 hours`, confirming UTC-instant countdown changes
+  despite identical wall time. Device clock was restored afterward.
+- The `noEvents`/crosses-midnight-only unavailable wording is not reachable from
+  real core day data on device (poles classify as polar day/night; other days
+  have solar noon or an available event/window), so that synthetic reason is
+  covered by `state_smoke`; device unavailable states were verified via polar
+  day/night and skipped-date messages.

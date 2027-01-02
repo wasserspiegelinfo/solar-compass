@@ -19,6 +19,7 @@
 #include <QVariantMap>
 #include <QtConcurrent>
 
+#include <array>
 #include <cmath>
 #include <cstdio>
 
@@ -110,9 +111,12 @@ EventUiData eventFromFfi(const FfiEvent &event) {
     out.hasReason = event.has_reason;
     if (event.has_reason) {
         out.reason = reasonString(event.reason);
+        out.relativeReason = solarids::relativeReasonFromAvailability(event.reason);
     }
     out.localTime = formatLocalTimeFromIso(fromRust(event.local_datetime));
     out.azimuth = event.azimuth_deg;
+    out.hasTime = event.has_time;
+    out.epochMs = event.has_time ? static_cast<qint64>(event.instant_utc_ms) : 0;
     return out;
 }
 
@@ -123,6 +127,7 @@ WindowUiData windowFromFfi(const FfiWindow &window) {
     out.hasReason = window.has_reason;
     if (window.has_reason) {
         out.reason = reasonString(window.reason);
+        out.relativeReason = solarids::relativeReasonFromAvailability(window.reason);
     }
     out.startTime = window.has_start ? formatLocalTimeFromIso(fromRust(window.start.local_datetime)) : QString();
     out.endTime = window.has_end ? formatLocalTimeFromIso(fromRust(window.end.local_datetime)) : QString();
@@ -237,6 +242,7 @@ SolarController::SolarController(QObject *parent) : QObject(parent) {
     const QDateTime now = QDateTime::currentDateTime();
     m_date = now.date();
     m_minute = now.time().hour() * 60 + now.time().minute();
+    refreshRelativeStatus();
 }
 
 SolarController::~SolarController() {
@@ -245,6 +251,52 @@ SolarController::~SolarController() {
         m_compassWatchdogTimer->stop();
     }
     cleanupGps();
+}
+
+void SolarController::rebuildScheduleEvents() {
+    struct EventRow {
+        const EventUiData *event;
+        RelativeBoundaryKind kind;
+        int canonicalRank;
+    };
+    const std::array<EventRow, 3> rows = {{
+        {&m_sunrise, RelativeBoundaryKind::Sunrise, 0},
+        {&m_solarNoon, RelativeBoundaryKind::SolarNoon, 1},
+        {&m_sunset, RelativeBoundaryKind::Sunset, 2},
+    }};
+    std::vector<ScheduleEventOrderInput> inputs;
+    std::vector<QVariantMap> maps;
+    inputs.reserve(rows.size());
+    maps.reserve(rows.size());
+    for (const auto &row : rows) {
+        if (!row.event->available && !row.event->hasReason) {
+            continue;
+        }
+        ScheduleEventOrderInput input;
+        input.hasTime = row.event->hasTime;
+        input.epochMs = static_cast<int64_t>(row.event->epochMs);
+        input.canonicalRank = row.canonicalRank;
+        inputs.push_back(input);
+
+        QVariantMap map;
+        map.insert(fromToken(solarids::kFieldKind),
+                   fromToken(solarids::relativeBoundaryKindToken(row.kind)));
+        map.insert(fromToken(solarids::kFieldAvailable), row.event->available);
+        map.insert(fromToken(solarids::kFieldHasReason), row.event->hasReason);
+        map.insert(fromToken(solarids::kFieldReason), row.event->reason);
+        map.insert(fromToken(solarids::kFieldHasTime), row.event->hasTime);
+        map.insert(fromToken(solarids::kFieldTime), row.event->localTime);
+        map.insert(fromToken(solarids::kFieldAzimuth), row.event->azimuth);
+        map.insert(fromToken(solarids::kFieldEpochMs),
+                   static_cast<qlonglong>(row.event->epochMs));
+        maps.push_back(map);
+    }
+    QVariantList list;
+    list.reserve(static_cast<int>(maps.size()));
+    for (std::size_t index : order_schedule_events(inputs)) {
+        list.append(maps[index]);
+    }
+    m_scheduleEvents = list;
 }
 
 QString SolarController::isoDate() const {
@@ -362,6 +414,11 @@ void SolarController::initialize() {
     m_hasSun = false;
     m_hasSelectedEpoch = false;
     m_selectedEpochMs = 0;
+    m_dayDataReady = false;
+    m_dayLoading = false;
+    m_dayErrorKind.clear();
+    m_dayErrorDetail.clear();
+    m_scheduleEvents.clear();
     m_lastLiveRefreshMs = 0;
     m_lastLiveOffsetSeconds = 0;
     m_startupErrorKind.clear();
@@ -382,6 +439,7 @@ void SolarController::initialize() {
     } else {
         emit startupLocationRequiredChanged();
     }
+    refreshRelativeStatus();
     publishCompassState();
 }
 
@@ -466,6 +524,9 @@ bool SolarController::applyActiveLocation(const QString &name, double lat, doubl
     emit locationChanged();
 
     if (wasLive) {
+        clearDayData();
+        emit dayChanged();
+        refreshRelativeStatus();
         applyLiveCurrentEpoch(QDateTime::currentMSecsSinceEpoch(), true);
     } else {
         m_explicitInstantActive = false;
@@ -586,6 +647,10 @@ void SolarController::clearDayData() {
     m_solarNoon = EventUiData();
     m_windowData.clear();
     m_windows.clear();
+    m_dayDataReady = false;
+    m_dayErrorKind.clear();
+    m_dayErrorDetail.clear();
+    rebuildScheduleEvents();
     refreshCoverWindow();
 }
 
@@ -595,6 +660,8 @@ void SolarController::applyDayData(const DayUiData &data) {
     m_solarNoon = data.solarNoon;
     m_windowData = data.windows;
     m_windows = windowsVariant(data.windows);
+    m_dayDataReady = true;
+    rebuildScheduleEvents();
 }
 
 void SolarController::refreshCoverWindow() {
@@ -644,6 +711,82 @@ void SolarController::refreshCoverWindow() {
     }
 }
 
+void SolarController::refreshRelativeStatus() {
+    QVariantMap map;
+    map.insert(fromToken(solarids::kFieldKind),
+               fromToken(solarids::relativeStatusKindToken(RelativeStatusKind::Loading)));
+    map.insert(fromToken(solarids::kFieldBoundaryKind), QString());
+    map.insert(fromToken(solarids::kFieldWindowId), QString());
+    map.insert(fromToken(solarids::kFieldHours), 0);
+    map.insert(fromToken(solarids::kFieldMinutes), 0);
+    map.insert(fromToken(solarids::kFieldLessThanMinute), false);
+    map.insert(fromToken(solarids::kFieldJustNow), false);
+    map.insert(fromToken(solarids::kFieldReason), QString());
+
+    const auto setUnavailable = [&](RelativeUnavailableReason reason) {
+        map[fromToken(solarids::kFieldKind)] =
+            fromToken(solarids::relativeStatusKindToken(RelativeStatusKind::Unavailable));
+        map[fromToken(solarids::kFieldReason)] =
+            fromToken(solarids::relativeUnavailableReasonToken(reason));
+    };
+
+    if (!m_startup.required) {
+        if (!m_dayErrorKind.isEmpty()) {
+            const bool skipped =
+                m_dayErrorKind
+                    == fromToken(solarids::errorKindToken(ErrorKind::SkippedDate))
+                || m_dayErrorDetail
+                    == fromToken(solarids::errorDetailToken(ErrorDetail::SkippedDate));
+            setUnavailable(skipped ? RelativeUnavailableReason::SkippedDate
+                                   : RelativeUnavailableReason::ScheduleError);
+        } else if (!m_dayLoading && m_dayDataReady && m_hasSun && m_hasSelectedEpoch) {
+            const auto toEventInput = [](const EventUiData &event) {
+                RelativeEventInput input;
+                input.available = event.available;
+                input.hasTime = event.hasTime;
+                input.epochMs = static_cast<int64_t>(event.epochMs);
+                input.reason = event.relativeReason;
+                return input;
+            };
+            std::vector<RelativeWindowInput> windowInputs;
+            windowInputs.reserve(static_cast<std::size_t>(m_windowData.size()));
+            for (const auto &window : m_windowData) {
+                RelativeWindowInput input;
+                input.id = window.id.toStdString();
+                input.available = window.available;
+                input.hasStart = window.hasStart;
+                input.hasEnd = window.hasEnd;
+                input.startEpochMs = static_cast<int64_t>(window.startEpochMs);
+                input.endEpochMs = static_cast<int64_t>(window.endEpochMs);
+                input.reason = window.relativeReason;
+                windowInputs.push_back(input);
+            }
+            const RelativeStatusSelection selection = select_relative_status(
+                static_cast<int64_t>(m_selectedEpochMs), toEventInput(m_sunrise),
+                toEventInput(m_sunset), toEventInput(m_solarNoon), windowInputs);
+            if (selection.kind == RelativeStatusKind::Unavailable) {
+                setUnavailable(selection.reason);
+            } else {
+                map[fromToken(solarids::kFieldKind)] =
+                    fromToken(solarids::relativeStatusKindToken(selection.kind));
+                map[fromToken(solarids::kFieldBoundaryKind)] =
+                    fromToken(solarids::relativeBoundaryKindToken(selection.boundaryKind));
+                map[fromToken(solarids::kFieldHours)] = selection.hours;
+                map[fromToken(solarids::kFieldMinutes)] = selection.minutes;
+                map[fromToken(solarids::kFieldLessThanMinute)] = selection.lessThanMinute;
+                map[fromToken(solarids::kFieldJustNow)] = selection.justNow;
+                map[fromToken(solarids::kFieldWindowId)] =
+                    QString::fromStdString(selection.windowId);
+            }
+        }
+    }
+
+    if (m_relativeStatus != map) {
+        m_relativeStatus = map;
+        emit relativeStatusChanged();
+    }
+}
+
 void SolarController::clearSelectedEpoch() {
     const bool changed = m_hasSelectedEpoch || m_selectedEpochMs != 0;
     m_hasSelectedEpoch = false;
@@ -661,6 +804,7 @@ void SolarController::requestDayCompute() {
     clearDayData();
     emit dayChanged();
     emit dayStateChanged();
+    refreshRelativeStatus();
 
     const QString date = isoDate();
     const QString name = m_locationName;
@@ -690,6 +834,7 @@ void SolarController::requestDayCompute() {
             emit dayChanged();
             emit dayStateChanged();
             refreshCoverWindow();
+            refreshRelativeStatus();
             return;
         }
         applyDayData(result);
@@ -722,7 +867,13 @@ void SolarController::updateSunForCurrentState() {
         emit sunChanged();
         emit dayStateChanged();
         refreshCoverWindow();
+        refreshRelativeStatus();
         return;
+    }
+    const bool hadDayError = !m_dayErrorKind.isEmpty() || !m_dayErrorDetail.isEmpty();
+    if (m_dayDataReady) {
+        m_dayErrorKind.clear();
+        m_dayErrorDetail.clear();
     }
     m_sunAzimuth = sun.azimuth_deg;
     m_sunElevation = sun.elevation_deg;
@@ -745,7 +896,11 @@ void SolarController::updateSunForCurrentState() {
     }
     emit sunChanged();
     emit minuteChanged();
+    if (hadDayError) {
+        emit dayStateChanged();
+    }
     refreshCoverWindow();
+    refreshRelativeStatus();
 }
 
 bool SolarController::isApplicationActive() const {
@@ -827,6 +982,7 @@ void SolarController::applyLiveCurrentEpoch(qint64 epochMs, bool forceDayRequest
         stopLiveTimer();
         emit dayStateChanged();
         refreshCoverWindow();
+        refreshRelativeStatus();
         return;
     }
     const QString local = fromRust(now.time.resolved_local);

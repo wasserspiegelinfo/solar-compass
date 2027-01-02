@@ -51,6 +51,17 @@ constexpr const char *kFieldHasState = "hasState";
 constexpr const char *kFieldState = "state";
 constexpr const char *kFieldCountry = "country";
 constexpr const char *kFieldContext = "context";
+constexpr const char *kFieldKind = "kind";
+constexpr const char *kFieldBoundaryKind = "boundaryKind";
+constexpr const char *kFieldWindowId = "windowId";
+constexpr const char *kFieldHours = "hours";
+constexpr const char *kFieldMinutes = "minutes";
+constexpr const char *kFieldLessThanMinute = "lessThanMinute";
+constexpr const char *kFieldJustNow = "justNow";
+constexpr const char *kFieldTime = "time";
+constexpr const char *kFieldAzimuth = "azimuth";
+constexpr const char *kFieldEpochMs = "epochMs";
+constexpr const char *kFieldHasTime = "hasTime";
 
 constexpr const char *kGpsPermissionDenied = "permission_denied";
 constexpr const char *kGpsTimeout = "timeout";
@@ -70,6 +81,11 @@ constexpr const char *kIndicatorBadColor = "#ff5a5a";
 constexpr const char *kCompassNeedleColor = "#ff5a5a";
 constexpr const char *kSunColor = "#ffd43b";
 constexpr const char *kDialHaloColor = "rgba(0, 0, 0, 0.55)";
+constexpr const char *kDialDaySkyInnerColor = "rgba(255,244,196,0.12)";
+constexpr const char *kDialDaySkyOuterColor = "rgba(255,190,55,0.62)";
+constexpr const char *kDialNightSkyInnerColor = "rgba(18,30,58,0.58)";
+constexpr const char *kDialNightSkyOuterColor = "rgba(4,8,18,0.66)";
+constexpr const char *kDialStarColor = "rgba(255,250,225,0.85)";
 
 constexpr const char *kIconEdit = "image://theme/icon-m-edit";
 constexpr const char *kIconDelete = "image://theme/icon-m-delete";
@@ -84,6 +100,10 @@ const char *windowIdToken(solarcompass::WindowId id);
 const char *trustIndicatorToken(TrustIndicator indicator);
 const char *sensorReasonToken(CompassSensorReason reason);
 const char *warningToken(CompassWarning warning);
+const char *relativeStatusKindToken(RelativeStatusKind kind);
+const char *relativeBoundaryKindToken(RelativeBoundaryKind kind);
+const char *relativeUnavailableReasonToken(RelativeUnavailableReason reason);
+RelativeReason relativeReasonFromAvailability(solarcompass::AvailabilityReason reason);
 
 } // namespace solarids
 

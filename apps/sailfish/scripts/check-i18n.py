@@ -57,6 +57,17 @@ BANNED_TOKENS = (
     "invalid_coordinates",
     "invalid_date",
     "corrupt_saved_data",
+    "loading",
+    "current",
+    "upcoming",
+    "past",
+    "solar_noon",
+    "window_start",
+    "window_end",
+    "polar_day",
+    "polar_night",
+    "no_events",
+    "schedule_error",
 )
 HEX_COLOR = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 ALLOWED_SYMBOLS = {"MN", "MN ", "N", "E", "S", "W", "°"}

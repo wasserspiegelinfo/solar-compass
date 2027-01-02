@@ -26,6 +26,9 @@ struct EventUiData {
     QString reason;
     QString localTime;
     double azimuth = 0.0;
+    bool hasTime = false;
+    qint64 epochMs = 0;
+    RelativeReason relativeReason = RelativeReason::None;
 };
 
 struct WindowUiData {
@@ -41,6 +44,7 @@ struct WindowUiData {
     bool hasEnd = false;
     qint64 startEpochMs = 0;
     qint64 endEpochMs = 0;
+    RelativeReason relativeReason = RelativeReason::None;
 };
 
 struct DayUiData {
@@ -85,6 +89,7 @@ class SolarController : public QObject
     Q_PROPERTY(bool usesExplicitInstant READ usesExplicitInstant NOTIFY minuteChanged)
     Q_PROPERTY(qlonglong selectedEpochMs READ selectedEpochMs NOTIFY selectedEpochChanged)
     Q_PROPERTY(QVariantMap coverWindow READ coverWindow NOTIFY coverWindowChanged)
+    Q_PROPERTY(QVariantMap relativeStatus READ relativeStatus NOTIFY relativeStatusChanged)
     Q_PROPERTY(bool liveMode READ liveMode NOTIFY liveModeChanged)
     Q_PROPERTY(bool startupLocationRequired READ startupLocationRequired NOTIFY startupLocationRequiredChanged)
     Q_PROPERTY(QString startupErrorKind READ startupErrorKind NOTIFY startupErrorChanged)
@@ -105,7 +110,9 @@ class SolarController : public QObject
     Q_PROPERTY(QString sunsetReason READ sunsetReason NOTIFY dayChanged)
     Q_PROPERTY(bool solarNoonAvailable READ solarNoonAvailable NOTIFY dayChanged)
     Q_PROPERTY(QString solarNoonTime READ solarNoonTime NOTIFY dayChanged)
+    Q_PROPERTY(double solarNoonAzimuth READ solarNoonAzimuth NOTIFY dayChanged)
     Q_PROPERTY(QString solarNoonReason READ solarNoonReason NOTIFY dayChanged)
+    Q_PROPERTY(QVariantList scheduleEvents READ scheduleEvents NOTIFY dayChanged)
     Q_PROPERTY(QVariantList windows READ windows NOTIFY dayChanged)
     Q_PROPERTY(bool dayLoading READ dayLoading NOTIFY dayStateChanged)
     Q_PROPERTY(QString dayErrorKind READ dayErrorKind NOTIFY dayStateChanged)
@@ -161,6 +168,7 @@ public:
     bool usesExplicitInstant() const { return m_explicitInstantActive; }
     qlonglong selectedEpochMs() const { return static_cast<qlonglong>(m_selectedEpochMs); }
     QVariantMap coverWindow() const { return m_coverWindow; }
+    QVariantMap relativeStatus() const { return m_relativeStatus; }
     bool liveMode() const { return m_liveSession.live; }
     bool startupLocationRequired() const { return m_startup.required; }
     QString startupErrorKind() const { return m_startupErrorKind; }
@@ -181,7 +189,9 @@ public:
     QString sunsetReason() const { return m_sunset.reason; }
     bool solarNoonAvailable() const { return m_solarNoon.available; }
     QString solarNoonTime() const { return m_solarNoon.localTime; }
+    double solarNoonAzimuth() const { return m_solarNoon.azimuth; }
     QString solarNoonReason() const { return m_solarNoon.reason; }
+    QVariantList scheduleEvents() const { return m_scheduleEvents; }
     QVariantList windows() const { return m_windows; }
     bool dayLoading() const { return m_dayLoading; }
     QString dayErrorKind() const { return m_dayErrorKind; }
@@ -256,6 +266,7 @@ signals:
     void liveModeChanged();
     void selectedEpochChanged();
     void coverWindowChanged();
+    void relativeStatusChanged();
     void startupLocationRequiredChanged();
     void startupErrorChanged();
     void savedChanged();
@@ -309,7 +320,9 @@ private:
     void stopLiveTimer();
     void onLiveTimerTimeout();
     void applyDayData(const DayUiData &data);
+    void rebuildScheduleEvents();
     void refreshCoverWindow();
+    void refreshRelativeStatus();
     void clearSelectedEpoch();
     void clearSearchState();
 
@@ -341,6 +354,7 @@ private:
     bool m_hasSelectedEpoch = false;
     qint64 m_selectedEpochMs = 0;
     QVariantMap m_coverWindow;
+    QVariantMap m_relativeStatus;
 
     bool m_hasSun = false;
     double m_sunAzimuth = 0.0;
@@ -351,6 +365,8 @@ private:
     EventUiData m_solarNoon;
     QVector<WindowUiData> m_windowData;
     QVariantList m_windows;
+    QVariantList m_scheduleEvents;
+    bool m_dayDataReady = false;
     bool m_dayLoading = false;
     QString m_dayErrorKind;
     QString m_dayErrorDetail;

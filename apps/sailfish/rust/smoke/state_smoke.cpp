@@ -352,6 +352,251 @@ int main() {
     check(sel.found && sel.current && sel.id == "past",
           "negative pre-1970 epoch window is selectable");
 
+    // Relative solar status selection uses UTC instants, polar precedence, and
+    // nearest-minute durations with typed window/event identities.
+    const int64_t minute = 60000;
+    auto eventAt = [&](int64_t minuteValue) {
+        return RelativeEventInput{true, true, minuteValue * minute, RelativeReason::None};
+    };
+    auto unavailableEvent = [](RelativeReason reason) {
+        RelativeEventInput event;
+        event.reason = reason;
+        return event;
+    };
+    auto windowAt = [&](const char *id, int64_t startMinute, int64_t endMinute) {
+        RelativeWindowInput window;
+        window.id = id;
+        window.available = true;
+        window.hasStart = true;
+        window.hasEnd = true;
+        window.startEpochMs = startMinute * minute;
+        window.endEpochMs = endMinute * minute;
+        return window;
+    };
+    const RelativeEventInput missingEvent;
+    const std::vector<RelativeWindowInput> blueWindow = {
+        windowAt("morning_blue", 10, 20)};
+
+    RelativeStatusSelection relative = select_relative_status(
+        15 * minute, missingEvent, missingEvent, missingEvent, blueWindow);
+    check(relative.kind == RelativeStatusKind::Current
+              && relative.windowId == "morning_blue" && relative.hours == 0
+              && relative.minutes == 5 && !relative.lessThanMinute && !relative.justNow,
+          "relative status inside window reports remaining time until end");
+    relative = select_relative_status(10 * minute, missingEvent, missingEvent, missingEvent,
+                                      blueWindow);
+    check(relative.kind == RelativeStatusKind::Current
+              && relative.windowId == "morning_blue" && relative.minutes == 10,
+          "relative status at window start reports full remaining window duration");
+    relative = select_relative_status(20 * minute - 10000, missingEvent, missingEvent,
+                                      missingEvent, blueWindow);
+    check(relative.kind == RelativeStatusKind::Current && relative.lessThanMinute
+              && relative.minutes == 0,
+          "relative status just before window end uses less-than-a-minute flag");
+    relative = select_relative_status(20 * minute, missingEvent, missingEvent, missingEvent,
+                                      blueWindow);
+    check(relative.kind == RelativeStatusKind::Past
+              && relative.boundaryKind == RelativeBoundaryKind::WindowEnd
+              && relative.windowId == "morning_blue" && relative.justNow
+              && relative.hours == 0 && relative.minutes == 0,
+          "relative status at window end is just-ended, not current");
+    relative = select_relative_status(
+        20 * minute, missingEvent, missingEvent, missingEvent,
+        {windowAt("morning_blue", 10, 20), windowAt("morning_golden", 20, 30)});
+    check(relative.kind == RelativeStatusKind::Current
+              && relative.windowId == "morning_golden" && relative.minutes == 10,
+          "adjacent window start selects next window with remaining time");
+    relative = select_relative_status(0, missingEvent, missingEvent, missingEvent, blueWindow);
+    check(relative.kind == RelativeStatusKind::Upcoming
+              && relative.boundaryKind == RelativeBoundaryKind::WindowStart
+              && relative.windowId == "morning_blue" && relative.hours == 0
+              && relative.minutes == 10 && !relative.lessThanMinute && !relative.justNow,
+          "relative status before window selects upcoming window start");
+
+    relative = select_relative_status(0, eventAt(5), eventAt(25), eventAt(15), {});
+    check(relative.kind == RelativeStatusKind::Upcoming
+              && relative.boundaryKind == RelativeBoundaryKind::Sunrise
+              && relative.minutes == 5,
+          "relative status before sunrise selects sunrise");
+    relative = select_relative_status(6 * minute, eventAt(5), eventAt(25), eventAt(15), {});
+    check(relative.kind == RelativeStatusKind::Upcoming
+              && relative.boundaryKind == RelativeBoundaryKind::SolarNoon
+              && relative.minutes == 9,
+          "relative status includes solar noon as next event");
+    relative = select_relative_status(20 * minute, eventAt(5), eventAt(25), eventAt(15), {});
+    check(relative.kind == RelativeStatusKind::Upcoming
+              && relative.boundaryKind == RelativeBoundaryKind::Sunset
+              && relative.minutes == 5,
+          "relative status before sunset selects sunset");
+    relative = select_relative_status(25 * minute, eventAt(5), eventAt(25), eventAt(15), {});
+    check(relative.kind == RelativeStatusKind::Past
+              && relative.boundaryKind == RelativeBoundaryKind::Sunset && relative.justNow,
+          "relative status at final event instant is just-happened");
+    relative = select_relative_status(15 * minute, eventAt(5), eventAt(25), eventAt(15), {});
+    check(relative.kind == RelativeStatusKind::Past
+              && relative.boundaryKind == RelativeBoundaryKind::SolarNoon
+              && relative.justNow,
+          "relative status at exact noon is just-happened even with sunset pending");
+    relative = select_relative_status(5 * minute, eventAt(5), eventAt(25), eventAt(15), {});
+    check(relative.kind == RelativeStatusKind::Past
+              && relative.boundaryKind == RelativeBoundaryKind::Sunrise
+              && relative.justNow,
+          "relative status at exact sunrise is just-happened even with noon pending");
+
+    relative = select_relative_status(25 * minute, missingEvent, missingEvent, missingEvent,
+                                      blueWindow);
+    check(relative.kind == RelativeStatusKind::Past
+              && relative.boundaryKind == RelativeBoundaryKind::WindowEnd
+              && relative.windowId == "morning_blue" && relative.hours == 0
+              && relative.minutes == 5 && !relative.justNow,
+          "relative status after final window end reports elapsed minutes");
+
+    relative = select_relative_status(0, missingEvent, missingEvent, eventAt(45), {});
+    check(relative.minutes == 45 && relative.hours == 0, "duration uses minutes under one hour");
+    relative = select_relative_status(0, missingEvent, missingEvent, eventAt(135), {});
+    check(relative.hours == 2 && relative.minutes == 15,
+          "duration splits hours and minutes");
+    relative = select_relative_status(0, missingEvent, missingEvent, eventAt(60), {});
+    check(relative.hours == 1 && relative.minutes == 0,
+          "duration omits zero minutes");
+    relative = select_relative_status(10 * minute - 10000, missingEvent, missingEvent,
+                                      eventAt(10), {});
+    check(relative.kind == RelativeStatusKind::Upcoming && relative.lessThanMinute
+              && relative.hours == 0 && relative.minutes == 0,
+          "sub-minute difference uses less-than-a-minute flag");
+    relative = select_relative_status(10 * minute - 30000, missingEvent, missingEvent,
+                                      eventAt(10), {});
+    check(!relative.lessThanMinute && relative.minutes == 1,
+          "nearest-minute rounding rounds 30 seconds up to one minute");
+
+    relative = select_relative_status(
+        0, eventAt(10), missingEvent, missingEvent,
+        {windowAt("morning_blue", 10, 20)});
+    check(relative.kind == RelativeStatusKind::Upcoming
+              && relative.boundaryKind == RelativeBoundaryKind::WindowStart,
+          "upcoming tie prefers window start over event");
+    relative = select_relative_status(
+        30 * minute, eventAt(20), missingEvent, missingEvent,
+        {windowAt("morning_blue", 10, 20)});
+    check(relative.kind == RelativeStatusKind::Past
+              && relative.boundaryKind == RelativeBoundaryKind::WindowEnd,
+          "past tie prefers window end over event");
+
+    RelativeWindowInput invalidWindow = windowAt("broken", 10, 10);
+    relative = select_relative_status(15 * minute, missingEvent, missingEvent, missingEvent,
+                                      {invalidWindow});
+    check(relative.kind == RelativeStatusKind::Unavailable
+              && relative.reason == RelativeUnavailableReason::NoEvents,
+          "invalid zero-length window is skipped");
+    RelativeWindowInput disabledWindow = windowAt("disabled", 10, 20);
+    disabledWindow.available = false;
+    relative = select_relative_status(15 * minute, missingEvent, missingEvent, missingEvent,
+                                      {disabledWindow});
+    check(relative.kind == RelativeStatusKind::Unavailable
+              && relative.reason == RelativeUnavailableReason::NoEvents,
+          "unavailable window is skipped");
+    RelativeWindowInput missingStart = windowAt("missing", 10, 20);
+    missingStart.hasStart = false;
+    relative = select_relative_status(15 * minute, missingEvent, missingEvent, missingEvent,
+                                      {missingStart});
+    check(relative.kind == RelativeStatusKind::Unavailable
+              && relative.reason == RelativeUnavailableReason::NoEvents,
+          "window without start boundary is skipped");
+
+    relative = select_relative_status(-10 * minute, missingEvent, missingEvent,
+                                      eventAt(-1), {});
+    check(relative.kind == RelativeStatusKind::Upcoming && relative.minutes == 9,
+          "pre-1970 epochs compute relative status");
+    relative = select_relative_status(-15 * minute, missingEvent, missingEvent, missingEvent,
+                                      {windowAt("past", -20, -10)});
+    check(relative.kind == RelativeStatusKind::Current && relative.windowId == "past"
+              && relative.minutes == 5,
+          "pre-1970 window is current with remaining time");
+
+    RelativeWindowInput springWindow;
+    springWindow.id = "morning_blue";
+    springWindow.available = true;
+    springWindow.hasStart = true;
+    springWindow.hasEnd = true;
+    springWindow.startEpochMs = springStart;
+    springWindow.endEpochMs = springEnd;
+    relative = select_relative_status(springStart - minute, missingEvent, missingEvent,
+                                      missingEvent, {springWindow});
+    check(relative.kind == RelativeStatusKind::Upcoming && relative.minutes == 1,
+          "DST gap instant uses UTC epoch difference");
+    relative = select_relative_status(springEnd - minute, missingEvent, missingEvent,
+                                      missingEvent, {springWindow});
+    check(relative.kind == RelativeStatusKind::Current && relative.minutes == 1,
+          "DST gap window end boundary gives remaining UTC time");
+    RelativeWindowInput fallWindow;
+    fallWindow.id = "evening_golden";
+    fallWindow.available = true;
+    fallWindow.hasStart = true;
+    fallWindow.hasEnd = true;
+    fallWindow.startEpochMs = fallStart;
+    fallWindow.endEpochMs = fallEnd;
+    relative = select_relative_status(fallStart + minute, missingEvent, missingEvent,
+                                      missingEvent, {fallWindow});
+    check(relative.kind == RelativeStatusKind::Current && relative.minutes == 59,
+          "DST overlap instant stays inside current window with remaining time");
+
+    relative = select_relative_status(
+        0, unavailableEvent(RelativeReason::AlwaysAbove),
+        unavailableEvent(RelativeReason::AlwaysAbove), eventAt(720), {});
+    check(relative.kind == RelativeStatusKind::Unavailable
+              && relative.reason == RelativeUnavailableReason::PolarDay,
+          "polar day overrides available solar noon");
+    relative = select_relative_status(
+        0, unavailableEvent(RelativeReason::AlwaysBelow),
+        unavailableEvent(RelativeReason::AlwaysBelow), eventAt(720), {});
+    check(relative.kind == RelativeStatusKind::Unavailable
+              && relative.reason == RelativeUnavailableReason::PolarNight,
+          "polar night overrides available solar noon");
+    relative = select_relative_status(
+        0, unavailableEvent(RelativeReason::AlwaysBelow),
+        unavailableEvent(RelativeReason::AlwaysBelow), eventAt(720), blueWindow);
+    check(relative.kind == RelativeStatusKind::Upcoming
+              && relative.boundaryKind == RelativeBoundaryKind::WindowStart
+              && relative.minutes == 10,
+          "polar twilight with available window keeps normal selection");
+
+    RelativeWindowInput crossingWindow;
+    crossingWindow.id = "evening_blue";
+    crossingWindow.reason = RelativeReason::CrossesMidnight;
+    relative = select_relative_status(
+        0, unavailableEvent(RelativeReason::NotCrossed),
+        unavailableEvent(RelativeReason::NotCrossed),
+        unavailableEvent(RelativeReason::NoDailyExtremum), {crossingWindow});
+    check(relative.kind == RelativeStatusKind::Unavailable
+              && relative.reason == RelativeUnavailableReason::CrossesMidnight,
+          "midnight-crossing-only schedule reports crosses-midnight unavailable reason");
+    relative = select_relative_status(
+        0, unavailableEvent(RelativeReason::NotCrossed),
+        unavailableEvent(RelativeReason::NotCrossed),
+        unavailableEvent(RelativeReason::NoDailyExtremum), {});
+    check(relative.kind == RelativeStatusKind::Unavailable
+              && relative.reason == RelativeUnavailableReason::NoEvents,
+          "empty schedule reports no-events unavailable reason");
+
+    // Primary schedule rows sort by resolved UTC instants; untimed rows remain canonical.
+    const std::vector<ScheduleEventOrderInput> timezoneOrder = {
+        {true, 79200000LL, 0},
+        {true, 14400000LL, 1},
+        {true, 36000000LL, 2},
+    };
+    const std::vector<std::size_t> ordered = order_schedule_events(timezoneOrder);
+    check(ordered.size() == 3 && ordered[0] == 1 && ordered[1] == 2 && ordered[2] == 0,
+          "schedule events sort noon, sunset, sunrise for UTC+8 location");
+    const std::vector<ScheduleEventOrderInput> polarOrder = {
+        {false, 0, 0},
+        {true, 43200000LL, 1},
+        {false, 0, 2},
+    };
+    const std::vector<std::size_t> polarOrdered = order_schedule_events(polarOrder);
+    check(polarOrdered.size() == 3 && polarOrdered[0] == 1 && polarOrdered[1] == 0
+              && polarOrdered[2] == 2,
+          "timed schedule row precedes untimed rows in canonical order");
+
     // Compass declination refresh policy and explicit page-orientation conversion.
     check(std::fabs(normalize_azimuth_deg(-10.0) - 350.0) < 1e-9,
           "azimuth normalization wraps negative angles");

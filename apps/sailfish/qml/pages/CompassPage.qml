@@ -206,6 +206,14 @@ Page {
                 azimuth: appController.sunAzimuth
                 elevation: appController.sunElevation
                 belowHorizon: appController.sunBelowHorizon
+                sunriseAvailable: appController.sunriseAvailable
+                sunriseAzimuth: appController.sunriseAzimuth
+                sunriseReason: appController.sunriseReason
+                sunsetAvailable: appController.sunsetAvailable
+                sunsetAzimuth: appController.sunsetAzimuth
+                sunsetReason: appController.sunsetReason
+                solarNoonAvailable: appController.solarNoonAvailable
+                solarNoonAzimuth: appController.solarNoonAzimuth
                 windows: appController.windows
                 hasDeclination: appController.hasDeclination
                 declinationDeg: appController.magneticDeclinationDeg
@@ -229,54 +237,45 @@ Page {
                 }
             }
 
-            Column {
-                width: parent.width
-                spacing: Theme.paddingSmall / 2
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Theme.paddingMedium
 
                 Row {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: Theme.paddingMedium
+                    spacing: Theme.paddingSmall / 2
 
-                    Row {
-                        spacing: Theme.paddingSmall / 2
-
-                        Label {
-                            text: indicatorGlyph(appController.compassSensorState)
-                            color: indicatorColor(appController.compassSensorState)
-                            font.pixelSize: Theme.fontSizeSmall
-                        }
-
-                        Label {
-                            text: qsTr("Sensor")
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.secondaryColor
-                            Accessible.name: sensorAccessible(appController.compassSensorState, appController.compassSensorReason)
-                        }
+                    Label {
+                        text: indicatorGlyph(appController.compassSensorState)
+                        color: indicatorColor(appController.compassSensorState)
+                        font.pixelSize: Theme.fontSizeSmall
                     }
 
-                    Row {
-                        spacing: Theme.paddingSmall / 2
+                    Label {
+                        text: qsTr("Sensor")
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: Theme.secondaryColor
+                        Accessible.name: sensorAccessible(appController.compassSensorState, appController.compassSensorReason)
+                    }
+                }
 
-                        Label {
-                            text: indicatorGlyph(appController.compassCalibrationState)
-                            color: indicatorColor(appController.compassCalibrationState)
-                            font.pixelSize: Theme.fontSizeSmall
-                        }
+                Row {
+                    spacing: Theme.paddingSmall / 2
 
-                        Label {
-                            text: qsTr("Calibration")
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.secondaryColor
-                            Accessible.name: calibrationAccessible(appController.compassCalibrationState)
-                        }
+                    Label {
+                        text: indicatorGlyph(appController.compassCalibrationState)
+                        color: indicatorColor(appController.compassCalibrationState)
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+
+                    Label {
+                        text: qsTr("Calibration")
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: Theme.secondaryColor
+                        Accessible.name: calibrationAccessible(appController.compassCalibrationState)
                     }
                 }
 
                 Label {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.Wrap
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: appController.declinationCaution ? Theme.highlightColor : Theme.secondaryColor
                     text: declinationText()
@@ -288,49 +287,66 @@ Page {
                 width: parent.width
                 spacing: 0
 
-                Label {
+                Row {
+                    id: timeRow
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: appController.timeText
-                    font.pixelSize: Theme.fontSizeHuge
-                    color: Theme.primaryColor
+                    spacing: Theme.paddingSmall
+
+                    Label {
+                        id: timeLabel
+                        text: appController.timeText
+                        font.pixelSize: Theme.fontSizeHuge
+                        color: Theme.primaryColor
+                    }
+
+                    Item {
+                        visible: appController.liveMode
+                        width: liveRow.width
+                        height: timeLabel.height
+
+                        Row {
+                            id: liveRow
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: Theme.paddingSmall / 2
+
+                            Rectangle {
+                                width: Theme.paddingSmall / 2
+                                height: width
+                                radius: width / 2
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: Theme.highlightColor
+                            }
+
+                            Label {
+                                id: liveText
+                                text: qsTr("Live")
+                                font.pixelSize: Theme.fontSizeSmall
+                                color: Theme.highlightColor
+                                Accessible.name: qsTr("Live mode active")
+                            }
+                        }
+                    }
                 }
 
-                Item {
-                    id: liveControl
-                    width: parent.width
-                    height: appController.liveMode ? liveRow.height : resetButton.height
+                Button {
+                    id: resetButton
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: !appController.liveMode
+                    text: qsTr("Reset to Now")
+                    Accessible.name: qsTr("Reset to Now")
+                    onClicked: appController.resetToNow()
+                }
 
-                    Row {
-                        id: liveRow
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        visible: appController.liveMode
-                        spacing: Theme.paddingSmall / 2
-
-                        Rectangle {
-                            width: Theme.paddingSmall / 2
-                            height: width
-                            radius: width / 2
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: Theme.highlightColor
-                        }
-
-                        Label {
-                            id: liveText
-                            text: qsTr("Live")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.highlightColor
-                            Accessible.name: qsTr("Live mode active")
-                        }
-                    }
-
-                    Button {
-                        id: resetButton
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        visible: !appController.liveMode
-                        text: qsTr("Reset to Now")
-                        Accessible.name: qsTr("Reset to Now")
-                        onClicked: appController.resetToNow()
-                    }
+                Label {
+                    id: relativeStatusLabel
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.highlightColor
+                    text: labels.relativeStatusText(appController.relativeStatus)
+                    Accessible.name: text
                 }
 
                 Slider {
@@ -410,95 +426,49 @@ Page {
                 width: parent.width
                 spacing: Theme.paddingSmall
 
-                // Primary solar event rows: label left, time + azimuth right on one line.
-                Item {
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    height: Math.max(sunriseLabel.height, sunriseValue.height)
+                // Primary solar event rows: icon + label left, time + azimuth right on one line.
+                Repeater {
+                    model: appController.scheduleEvents
+                    delegate: Item {
+                        x: Theme.horizontalPageMargin
+                        width: contentColumn.width - 2 * Theme.horizontalPageMargin
+                        height: Math.max(eventIcon.height,
+                                         Math.max(eventLabel.height, eventValue.height))
 
-                    Label {
-                        id: sunriseLabel
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryColor
-                        text: qsTr("Sunrise")
-                    }
+                        ScheduleIcon {
+                            id: eventIcon
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            kind: modelData.kind
+                            color: Theme.secondaryColor
+                            width: Theme.iconSizeSmall
+                            height: Theme.iconSizeSmall
+                        }
 
-                    Label {
-                        id: sunriseValue
-                        anchors.right: parent.right
-                        anchors.left: sunriseLabel.right
-                        anchors.leftMargin: Theme.paddingMedium
-                        anchors.verticalCenter: parent.verticalCenter
-                        horizontalAlignment: Text.AlignRight
-                        wrapMode: Text.Wrap
-                        font.pixelSize: appController.sunriseAvailable ? Theme.fontSizeMedium : Theme.fontSizeSmall
-                        color: appController.sunriseAvailable ? Theme.primaryColor : Theme.secondaryColor
-                        text: appController.sunriseAvailable
-                            ? appController.sunriseTime + " · " + appController.formatDegrees(appController.sunriseAzimuth)
-                            : labels.availabilityReason(appController.sunriseReason)
-                    }
-                }
+                        Label {
+                            id: eventLabel
+                            anchors.left: eventIcon.right
+                            anchors.leftMargin: Theme.paddingSmall
+                            anchors.verticalCenter: parent.verticalCenter
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.secondaryColor
+                            text: labels.relativeEventTitle(modelData.kind)
+                        }
 
-                Item {
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    height: Math.max(sunsetLabel.height, sunsetValue.height)
-
-                    Label {
-                        id: sunsetLabel
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryColor
-                        text: qsTr("Sunset")
-                    }
-
-                    Label {
-                        id: sunsetValue
-                        anchors.right: parent.right
-                        anchors.left: sunsetLabel.right
-                        anchors.leftMargin: Theme.paddingMedium
-                        anchors.verticalCenter: parent.verticalCenter
-                        horizontalAlignment: Text.AlignRight
-                        wrapMode: Text.Wrap
-                        font.pixelSize: appController.sunsetAvailable ? Theme.fontSizeMedium : Theme.fontSizeSmall
-                        color: appController.sunsetAvailable ? Theme.primaryColor : Theme.secondaryColor
-                        text: appController.sunsetAvailable
-                            ? appController.sunsetTime + " · " + appController.formatDegrees(appController.sunsetAzimuth)
-                            : labels.availabilityReason(appController.sunsetReason)
-                    }
-                }
-
-                Item {
-                    visible: appController.solarNoonAvailable || appController.solarNoonReason !== ""
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    height: Math.max(noonLabel.height, noonValue.height)
-
-                    Label {
-                        id: noonLabel
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryColor
-                        text: qsTr("Solar noon")
-                    }
-
-                    Label {
-                        id: noonValue
-                        anchors.right: parent.right
-                        anchors.left: noonLabel.right
-                        anchors.leftMargin: Theme.paddingMedium
-                        anchors.verticalCenter: parent.verticalCenter
-                        horizontalAlignment: Text.AlignRight
-                        wrapMode: Text.Wrap
-                        font.pixelSize: appController.solarNoonAvailable ? Theme.fontSizeMedium : Theme.fontSizeSmall
-                        color: appController.solarNoonAvailable ? Theme.primaryColor : Theme.secondaryColor
-                        text: appController.solarNoonAvailable
-                            ? appController.solarNoonTime
-                            : labels.availabilityReason(appController.solarNoonReason)
+                        Label {
+                            id: eventValue
+                            anchors.right: parent.right
+                            anchors.left: eventLabel.right
+                            anchors.leftMargin: Theme.paddingMedium
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignRight
+                            wrapMode: Text.Wrap
+                            font.pixelSize: modelData.available ? Theme.fontSizeMedium : Theme.fontSizeSmall
+                            color: modelData.available ? Theme.primaryColor : Theme.secondaryColor
+                            text: modelData.available
+                                ? modelData.time + " · " + appController.formatDegrees(modelData.azimuth)
+                                : labels.availabilityReason(modelData.reason)
+                        }
                     }
                 }
 
@@ -529,13 +499,14 @@ Page {
                                 radius: width / 2
                                 color: labels.windowColor(modelData.id)
                                 anchors.left: parent.left
+                                anchors.leftMargin: (Theme.iconSizeSmall - width) / 2
                                 anchors.verticalCenter: parent.verticalCenter
                             }
 
                             Label {
                                 id: winTitle
-                                anchors.left: winSwatch.right
-                                anchors.leftMargin: Theme.paddingSmall
+                                anchors.left: parent.left
+                                anchors.leftMargin: Theme.iconSizeSmall + Theme.paddingSmall
                                 anchors.right: winTime.left
                                 anchors.rightMargin: Theme.paddingSmall
                                 anchors.verticalCenter: parent.verticalCenter
@@ -559,7 +530,7 @@ Page {
                         }
 
                         Label {
-                            x: winSwatch.width + Theme.paddingSmall
+                            x: Theme.iconSizeSmall + Theme.paddingSmall
                             width: parent.width - x
                             horizontalAlignment: modelData.available ? Text.AlignRight : Text.AlignLeft
                             wrapMode: Text.Wrap

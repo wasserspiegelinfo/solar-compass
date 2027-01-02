@@ -497,7 +497,7 @@ pub fn compute_day(location: &Location, date: NaiveDate) -> CoreResult<DaySnapsh
                         instant_utc_ms: Some(t),
                         local_datetime: Some(boundary.local_datetime),
                         offset_seconds: Some(boundary.offset_seconds),
-                        azimuth_deg: None,
+                        azimuth_deg: Some(boundary.azimuth_deg),
                     },
                     Some(t),
                 )

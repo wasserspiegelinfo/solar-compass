@@ -20,6 +20,7 @@ DISTFILES += qml/harbour-solarcompass.qml \
     qml/pages/LocationsPage.qml \
     qml/pages/StartupLocationPage.qml \
     qml/components/CompassDial.qml \
+    qml/components/ScheduleIcon.qml \
     qml/components/SolarText.qml \
     rpm/harbour-solarcompass.changes.in \
     rpm/harbour-solarcompass.changes.run.in \

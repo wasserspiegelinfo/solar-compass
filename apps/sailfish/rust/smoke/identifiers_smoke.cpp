@@ -129,6 +129,89 @@ int main() {
                   "weak_field_caution"),
           "warning weak_field_caution");
 
+    check(tokenIs(solarids::relativeStatusKindToken(RelativeStatusKind::Loading), "loading"),
+          "relative status loading");
+    check(tokenIs(solarids::relativeStatusKindToken(RelativeStatusKind::Current), "current"),
+          "relative status current");
+    check(tokenIs(solarids::relativeStatusKindToken(RelativeStatusKind::Upcoming), "upcoming"),
+          "relative status upcoming");
+    check(tokenIs(solarids::relativeStatusKindToken(RelativeStatusKind::Past), "past"),
+          "relative status past");
+    check(tokenIs(solarids::relativeStatusKindToken(RelativeStatusKind::Unavailable),
+                  "unavailable"),
+          "relative status unavailable");
+
+    check(tokenIs(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::Sunrise), "sunrise"),
+          "boundary sunrise");
+    check(tokenIs(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::Sunset), "sunset"),
+          "boundary sunset");
+    check(tokenIs(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::SolarNoon),
+                  "solar_noon"),
+          "boundary solar_noon");
+    check(tokenIs(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::WindowStart),
+                  "window_start"),
+          "boundary window_start");
+    check(tokenIs(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::WindowEnd),
+                  "window_end"),
+          "boundary window_end");
+
+    check(tokenIs(solarids::relativeUnavailableReasonToken(RelativeUnavailableReason::None), ""),
+          "status reason none");
+    check(tokenIs(solarids::relativeUnavailableReasonToken(RelativeUnavailableReason::PolarDay),
+                  "polar_day"),
+          "status reason polar_day");
+    check(tokenIs(solarids::relativeUnavailableReasonToken(RelativeUnavailableReason::PolarNight),
+                  "polar_night"),
+          "status reason polar_night");
+    check(tokenIs(solarids::relativeUnavailableReasonToken(
+                      RelativeUnavailableReason::CrossesMidnight),
+                  "crosses_midnight"),
+          "status reason crosses_midnight");
+    check(tokenIs(solarids::relativeUnavailableReasonToken(RelativeUnavailableReason::NoEvents),
+                  "no_events"),
+          "status reason no_events");
+    check(tokenIs(solarids::relativeUnavailableReasonToken(
+                      RelativeUnavailableReason::SkippedDate),
+                  "skipped_date"),
+          "status reason skipped_date");
+    check(tokenIs(solarids::relativeUnavailableReasonToken(
+                      RelativeUnavailableReason::ScheduleError),
+                  "schedule_error"),
+          "status reason schedule_error");
+
+    check(solarids::relativeReasonFromAvailability(AvailabilityReason::AlwaysAbove)
+              == RelativeReason::AlwaysAbove,
+          "availability always_above maps");
+    check(solarids::relativeReasonFromAvailability(AvailabilityReason::AlwaysBelow)
+              == RelativeReason::AlwaysBelow,
+          "availability always_below maps");
+    check(solarids::relativeReasonFromAvailability(AvailabilityReason::NotCrossed)
+              == RelativeReason::NotCrossed,
+          "availability not_crossed maps");
+    check(solarids::relativeReasonFromAvailability(AvailabilityReason::Tangent)
+              == RelativeReason::Tangent,
+          "availability tangent maps");
+    check(solarids::relativeReasonFromAvailability(AvailabilityReason::CrossesMidnight)
+              == RelativeReason::CrossesMidnight,
+          "availability crosses_midnight maps");
+    check(solarids::relativeReasonFromAvailability(AvailabilityReason::NoDailyExtremum)
+              == RelativeReason::NoDailyExtremum,
+          "availability no_daily_extremum maps");
+
+    check(std::strcmp(solarids::kFieldKind, "kind") == 0, "field kind");
+    check(std::strcmp(solarids::kFieldBoundaryKind, "boundaryKind") == 0,
+          "field boundaryKind");
+    check(std::strcmp(solarids::kFieldWindowId, "windowId") == 0, "field windowId");
+    check(std::strcmp(solarids::kFieldHours, "hours") == 0, "field hours");
+    check(std::strcmp(solarids::kFieldMinutes, "minutes") == 0, "field minutes");
+    check(std::strcmp(solarids::kFieldLessThanMinute, "lessThanMinute") == 0,
+          "field lessThanMinute");
+    check(std::strcmp(solarids::kFieldJustNow, "justNow") == 0, "field justNow");
+    check(std::strcmp(solarids::kFieldTime, "time") == 0, "field time");
+    check(std::strcmp(solarids::kFieldAzimuth, "azimuth") == 0, "field azimuth");
+    check(std::strcmp(solarids::kFieldEpochMs, "epochMs") == 0, "field epochMs");
+    check(std::strcmp(solarids::kFieldHasTime, "hasTime") == 0, "field hasTime");
+
     check(std::strcmp(solarids::kCurrentLocationName, "Current location") == 0,
           "stored current-location name");
     check(std::strcmp(solarids::kSettingsActiveName, "active/name") == 0,
@@ -168,6 +251,16 @@ int main() {
           "icon edit");
     check(std::strcmp(solarids::kWindowMorningBlueColor, "#3fa9d6") == 0,
           "window color morning blue");
+    check(std::strcmp(solarids::kDialDaySkyInnerColor, "rgba(255,244,196,0.12)") == 0,
+          "dial day sky inner color");
+    check(std::strcmp(solarids::kDialDaySkyOuterColor, "rgba(255,190,55,0.62)") == 0,
+          "dial day sky outer color");
+    check(std::strcmp(solarids::kDialNightSkyInnerColor, "rgba(18,30,58,0.58)") == 0,
+          "dial night sky inner color");
+    check(std::strcmp(solarids::kDialNightSkyOuterColor, "rgba(4,8,18,0.66)") == 0,
+          "dial night sky outer color");
+    check(std::strcmp(solarids::kDialStarColor, "rgba(255,250,225,0.85)") == 0,
+          "dial star color");
     check(std::strcmp(solarids::kGpsPermissionDenied, "permission_denied") == 0,
           "gps permission_denied");
 

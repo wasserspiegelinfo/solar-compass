@@ -33,11 +33,15 @@ The app SHALL select the status using the selected location’s resolved UTC ins
 - **THEN** the status selects the earliest such boundary, skipping unavailable or zero-length windows and including solar noon when it is next
 
 ### Requirement: Current-window wording
-While the selected instant is inside an available window, the status SHALL show the localized morning/evening window name alone, without a “Now:” prefix, in both live and scrubbed modes. No window-end countdown is shown while the window is active.
+While the selected instant is inside an available window, the status SHALL show the localized morning/evening window name and the remaining time until the window ends, without a “Now:” prefix, in both live and scrubbed modes.
 
 #### Scenario: Current window in live and scrubbed modes
-- **WHEN** the selected instant is inside an available golden-hour window
-- **THEN** the status shows “Morning golden hour” or “Evening golden hour” in the active locale, with no prefix or end countdown
+- **WHEN** the selected instant is inside an available golden-hour window with 25 minutes remaining
+- **THEN** the status shows “Evening golden hour ends in 25 minutes” in the active locale, with no prefix
+
+#### Scenario: Current window less than a minute remaining
+- **WHEN** the selected instant is inside an available window with less than one rounded minute remaining
+- **THEN** the status shows the window name followed by “ends in less than a minute” without displaying “0 minutes”
 
 ### Requirement: Upcoming boundary wording
 For an upcoming boundary the status SHALL name the event or window start and remaining duration, distinguishing a window start (“<window> in <duration>”) and an event (“<event> in <duration>”).

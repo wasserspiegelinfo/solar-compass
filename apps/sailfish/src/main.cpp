@@ -146,6 +146,61 @@ QVariantMap buildAppConstants() {
         QStringLiteral("corruptSavedData"),
         token(solarids::errorDetailToken(ErrorDetail::CorruptSavedData)));
 
+    QVariantMap relativeStatusKind;
+    relativeStatusKind.insert(
+        QStringLiteral("loading"),
+        token(solarids::relativeStatusKindToken(RelativeStatusKind::Loading)));
+    relativeStatusKind.insert(
+        QStringLiteral("current"),
+        token(solarids::relativeStatusKindToken(RelativeStatusKind::Current)));
+    relativeStatusKind.insert(
+        QStringLiteral("upcoming"),
+        token(solarids::relativeStatusKindToken(RelativeStatusKind::Upcoming)));
+    relativeStatusKind.insert(
+        QStringLiteral("past"), token(solarids::relativeStatusKindToken(RelativeStatusKind::Past)));
+    relativeStatusKind.insert(
+        QStringLiteral("unavailable"),
+        token(solarids::relativeStatusKindToken(RelativeStatusKind::Unavailable)));
+
+    QVariantMap boundaryKind;
+    boundaryKind.insert(
+        QStringLiteral("sunrise"),
+        token(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::Sunrise)));
+    boundaryKind.insert(
+        QStringLiteral("sunset"),
+        token(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::Sunset)));
+    boundaryKind.insert(
+        QStringLiteral("solarNoon"),
+        token(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::SolarNoon)));
+    boundaryKind.insert(
+        QStringLiteral("windowStart"),
+        token(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::WindowStart)));
+    boundaryKind.insert(
+        QStringLiteral("windowEnd"),
+        token(solarids::relativeBoundaryKindToken(RelativeBoundaryKind::WindowEnd)));
+
+    QVariantMap statusReason;
+    statusReason.insert(
+        QStringLiteral("polarDay"),
+        token(solarids::relativeUnavailableReasonToken(RelativeUnavailableReason::PolarDay)));
+    statusReason.insert(
+        QStringLiteral("polarNight"),
+        token(solarids::relativeUnavailableReasonToken(RelativeUnavailableReason::PolarNight)));
+    statusReason.insert(
+        QStringLiteral("crossesMidnight"),
+        token(solarids::relativeUnavailableReasonToken(
+            RelativeUnavailableReason::CrossesMidnight)));
+    statusReason.insert(
+        QStringLiteral("noEvents"),
+        token(solarids::relativeUnavailableReasonToken(RelativeUnavailableReason::NoEvents)));
+    statusReason.insert(
+        QStringLiteral("skippedDate"),
+        token(solarids::relativeUnavailableReasonToken(RelativeUnavailableReason::SkippedDate)));
+    statusReason.insert(
+        QStringLiteral("scheduleError"),
+        token(solarids::relativeUnavailableReasonToken(
+            RelativeUnavailableReason::ScheduleError)));
+
     QVariantMap gpsError;
     gpsError.insert(QStringLiteral("permissionDenied"), token(solarids::kGpsPermissionDenied));
     gpsError.insert(QStringLiteral("timeout"), token(solarids::kGpsTimeout));
@@ -176,6 +231,15 @@ QVariantMap buildAppConstants() {
     colors.insert(QStringLiteral("compassNeedle"), token(solarids::kCompassNeedleColor));
     colors.insert(QStringLiteral("sun"), token(solarids::kSunColor));
     colors.insert(QStringLiteral("dialHalo"), token(solarids::kDialHaloColor));
+    colors.insert(QStringLiteral("dialDaySkyInner"),
+                  token(solarids::kDialDaySkyInnerColor));
+    colors.insert(QStringLiteral("dialDaySkyOuter"),
+                  token(solarids::kDialDaySkyOuterColor));
+    colors.insert(QStringLiteral("dialNightSkyInner"),
+                  token(solarids::kDialNightSkyInnerColor));
+    colors.insert(QStringLiteral("dialNightSkyOuter"),
+                  token(solarids::kDialNightSkyOuterColor));
+    colors.insert(QStringLiteral("dialStar"), token(solarids::kDialStarColor));
 
     QVariantMap constants;
     constants.insert(QStringLiteral("currentLocationName"),
@@ -189,6 +253,9 @@ QVariantMap buildAppConstants() {
     constants.insert(QStringLiteral("warning"), warning);
     constants.insert(QStringLiteral("errorKind"), errorKind);
     constants.insert(QStringLiteral("errorDetail"), errorDetail);
+    constants.insert(QStringLiteral("relativeStatusKind"), relativeStatusKind);
+    constants.insert(QStringLiteral("boundaryKind"), boundaryKind);
+    constants.insert(QStringLiteral("statusReason"), statusReason);
     constants.insert(QStringLiteral("gpsError"), gpsError);
     constants.insert(QStringLiteral("icon"), icon);
     constants.insert(QStringLiteral("colors"), colors);
