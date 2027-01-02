@@ -6,10 +6,10 @@ Issue #10 notes that the Sailfish views still contain domain math and display ru
 
 ## What Changes
 
-- Add a platform-neutral dial geometry API in `solar-core` for the day/night sky arc, light-window wedges, signed shortest sweeps, normalized sun/declination bearings, and day-arc membership; expose typed DTOs through the Sailfish FFI so QML performs only Canvas drawing, polar-to-pixel math, layout, colors, and localized labels.
+- Add a platform-neutral dial geometry API in `solar-core` for the day/night sky arc, light-window wedges, signed shortest sweeps, typed day-arc membership, and independently updated normalized sun/declination marker bearings; expose typed DTOs through the Sailfish FFI so QML performs only Canvas drawing, polar-to-pixel math, layout, colors, and localized labels.
 - Add platform-neutral formatting rules to `solar-core`: degree rounding/sign rules, coordinate precision, local time-of-day parts, UTC-offset text, declination near-zero/direction classification, and needle heading normalization. Locale-dependent separators, 12h/24h clock rendering, and short dates remain in the platform adapter via `QLocale`.
 - Move relative-status selection and schedule-event ordering from `apps/sailfish/src/solarstate.*` into `solar-core` behind typed FFI DTOs, preserving existing behavior and QML localized text composition/plurals.
-- Make canonical token strings for core-owned enums single-source in Rust so C++/QML constants cannot drift from a second hand-written table; keep localized strings in QML translations and keep Sailfish-only compass sensor/trust logic in the app.
+- Make canonical token strings for core-owned enums single-source in Rust so C++/QML constants—and the resulting QML `appConstants` token map—cannot drift from a second hand-written table; keep localized strings in QML translations and keep Sailfish-only compass sensor/trust logic in the app.
 - Update `solar-dial-presentation`, `relative-event-status`, and `cross-layer-identifiers` specs/design docs and add tests/checks that keep normalization, sweeps, duration decomposition, and display rounding out of QML.
 - Out of scope: moving Sailfish-only sensor trust, live-session, startup, cover-window, settings, or navigation state into core; changing user-facing wording, layout, permissions, persistence keys, or platform locale behavior; Android/iOS implementations.
 
