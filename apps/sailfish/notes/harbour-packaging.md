@@ -435,6 +435,16 @@ launch path, so trace uses flushed `stderr`.
   selecting 2011-12-30 via the date picker showed `This date does not exist in
   the selected time zone.` All device clock/settings changes were restored
   afterwards (original active location and current time).
-- DST overlap/gap instant selection and the midnight-crossing-only unavailable
-  reason are covered by `state_smoke`; a DST-transition date and a synthetic
-  crosses-midnight-only schedule were not separately recreated on device.
+- DST checks on the installed app: spring-forward 2026-03-29 at 03:10 CEST showed
+  `Morning blue hour in 3 hours 28 minutes`; scrubbing to 02:29 showed the
+  gap notice resolving to `03:00 AM (UTC+02:00)` and status `in 3 hours 38
+  minutes` (10 minutes later selected instant). Fall-back 2026-10-25 showed
+  `2:30 AM` for both occurrences: first occurrence `UTC+02:00` had
+  `Morning blue hour in 5 hours`, second occurrence `UTC+01:00` had
+  `Morning blue hour in 4 hours`, confirming UTC-instant countdown changes
+  despite identical wall time. Device clock was restored afterward.
+- The `noEvents`/crosses-midnight-only unavailable wording is not reachable from
+  real core day data on device (poles classify as polar day/night; other days
+  have solar noon or an available event/window), so that synthetic reason is
+  covered by `state_smoke`; device unavailable states were verified via polar
+  day/night and skipped-date messages.
