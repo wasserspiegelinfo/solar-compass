@@ -57,3 +57,4 @@
 - Archive the change after implementation and device acceptance pass.
 - Verify the archived main specs include `live-magnetic-compass`, `solar-dial-presentation`, and the updated `about-page`.
 - If a package release bump is later desired, update the `about-page` identity/changelog requirements, RPM spec, and About page together during release upkeep.
+- Follow-up OpenSpec change (out of scope for this change): add a compass calibration help/re-calibration page reachable from the main compass status/menu, with concise figure-8/movement guidance and a small illustrative image, live local sensor diagnostics (sensor availability, calibration score/level, tilt/heading status; never persisted or logged), and localized German strings/accessibility; no new permissions or network access.
