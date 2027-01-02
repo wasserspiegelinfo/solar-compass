@@ -968,17 +968,9 @@ int SolarController::screenOrientationDegrees() const {
     if (!screen) {
         return 0;
     }
-    switch (screen->orientation()) {
-    case Qt::LandscapeOrientation:
-        return 90;
-    case Qt::InvertedPortraitOrientation:
-        return 180;
-    case Qt::InvertedLandscapeOrientation:
-        return 270;
-    case Qt::PortraitOrientation:
-    default:
-        return 0;
-    }
+    const int angle =
+        screen->angleBetween(screen->nativeOrientation(), screen->orientation());
+    return (360 - angle) % 360;
 }
 
 void SolarController::updateCompassActiveState() {
