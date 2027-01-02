@@ -29,7 +29,7 @@ All user-visible errors, warnings, availability reasons, and status conditions S
 - **THEN** it shows a generic translated fallback without exposing raw diagnostic text
 
 ### Requirement: Plural-aware count messages
-Any user-facing message whose wording depends on a count SHALL use Qt plural translation forms with the count passed to the translation call. The English and German catalogs MUST contain the required singular and plural forms with no unfinished entries.
+Any user-facing message whose wording depends on a count SHALL use Qt plural translation forms with the count passed to the translation call. The base catalog MUST contain the matching numerus-enabled source entry, and shipped translation catalogs MUST contain the required singular and plural forms with no unfinished entries.
 
 #### Scenario: Search result count uses locale plural form
 - **WHEN** city search returns one match or more than one match
