@@ -499,7 +499,7 @@ Page {
                         font.pixelSize: appController.solarNoonAvailable ? Theme.fontSizeMedium : Theme.fontSizeSmall
                         color: appController.solarNoonAvailable ? Theme.primaryColor : Theme.secondaryColor
                         text: appController.solarNoonAvailable
-                            ? appController.solarNoonTime
+                            ? appController.solarNoonTime + " · " + appController.formatDegrees(appController.solarNoonAzimuth)
                             : labels.availabilityReason(appController.solarNoonReason)
                     }
                 }
@@ -573,13 +573,14 @@ Page {
                                 radius: width / 2
                                 color: labels.windowColor(modelData.id)
                                 anchors.left: parent.left
+                                anchors.leftMargin: (Theme.iconSizeSmall - width) / 2
                                 anchors.verticalCenter: parent.verticalCenter
                             }
 
                             Label {
                                 id: winTitle
-                                anchors.left: winSwatch.right
-                                anchors.leftMargin: Theme.paddingSmall
+                                anchors.left: parent.left
+                                anchors.leftMargin: Theme.iconSizeSmall + Theme.paddingSmall
                                 anchors.right: winTime.left
                                 anchors.rightMargin: Theme.paddingSmall
                                 anchors.verticalCenter: parent.verticalCenter
@@ -603,7 +604,7 @@ Page {
                         }
 
                         Label {
-                            x: winSwatch.width + Theme.paddingSmall
+                            x: Theme.iconSizeSmall + Theme.paddingSmall
                             width: parent.width - x
                             horizontalAlignment: modelData.available ? Text.AlignRight : Text.AlignLeft
                             wrapMode: Text.Wrap

@@ -217,7 +217,7 @@
         <translation>Sonnenmittag</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="633"/>
+        <location filename="../qml/pages/CompassPage.qml" line="634"/>
         <source>Azimuths relative to True North • Offline calculations</source>
         <translation>Azimut relativ zu rechtweisend Nord • Offline-Berechnungen</translation>
     </message>
