@@ -51,6 +51,13 @@ constexpr const char *kFieldHasState = "hasState";
 constexpr const char *kFieldState = "state";
 constexpr const char *kFieldCountry = "country";
 constexpr const char *kFieldContext = "context";
+constexpr const char *kFieldKind = "kind";
+constexpr const char *kFieldBoundaryKind = "boundaryKind";
+constexpr const char *kFieldWindowId = "windowId";
+constexpr const char *kFieldHours = "hours";
+constexpr const char *kFieldMinutes = "minutes";
+constexpr const char *kFieldLessThanMinute = "lessThanMinute";
+constexpr const char *kFieldJustNow = "justNow";
 
 constexpr const char *kGpsPermissionDenied = "permission_denied";
 constexpr const char *kGpsTimeout = "timeout";
@@ -84,6 +91,10 @@ const char *windowIdToken(solarcompass::WindowId id);
 const char *trustIndicatorToken(TrustIndicator indicator);
 const char *sensorReasonToken(CompassSensorReason reason);
 const char *warningToken(CompassWarning warning);
+const char *relativeStatusKindToken(RelativeStatusKind kind);
+const char *relativeBoundaryKindToken(RelativeBoundaryKind kind);
+const char *relativeUnavailableReasonToken(RelativeUnavailableReason reason);
+RelativeReason relativeReasonFromAvailability(solarcompass::AvailabilityReason reason);
 
 } // namespace solarids
 

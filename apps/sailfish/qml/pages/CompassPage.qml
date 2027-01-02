@@ -333,6 +333,18 @@ Page {
                     }
                 }
 
+                Label {
+                    id: relativeStatusLabel
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.highlightColor
+                    text: labels.relativeStatusText(appController.relativeStatus)
+                    Accessible.name: text
+                }
+
                 Slider {
                     id: timeSlider
                     width: parent.width

@@ -174,6 +174,156 @@ CoverWindowSelection select_cover_window(int64_t selectedEpochMs,
     return next;
 }
 
+namespace {
+struct RelativeBoundary {
+    RelativeBoundaryKind kind;
+    std::string windowId;
+    int64_t epochMs;
+    int rank;
+};
+
+bool valid_relative_window(const RelativeWindowInput &window) {
+    return window.available && window.hasStart && window.hasEnd
+        && window.endEpochMs > window.startEpochMs;
+}
+
+int relative_boundary_rank(RelativeBoundaryKind kind) {
+    switch (kind) {
+    case RelativeBoundaryKind::WindowStart:
+        return 0;
+    case RelativeBoundaryKind::WindowEnd:
+        return 1;
+    case RelativeBoundaryKind::Sunrise:
+        return 2;
+    case RelativeBoundaryKind::Sunset:
+        return 3;
+    case RelativeBoundaryKind::SolarNoon:
+        return 4;
+    default:
+        return 5;
+    }
+}
+
+RelativeStatusSelection unavailable_relative_status(RelativeUnavailableReason reason) {
+    RelativeStatusSelection out;
+    out.kind = RelativeStatusKind::Unavailable;
+    out.reason = reason;
+    return out;
+}
+} // namespace
+
+RelativeStatusSelection select_relative_status(
+    int64_t selectedEpochMs,
+    const RelativeEventInput &sunrise,
+    const RelativeEventInput &sunset,
+    const RelativeEventInput &solarNoon,
+    const std::vector<RelativeWindowInput> &windows) {
+    bool hasUsableWindow = false;
+    for (const auto &window : windows) {
+        if (valid_relative_window(window)) {
+            hasUsableWindow = true;
+            break;
+        }
+    }
+    if (!hasUsableWindow && !sunrise.available && !sunset.available) {
+        if (sunrise.reason == RelativeReason::AlwaysAbove
+            && sunset.reason == RelativeReason::AlwaysAbove) {
+            return unavailable_relative_status(RelativeUnavailableReason::PolarDay);
+        }
+        if (sunrise.reason == RelativeReason::AlwaysBelow
+            && sunset.reason == RelativeReason::AlwaysBelow) {
+            return unavailable_relative_status(RelativeUnavailableReason::PolarNight);
+        }
+    }
+
+    for (const auto &window : windows) {
+        if (valid_relative_window(window) && selectedEpochMs >= window.startEpochMs
+            && selectedEpochMs < window.endEpochMs) {
+            RelativeStatusSelection out;
+            out.kind = RelativeStatusKind::Current;
+            out.windowId = window.id;
+            out.reason = RelativeUnavailableReason::None;
+            return out;
+        }
+    }
+
+    std::vector<RelativeBoundary> boundaries;
+    auto addEvent = [&](const RelativeEventInput &event, RelativeBoundaryKind kind) {
+        if (event.available && event.hasTime) {
+            boundaries.push_back(
+                RelativeBoundary{kind, std::string(), event.epochMs, relative_boundary_rank(kind)});
+        }
+    };
+    addEvent(sunrise, RelativeBoundaryKind::Sunrise);
+    addEvent(sunset, RelativeBoundaryKind::Sunset);
+    addEvent(solarNoon, RelativeBoundaryKind::SolarNoon);
+    for (const auto &window : windows) {
+        if (!valid_relative_window(window)) {
+            continue;
+        }
+        boundaries.push_back(RelativeBoundary{RelativeBoundaryKind::WindowStart, window.id,
+                                              window.startEpochMs,
+                                              relative_boundary_rank(RelativeBoundaryKind::WindowStart)});
+        boundaries.push_back(RelativeBoundary{RelativeBoundaryKind::WindowEnd, window.id,
+                                              window.endEpochMs,
+                                              relative_boundary_rank(RelativeBoundaryKind::WindowEnd)});
+    }
+
+    if (boundaries.empty()) {
+        bool crossesMidnight = false;
+        for (const auto &window : windows) {
+            if (window.reason == RelativeReason::CrossesMidnight) {
+                crossesMidnight = true;
+                break;
+            }
+        }
+        return unavailable_relative_status(crossesMidnight
+            ? RelativeUnavailableReason::CrossesMidnight
+            : RelativeUnavailableReason::NoEvents);
+    }
+
+    const RelativeBoundary *upcoming = nullptr;
+    const RelativeBoundary *past = nullptr;
+    for (const auto &boundary : boundaries) {
+        if (boundary.epochMs > selectedEpochMs) {
+            if (!upcoming || boundary.epochMs < upcoming->epochMs
+                || (boundary.epochMs == upcoming->epochMs && boundary.rank < upcoming->rank)) {
+                upcoming = &boundary;
+            }
+        }
+        if (boundary.epochMs <= selectedEpochMs) {
+            if (!past || boundary.epochMs > past->epochMs
+                || (boundary.epochMs == past->epochMs && boundary.rank < past->rank)) {
+                past = &boundary;
+            }
+        }
+    }
+
+    const RelativeBoundary *chosen = upcoming ? upcoming : past;
+    RelativeStatusSelection out;
+    out.kind = upcoming ? RelativeStatusKind::Upcoming : RelativeStatusKind::Past;
+    out.boundaryKind = chosen->kind;
+    out.windowId = chosen->windowId;
+    out.boundaryEpochMs = chosen->epochMs;
+    out.reason = RelativeUnavailableReason::None;
+
+    const int64_t deltaMs = chosen->epochMs >= selectedEpochMs
+        ? chosen->epochMs - selectedEpochMs
+        : selectedEpochMs - chosen->epochMs;
+    if (out.kind == RelativeStatusKind::Past && deltaMs == 0) {
+        out.justNow = true;
+        return out;
+    }
+    const int64_t roundedMinutes = (deltaMs + 30000) / 60000;
+    if (roundedMinutes <= 0) {
+        out.lessThanMinute = true;
+        return out;
+    }
+    out.hours = static_cast<int>(roundedMinutes / 60);
+    out.minutes = static_cast<int>(roundedMinutes % 60);
+    return out;
+}
+
 void StartupSession::initialize(bool hasValidStoredActive, bool activeNow) {
     required = !hasValidStoredActive;
     pageVisible = false;

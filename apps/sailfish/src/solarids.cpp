@@ -155,4 +155,78 @@ const char *warningToken(CompassWarning warning) {
     }
 }
 
+const char *relativeStatusKindToken(RelativeStatusKind kind) {
+    switch (kind) {
+    case RelativeStatusKind::Loading:
+        return "loading";
+    case RelativeStatusKind::Current:
+        return "current";
+    case RelativeStatusKind::Upcoming:
+        return "upcoming";
+    case RelativeStatusKind::Past:
+        return "past";
+    case RelativeStatusKind::Unavailable:
+        return "unavailable";
+    default:
+        return "loading";
+    }
+}
+
+const char *relativeBoundaryKindToken(RelativeBoundaryKind kind) {
+    switch (kind) {
+    case RelativeBoundaryKind::Sunrise:
+        return "sunrise";
+    case RelativeBoundaryKind::Sunset:
+        return "sunset";
+    case RelativeBoundaryKind::SolarNoon:
+        return "solar_noon";
+    case RelativeBoundaryKind::WindowStart:
+        return "window_start";
+    case RelativeBoundaryKind::WindowEnd:
+        return "window_end";
+    default:
+        return "sunrise";
+    }
+}
+
+const char *relativeUnavailableReasonToken(RelativeUnavailableReason reason) {
+    switch (reason) {
+    case RelativeUnavailableReason::None:
+        return "";
+    case RelativeUnavailableReason::PolarDay:
+        return "polar_day";
+    case RelativeUnavailableReason::PolarNight:
+        return "polar_night";
+    case RelativeUnavailableReason::CrossesMidnight:
+        return "crosses_midnight";
+    case RelativeUnavailableReason::NoEvents:
+        return "no_events";
+    case RelativeUnavailableReason::SkippedDate:
+        return "skipped_date";
+    case RelativeUnavailableReason::ScheduleError:
+        return "schedule_error";
+    default:
+        return "no_events";
+    }
+}
+
+RelativeReason relativeReasonFromAvailability(AvailabilityReason reason) {
+    switch (reason) {
+    case AvailabilityReason::AlwaysAbove:
+        return RelativeReason::AlwaysAbove;
+    case AvailabilityReason::AlwaysBelow:
+        return RelativeReason::AlwaysBelow;
+    case AvailabilityReason::NotCrossed:
+        return RelativeReason::NotCrossed;
+    case AvailabilityReason::Tangent:
+        return RelativeReason::Tangent;
+    case AvailabilityReason::CrossesMidnight:
+        return RelativeReason::CrossesMidnight;
+    case AvailabilityReason::NoDailyExtremum:
+        return RelativeReason::NoDailyExtremum;
+    default:
+        return RelativeReason::None;
+    }
+}
+
 } // namespace solarids

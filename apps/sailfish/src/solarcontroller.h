@@ -26,6 +26,9 @@ struct EventUiData {
     QString reason;
     QString localTime;
     double azimuth = 0.0;
+    bool hasTime = false;
+    qint64 epochMs = 0;
+    RelativeReason relativeReason = RelativeReason::None;
 };
 
 struct WindowUiData {
@@ -41,6 +44,7 @@ struct WindowUiData {
     bool hasEnd = false;
     qint64 startEpochMs = 0;
     qint64 endEpochMs = 0;
+    RelativeReason relativeReason = RelativeReason::None;
 };
 
 struct DayUiData {
@@ -85,6 +89,7 @@ class SolarController : public QObject
     Q_PROPERTY(bool usesExplicitInstant READ usesExplicitInstant NOTIFY minuteChanged)
     Q_PROPERTY(qlonglong selectedEpochMs READ selectedEpochMs NOTIFY selectedEpochChanged)
     Q_PROPERTY(QVariantMap coverWindow READ coverWindow NOTIFY coverWindowChanged)
+    Q_PROPERTY(QVariantMap relativeStatus READ relativeStatus NOTIFY relativeStatusChanged)
     Q_PROPERTY(bool liveMode READ liveMode NOTIFY liveModeChanged)
     Q_PROPERTY(bool startupLocationRequired READ startupLocationRequired NOTIFY startupLocationRequiredChanged)
     Q_PROPERTY(QString startupErrorKind READ startupErrorKind NOTIFY startupErrorChanged)
@@ -161,6 +166,7 @@ public:
     bool usesExplicitInstant() const { return m_explicitInstantActive; }
     qlonglong selectedEpochMs() const { return static_cast<qlonglong>(m_selectedEpochMs); }
     QVariantMap coverWindow() const { return m_coverWindow; }
+    QVariantMap relativeStatus() const { return m_relativeStatus; }
     bool liveMode() const { return m_liveSession.live; }
     bool startupLocationRequired() const { return m_startup.required; }
     QString startupErrorKind() const { return m_startupErrorKind; }
@@ -256,6 +262,7 @@ signals:
     void liveModeChanged();
     void selectedEpochChanged();
     void coverWindowChanged();
+    void relativeStatusChanged();
     void startupLocationRequiredChanged();
     void startupErrorChanged();
     void savedChanged();
@@ -310,6 +317,7 @@ private:
     void onLiveTimerTimeout();
     void applyDayData(const DayUiData &data);
     void refreshCoverWindow();
+    void refreshRelativeStatus();
     void clearSelectedEpoch();
     void clearSearchState();
 
@@ -341,6 +349,7 @@ private:
     bool m_hasSelectedEpoch = false;
     qint64 m_selectedEpochMs = 0;
     QVariantMap m_coverWindow;
+    QVariantMap m_relativeStatus;
 
     bool m_hasSun = false;
     double m_sunAzimuth = 0.0;
@@ -351,6 +360,7 @@ private:
     EventUiData m_solarNoon;
     QVector<WindowUiData> m_windowData;
     QVariantList m_windows;
+    bool m_dayDataReady = false;
     bool m_dayLoading = false;
     QString m_dayErrorKind;
     QString m_dayErrorDetail;

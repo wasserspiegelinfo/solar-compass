@@ -128,6 +128,80 @@ struct CoverWindowSelection {
 CoverWindowSelection select_cover_window(int64_t selectedEpochMs,
                                          const std::vector<CoverWindowInput> &windows);
 
+// Relative solar event/window status selection for the always-visible status row.
+// Uses resolved UTC instants only; polar day/night takes precedence over solar noon.
+enum class RelativeStatusKind {
+    Loading,
+    Current,
+    Upcoming,
+    Past,
+    Unavailable,
+};
+
+enum class RelativeBoundaryKind {
+    Sunrise,
+    Sunset,
+    SolarNoon,
+    WindowStart,
+    WindowEnd,
+};
+
+enum class RelativeUnavailableReason {
+    None,
+    PolarDay,
+    PolarNight,
+    CrossesMidnight,
+    NoEvents,
+    SkippedDate,
+    ScheduleError,
+};
+
+enum class RelativeReason {
+    None,
+    AlwaysAbove,
+    AlwaysBelow,
+    NotCrossed,
+    Tangent,
+    CrossesMidnight,
+    NoDailyExtremum,
+};
+
+struct RelativeEventInput {
+    bool available = false;
+    bool hasTime = false;
+    int64_t epochMs = 0;
+    RelativeReason reason = RelativeReason::None;
+};
+
+struct RelativeWindowInput {
+    std::string id;
+    bool available = false;
+    bool hasStart = false;
+    bool hasEnd = false;
+    int64_t startEpochMs = 0;
+    int64_t endEpochMs = 0;
+    RelativeReason reason = RelativeReason::None;
+};
+
+struct RelativeStatusSelection {
+    RelativeStatusKind kind = RelativeStatusKind::Unavailable;
+    RelativeBoundaryKind boundaryKind = RelativeBoundaryKind::Sunrise;
+    std::string windowId;
+    int64_t boundaryEpochMs = 0;
+    int hours = 0;
+    int minutes = 0;
+    bool lessThanMinute = false;
+    bool justNow = false;
+    RelativeUnavailableReason reason = RelativeUnavailableReason::NoEvents;
+};
+
+RelativeStatusSelection select_relative_status(
+    int64_t selectedEpochMs,
+    const RelativeEventInput &sunrise,
+    const RelativeEventInput &sunset,
+    const RelativeEventInput &solarNoon,
+    const std::vector<RelativeWindowInput> &windows);
+
 // Sensor trust/filter state for the live magnetic compass. Qt-free so the
 // freshness, hysteresis, smoothing, and warning-precedence rules are host-tested.
 enum class TrustIndicator {
