@@ -18,8 +18,10 @@ elements as more information is added.
   declination offset, plus a compact declination readout (for example `MN +4.3° E`) under
   the dial. Turning the phone until the moving needle overlaps the fixed `MN` tick makes
   the top of the dial True North and aligns the sun marker and light windows with reality
-  when the active location represents the phone's physical location. Remote/saved planning
-  locations are explicitly disclosed as estimate-only for physical alignment.
+  when the active location represents the phone's physical location. The moving needle
+  remains phone-relative magnetic north, while only the `MN` tick/readout use the active
+  location model; remote/saved planning locations are disclosed as estimate-only for
+  physical alignment.
 - Add offline geomagnetic declination to `core/` using WMM2025 coefficients for the active
   location and the current real date, with host fixtures against reference values. The
   model is valid over `[2025-01-01, 2030-01-01)` UTC (expires at the end of 2029) and its

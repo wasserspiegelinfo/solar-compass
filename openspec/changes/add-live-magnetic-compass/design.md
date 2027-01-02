@@ -110,10 +110,12 @@ Validity and edge policy:
   against the validity window even in scrubbed mode, so crossing expiry or a clock
   correction invalidates the magnetic target immediately without a live/background timer.
 - The declination model uses the **active location**, which may be a remote saved planning
-  location. The physical True North alignment guarantee therefore applies only when the
-  active location represents the phone's actual location; About, README, and the
-  declination readout accessibility description disclose this limitation. A device-local
-  GPS declination policy is out of scope.
+  location. Only the fixed `MN` tick and declination readout use that model; the moving
+  needle remains phone-relative magnetic north from the local sensor and is never rotated
+  by the active/remote location's declination. The physical True North alignment guarantee
+  therefore applies only when the active location represents the phone's actual location;
+  About, README, and the declination readout accessibility description disclose this
+  limitation. A device-local GPS declination policy is out of scope.
 - FFI exposes the structured result/error/caution flag to the controller; QML formats the
   localized readout (`MN +4.3° E`, German `O`/`W`), and values rounding to zero show
   `MN 0.0°` with no direction letter or negative-zero sign.
@@ -149,10 +151,14 @@ smoke tests:
 
 - **Freshness/warm-up:** require a fresh finite compass sample and a fresh finite
   accelerometer sample from the current activation, tracked independently with monotonic
-  timestamps. The single foreground watchdog marks a stream stale on timeout. Before the
-  first valid sample from each required stream or timeout, report a neutral pending state
-  so launch/resume does not flash red. Tilt-only stream dropout hides the needle with
-  tilt-unavailable and recovers only after a fresh accelerometer sample.
+  timestamps. One bounded freshness contract applies to every trust decision: a sample is
+  fresh while age `< 2,000 ms` and stale/unavailable at age `>= 2,000 ms`; the initial
+  warm-up timeout also expires at `2,000 ms`. The single foreground watchdog marks either
+  stream stale on timeout. Before the first valid sample from each required stream or
+  timeout, report a neutral pending state so launch/resume does not flash red. Tilt-only
+  stream dropout hides the needle with tilt-unavailable and recovers only after a fresh
+  accelerometer sample. Boundary tests cover 1,999 ms (fresh) versus 2,000 ms (stale) and
+  warm-up timeout.
 - **Calibration trust:** `calibrationLevel` is a `qreal` in `[0.0, 1.0]`; reject
   NaN/out-of-range and map to trusted/untrusted using one documented threshold (initial
   default `>= 0.6`, tunable after device logging).

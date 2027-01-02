@@ -29,10 +29,11 @@ location represents the phone's physical location.
 
 ### Requirement: Remote-location alignment limitation
 The True North alignment guarantee between the moving needle and fixed `MN` tick SHALL
-apply only when the active location is the phone's physical location. For a remote or
-saved planning location, the app SHALL disclose in its About and accessibility wording
-that declination and `MN` alignment are estimates for that location, not a physical True
-North alignment guarantee.
+apply only when the active location is the phone's physical location. The moving needle
+SHALL remain phone-relative magnetic north and MUST NOT be rotated by the active
+location's model declination; only the fixed `MN` tick and declination readout use that
+model. For a remote or saved planning location, About and accessibility wording SHALL
+state that no physical True North alignment guarantee applies.
 
 #### Scenario: Remote planning disclosure
 - **WHEN** the user reads the About page or the declination readout accessibility description
@@ -40,7 +41,7 @@ North alignment guarantee.
 
 #### Scenario: Remote location not guaranteed
 - **WHEN** the active location is a remote saved destination and the phone is physically elsewhere
-- **THEN** the needle and `MN` tick still represent that location's model declination, but the app does not claim they orient the phone to physical True North
+- **THEN** the moving needle still reflects the phone's local magnetic field, while only the fixed `MN` tick and declination readout use the remote location's model, and no physical True North alignment is claimed
 
 ### Requirement: Offline declination and MN readout
 The app SHALL compute magnetic declination offline for the active location and current
@@ -115,6 +116,20 @@ accelerometer samples exist in the current activation and all trust checks pass.
 #### Scenario: Trusted compass
 - **WHEN** fresh samples exist, the sensor is available, calibration is trusted, tilt is acceptable, declination is available, and no caution zone applies
 - **THEN** both indicators are green and the needle is visible and updating
+
+### Requirement: Bounded sample freshness
+Every compass and accelerometer freshness decision SHALL use a bounded maximum sample age
+of 2,000 ms measured on a monotonic clock. A stream with no valid sample for 2,000 ms or
+more SHALL be stale/unavailable, and the initial warm-up timeout SHALL expire at 2,000 ms
+as well.
+
+#### Scenario: Freshness boundary
+- **WHEN** a stream's latest valid sample is 1,999 ms old, then reaches 2,000 ms old
+- **THEN** the stream is fresh at 1,999 ms and stale/unavailable at 2,000 ms, hiding the needle if required by the unified gate
+
+#### Scenario: Warm-up timeout
+- **WHEN** no valid sample arrives from a required stream within 2,000 ms of activation
+- **THEN** the warm-up pending state transitions to the applicable unavailable/stale state and the needle stays hidden
 
 ### Requirement: Signed tilt trust and independent freshness
 The app SHALL derive tilt from accelerometer gravity using a signed face-up orientation,
