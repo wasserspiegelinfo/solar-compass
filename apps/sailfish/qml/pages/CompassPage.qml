@@ -229,54 +229,45 @@ Page {
                 }
             }
 
-            Column {
-                width: parent.width
-                spacing: Theme.paddingSmall / 2
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Theme.paddingMedium
 
                 Row {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: Theme.paddingMedium
+                    spacing: Theme.paddingSmall / 2
 
-                    Row {
-                        spacing: Theme.paddingSmall / 2
-
-                        Label {
-                            text: indicatorGlyph(appController.compassSensorState)
-                            color: indicatorColor(appController.compassSensorState)
-                            font.pixelSize: Theme.fontSizeSmall
-                        }
-
-                        Label {
-                            text: qsTr("Sensor")
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.secondaryColor
-                            Accessible.name: sensorAccessible(appController.compassSensorState, appController.compassSensorReason)
-                        }
+                    Label {
+                        text: indicatorGlyph(appController.compassSensorState)
+                        color: indicatorColor(appController.compassSensorState)
+                        font.pixelSize: Theme.fontSizeSmall
                     }
 
-                    Row {
-                        spacing: Theme.paddingSmall / 2
+                    Label {
+                        text: qsTr("Sensor")
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: Theme.secondaryColor
+                        Accessible.name: sensorAccessible(appController.compassSensorState, appController.compassSensorReason)
+                    }
+                }
 
-                        Label {
-                            text: indicatorGlyph(appController.compassCalibrationState)
-                            color: indicatorColor(appController.compassCalibrationState)
-                            font.pixelSize: Theme.fontSizeSmall
-                        }
+                Row {
+                    spacing: Theme.paddingSmall / 2
 
-                        Label {
-                            text: qsTr("Calibration")
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.secondaryColor
-                            Accessible.name: calibrationAccessible(appController.compassCalibrationState)
-                        }
+                    Label {
+                        text: indicatorGlyph(appController.compassCalibrationState)
+                        color: indicatorColor(appController.compassCalibrationState)
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+
+                    Label {
+                        text: qsTr("Calibration")
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: Theme.secondaryColor
+                        Accessible.name: calibrationAccessible(appController.compassCalibrationState)
                     }
                 }
 
                 Label {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.Wrap
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: appController.declinationCaution ? Theme.highlightColor : Theme.secondaryColor
                     text: declinationText()
@@ -288,49 +279,54 @@ Page {
                 width: parent.width
                 spacing: 0
 
-                Label {
+                Row {
+                    id: timeRow
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: appController.timeText
-                    font.pixelSize: Theme.fontSizeHuge
-                    color: Theme.primaryColor
+                    spacing: Theme.paddingSmall
+
+                    Label {
+                        id: timeLabel
+                        text: appController.timeText
+                        font.pixelSize: Theme.fontSizeHuge
+                        color: Theme.primaryColor
+                    }
+
+                    Item {
+                        visible: appController.liveMode
+                        width: liveRow.width
+                        height: timeLabel.height
+
+                        Row {
+                            id: liveRow
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: Theme.paddingSmall / 2
+
+                            Rectangle {
+                                width: Theme.paddingSmall / 2
+                                height: width
+                                radius: width / 2
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: Theme.highlightColor
+                            }
+
+                            Label {
+                                id: liveText
+                                text: qsTr("Live")
+                                font.pixelSize: Theme.fontSizeSmall
+                                color: Theme.highlightColor
+                                Accessible.name: qsTr("Live mode active")
+                            }
+                        }
+                    }
                 }
 
-                Item {
-                    id: liveControl
-                    width: parent.width
-                    height: appController.liveMode ? liveRow.height : resetButton.height
-
-                    Row {
-                        id: liveRow
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        visible: appController.liveMode
-                        spacing: Theme.paddingSmall / 2
-
-                        Rectangle {
-                            width: Theme.paddingSmall / 2
-                            height: width
-                            radius: width / 2
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: Theme.highlightColor
-                        }
-
-                        Label {
-                            id: liveText
-                            text: qsTr("Live")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.highlightColor
-                            Accessible.name: qsTr("Live mode active")
-                        }
-                    }
-
-                    Button {
-                        id: resetButton
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        visible: !appController.liveMode
-                        text: qsTr("Reset to Now")
-                        Accessible.name: qsTr("Reset to Now")
-                        onClicked: appController.resetToNow()
-                    }
+                Button {
+                    id: resetButton
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: !appController.liveMode
+                    text: qsTr("Reset to Now")
+                    Accessible.name: qsTr("Reset to Now")
+                    onClicked: appController.resetToNow()
                 }
 
                 Label {
