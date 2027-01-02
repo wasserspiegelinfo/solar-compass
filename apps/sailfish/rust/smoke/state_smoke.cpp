@@ -380,8 +380,10 @@ int main() {
               && snap.sensorReason == CompassSensorReason::Warmup
               && snap.calibration == TrustIndicator::Pending && !snap.needleVisible,
           "activation starts in neutral warm-up state");
-    check(trust.next_expiry_mono_ms() == 3000,
+    check(trust.next_expiry_mono_ms(1000) == 3000,
           "trust exposes the next warm-up expiry deadline");
+    check(trust.next_expiry_mono_ms(3000) == 0,
+          "expired warm-up deadline is excluded");
     snap = trust.snapshot(2999);
     check(snap.sensor == TrustIndicator::Pending,
           "warm-up stays pending before 2000 ms");
@@ -403,7 +405,7 @@ int main() {
               && snap.needleVisible && snap.warning == CompassWarning::None
               && std::fabs(snap.needleRotationDeg - 270.0) < 1e-9,
           "healthy compass and accelerometer show needle at converted rotation");
-    check(healthy.next_expiry_mono_ms() == 3000,
+    check(healthy.next_expiry_mono_ms(1000) == 3000,
           "trust expiry deadline tracks the oldest fresh sample");
     snap = healthy.snapshot(2999);
     check(snap.needleVisible, "samples are fresh at 1999 ms");
@@ -616,6 +618,16 @@ int main() {
           "non-sentinel pre-1970 timestamps do not refresh every tick");
     check(compass_declination_refresh_due(0, -500),
           "zero sentinel forces initial declination refresh");
+
+    CompassTrust deadlines;
+    deadlines.activate(0);
+    deadlines.setDeclination(true, false);
+    deadlines.onAccelerometerSample(0, 0.0, 0.0, 9.81);
+    deadlines.onCompassSample(500, 0.0, 0.8, 0);
+    check(deadlines.next_expiry_mono_ms(500) == 2000,
+          "earlier stream expiry remains the next deadline");
+    check(deadlines.next_expiry_mono_ms(2000) == 2500,
+          "expired stream deadline is skipped for the next fresh stream");
 
     std::cout << "state smoke OK\n";
     return 0;

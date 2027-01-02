@@ -1040,21 +1040,28 @@ void SolarController::scheduleCompassWatchdog() {
     if (!m_compassWatchdogTimer) {
         return;
     }
-    m_compassWatchdogTimer->stop();
     if (!m_compassSensorActive || !m_compassMono.isValid()) {
+        m_compassWatchdogTimer->stop();
         return;
     }
     const int64_t now = static_cast<int64_t>(m_compassMono.elapsed());
     int delayMs = 1000;
-    const int64_t deadline = m_compassTrust.next_expiry_mono_ms();
-    if (deadline > 0) {
+    const int64_t deadline = m_compassTrust.next_expiry_mono_ms(now);
+    if (deadline > now) {
         const int64_t until = deadline - now;
         if (until < delayMs) {
-            delayMs = static_cast<int>(until > 0 ? until : 1);
+            delayMs = static_cast<int>(until);
         }
     }
     if (delayMs < 1) {
         delayMs = 1;
+    }
+    if (m_compassWatchdogTimer->isActive()) {
+        const int remaining = m_compassWatchdogTimer->remainingTime();
+        if (remaining > 0 && remaining <= delayMs) {
+            return;
+        }
+        m_compassWatchdogTimer->stop();
     }
     m_compassWatchdogTimer->start(delayMs);
 }

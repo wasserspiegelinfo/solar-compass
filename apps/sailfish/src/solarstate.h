@@ -191,7 +191,7 @@ public:
     void onAccelerometerSample(int64_t monoMs, double x, double y, double z);
     void onAccelerometerUnavailable();
     CompassTrustSnapshot snapshot(int64_t monoMs) const;
-    int64_t next_expiry_mono_ms() const;
+    int64_t next_expiry_mono_ms(int64_t monoMs) const;
 
 private:
     bool active = false;

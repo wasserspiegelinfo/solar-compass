@@ -510,18 +510,21 @@ CompassTrustSnapshot CompassTrust::snapshot(int64_t monoMs) const {
     return out;
 }
 
-int64_t CompassTrust::next_expiry_mono_ms() const {
+int64_t CompassTrust::next_expiry_mono_ms(int64_t monoMs) const {
     if (!active) {
         return 0;
     }
     int64_t next = std::numeric_limits<int64_t>::max();
+    auto consider = [&](int64_t deadline) {
+        if (deadline > monoMs) {
+            next = std::min(next, deadline);
+        }
+    };
     if (!compassInvalid) {
-        next = std::min(next, (compassEverValid ? lastCompassMonoMs : activationMonoMs)
-                                  + kFreshnessMs);
+        consider((compassEverValid ? lastCompassMonoMs : activationMonoMs) + kFreshnessMs);
     }
     if (!accelInvalid) {
-        next = std::min(next, (accelEverValid ? lastAccelMonoMs : activationMonoMs)
-                                  + kFreshnessMs);
+        consider((accelEverValid ? lastAccelMonoMs : activationMonoMs) + kFreshnessMs);
     }
     return next == std::numeric_limits<int64_t>::max() ? 0 : next;
 }
