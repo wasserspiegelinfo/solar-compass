@@ -252,6 +252,49 @@ SolarController::~SolarController() {
     cleanupGps();
 }
 
+QVariantList SolarController::scheduleEvents() const {
+    struct EventRow {
+        const EventUiData *event;
+        RelativeBoundaryKind kind;
+        int canonicalRank;
+    };
+    const EventRow rows[3] = {
+        {&m_sunrise, RelativeBoundaryKind::Sunrise, 0},
+        {&m_solarNoon, RelativeBoundaryKind::SolarNoon, 1},
+        {&m_sunset, RelativeBoundaryKind::Sunset, 2},
+    };
+    std::vector<ScheduleEventOrderInput> inputs;
+    std::vector<QVariantMap> maps;
+    for (const auto &row : rows) {
+        if (!row.event->available && row.event->reason.isEmpty()) {
+            continue;
+        }
+        ScheduleEventOrderInput input;
+        input.hasTime = row.event->hasTime;
+        input.epochMs = static_cast<int64_t>(row.event->epochMs);
+        input.canonicalRank = row.canonicalRank;
+        inputs.push_back(input);
+
+        QVariantMap map;
+        map.insert(fromToken(solarids::kFieldKind),
+                   fromToken(solarids::relativeBoundaryKindToken(row.kind)));
+        map.insert(fromToken(solarids::kFieldAvailable), row.event->available);
+        map.insert(fromToken(solarids::kFieldHasReason), row.event->hasReason);
+        map.insert(fromToken(solarids::kFieldReason), row.event->reason);
+        map.insert(fromToken(solarids::kFieldHasTime), row.event->hasTime);
+        map.insert(fromToken(solarids::kFieldTime), row.event->localTime);
+        map.insert(fromToken(solarids::kFieldAzimuth), row.event->azimuth);
+        map.insert(fromToken(solarids::kFieldEpochMs),
+                   static_cast<qlonglong>(row.event->epochMs));
+        maps.push_back(map);
+    }
+    QVariantList list;
+    for (int index : order_schedule_events(inputs)) {
+        list.append(maps[static_cast<std::size_t>(index)]);
+    }
+    return list;
+}
+
 QString SolarController::isoDate() const {
     return m_date.toString(QStringLiteral("yyyy-MM-dd"));
 }

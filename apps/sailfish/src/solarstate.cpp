@@ -299,6 +299,24 @@ RelativeStatusSelection select_relative_status(
             : RelativeUnavailableReason::NoEvents);
     }
 
+    const RelativeBoundary *exact = nullptr;
+    for (const auto &boundary : boundaries) {
+        if (boundary.epochMs == selectedEpochMs
+            && (!exact || boundary.rank < exact->rank)) {
+            exact = &boundary;
+        }
+    }
+    if (exact) {
+        RelativeStatusSelection out;
+        out.kind = RelativeStatusKind::Past;
+        out.boundaryKind = exact->kind;
+        out.windowId = exact->windowId;
+        out.boundaryEpochMs = exact->epochMs;
+        out.justNow = true;
+        out.reason = RelativeUnavailableReason::None;
+        return out;
+    }
+
     const RelativeBoundary *upcoming = nullptr;
     const RelativeBoundary *past = nullptr;
     for (const auto &boundary : boundaries) {
@@ -329,6 +347,25 @@ RelativeStatusSelection select_relative_status(
         : selectedEpochMs - chosen->epochMs;
     set_relative_duration(deltaMs, &out);
     return out;
+}
+
+std::vector<int> order_schedule_events(const std::vector<ScheduleEventOrderInput> &events) {
+    std::vector<int> order(events.size());
+    for (std::size_t i = 0; i < order.size(); ++i) {
+        order[i] = static_cast<int>(i);
+    }
+    std::stable_sort(order.begin(), order.end(), [&](int a, int b) {
+        const ScheduleEventOrderInput &ea = events[static_cast<std::size_t>(a)];
+        const ScheduleEventOrderInput &eb = events[static_cast<std::size_t>(b)];
+        if (ea.hasTime != eb.hasTime) {
+            return ea.hasTime;
+        }
+        if (ea.hasTime && ea.epochMs != eb.epochMs) {
+            return ea.epochMs < eb.epochMs;
+        }
+        return ea.canonicalRank < eb.canonicalRank;
+    });
+    return order;
 }
 
 void StartupSession::initialize(bool hasValidStoredActive, bool activeNow) {

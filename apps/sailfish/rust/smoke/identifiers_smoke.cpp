@@ -207,6 +207,10 @@ int main() {
     check(std::strcmp(solarids::kFieldLessThanMinute, "lessThanMinute") == 0,
           "field lessThanMinute");
     check(std::strcmp(solarids::kFieldJustNow, "justNow") == 0, "field justNow");
+    check(std::strcmp(solarids::kFieldTime, "time") == 0, "field time");
+    check(std::strcmp(solarids::kFieldAzimuth, "azimuth") == 0, "field azimuth");
+    check(std::strcmp(solarids::kFieldEpochMs, "epochMs") == 0, "field epochMs");
+    check(std::strcmp(solarids::kFieldHasTime, "hasTime") == 0, "field hasTime");
 
     check(std::strcmp(solarids::kCurrentLocationName, "Current location") == 0,
           "stored current-location name");

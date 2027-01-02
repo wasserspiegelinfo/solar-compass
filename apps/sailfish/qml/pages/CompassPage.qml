@@ -208,8 +208,10 @@ Page {
                 belowHorizon: appController.sunBelowHorizon
                 sunriseAvailable: appController.sunriseAvailable
                 sunriseAzimuth: appController.sunriseAzimuth
+                sunriseReason: appController.sunriseReason
                 sunsetAvailable: appController.sunsetAvailable
                 sunsetAzimuth: appController.sunsetAzimuth
+                sunsetReason: appController.sunsetReason
                 solarNoonAvailable: appController.solarNoonAvailable
                 solarNoonAzimuth: appController.solarNoonAzimuth
                 windows: appController.windows
@@ -425,130 +427,48 @@ Page {
                 spacing: Theme.paddingSmall
 
                 // Primary solar event rows: icon + label left, time + azimuth right on one line.
-                Item {
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    height: Math.max(sunriseIcon.height,
-                                     Math.max(sunriseLabel.height, sunriseValue.height))
+                Repeater {
+                    model: appController.scheduleEvents
+                    delegate: Item {
+                        x: Theme.horizontalPageMargin
+                        width: contentColumn.width - 2 * Theme.horizontalPageMargin
+                        height: Math.max(eventIcon.height,
+                                         Math.max(eventLabel.height, eventValue.height))
 
-                    ScheduleIcon {
-                        id: sunriseIcon
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        kind: appConstants.boundaryKind.sunrise
-                        color: Theme.secondaryColor
-                        width: Theme.iconSizeSmall
-                        height: Theme.iconSizeSmall
-                    }
+                        ScheduleIcon {
+                            id: eventIcon
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            kind: modelData.kind
+                            color: Theme.secondaryColor
+                            width: Theme.iconSizeSmall
+                            height: Theme.iconSizeSmall
+                        }
 
-                    Label {
-                        id: sunriseLabel
-                        anchors.left: sunriseIcon.right
-                        anchors.leftMargin: Theme.paddingSmall
-                        anchors.verticalCenter: parent.verticalCenter
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryColor
-                        text: qsTr("Sunrise")
-                    }
+                        Label {
+                            id: eventLabel
+                            anchors.left: eventIcon.right
+                            anchors.leftMargin: Theme.paddingSmall
+                            anchors.verticalCenter: parent.verticalCenter
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.secondaryColor
+                            text: labels.relativeEventTitle(modelData.kind)
+                        }
 
-                    Label {
-                        id: sunriseValue
-                        anchors.right: parent.right
-                        anchors.left: sunriseLabel.right
-                        anchors.leftMargin: Theme.paddingMedium
-                        anchors.verticalCenter: parent.verticalCenter
-                        horizontalAlignment: Text.AlignRight
-                        wrapMode: Text.Wrap
-                        font.pixelSize: appController.sunriseAvailable ? Theme.fontSizeMedium : Theme.fontSizeSmall
-                        color: appController.sunriseAvailable ? Theme.primaryColor : Theme.secondaryColor
-                        text: appController.sunriseAvailable
-                            ? appController.sunriseTime + " · " + appController.formatDegrees(appController.sunriseAzimuth)
-                            : labels.availabilityReason(appController.sunriseReason)
-                    }
-                }
-
-                Item {
-                    visible: appController.solarNoonAvailable || appController.solarNoonReason !== ""
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    height: Math.max(noonIcon.height,
-                                     Math.max(noonLabel.height, noonValue.height))
-
-                    ScheduleIcon {
-                        id: noonIcon
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        kind: appConstants.boundaryKind.solarNoon
-                        color: Theme.secondaryColor
-                        width: Theme.iconSizeSmall
-                        height: Theme.iconSizeSmall
-                    }
-
-                    Label {
-                        id: noonLabel
-                        anchors.left: noonIcon.right
-                        anchors.leftMargin: Theme.paddingSmall
-                        anchors.verticalCenter: parent.verticalCenter
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryColor
-                        text: qsTr("Solar noon")
-                    }
-
-                    Label {
-                        id: noonValue
-                        anchors.right: parent.right
-                        anchors.left: noonLabel.right
-                        anchors.leftMargin: Theme.paddingMedium
-                        anchors.verticalCenter: parent.verticalCenter
-                        horizontalAlignment: Text.AlignRight
-                        wrapMode: Text.Wrap
-                        font.pixelSize: appController.solarNoonAvailable ? Theme.fontSizeMedium : Theme.fontSizeSmall
-                        color: appController.solarNoonAvailable ? Theme.primaryColor : Theme.secondaryColor
-                        text: appController.solarNoonAvailable
-                            ? appController.solarNoonTime + " · " + appController.formatDegrees(appController.solarNoonAzimuth)
-                            : labels.availabilityReason(appController.solarNoonReason)
-                    }
-                }
-
-                Item {
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    height: Math.max(sunsetIcon.height,
-                                     Math.max(sunsetLabel.height, sunsetValue.height))
-
-                    ScheduleIcon {
-                        id: sunsetIcon
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        kind: appConstants.boundaryKind.sunset
-                        color: Theme.secondaryColor
-                        width: Theme.iconSizeSmall
-                        height: Theme.iconSizeSmall
-                    }
-
-                    Label {
-                        id: sunsetLabel
-                        anchors.left: sunsetIcon.right
-                        anchors.leftMargin: Theme.paddingSmall
-                        anchors.verticalCenter: parent.verticalCenter
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryColor
-                        text: qsTr("Sunset")
-                    }
-
-                    Label {
-                        id: sunsetValue
-                        anchors.right: parent.right
-                        anchors.left: sunsetLabel.right
-                        anchors.leftMargin: Theme.paddingMedium
-                        anchors.verticalCenter: parent.verticalCenter
-                        horizontalAlignment: Text.AlignRight
-                        wrapMode: Text.Wrap
-                        font.pixelSize: appController.sunsetAvailable ? Theme.fontSizeMedium : Theme.fontSizeSmall
-                        color: appController.sunsetAvailable ? Theme.primaryColor : Theme.secondaryColor
-                        text: appController.sunsetAvailable
-                            ? appController.sunsetTime + " · " + appController.formatDegrees(appController.sunsetAzimuth)
-                            : labels.availabilityReason(appController.sunsetReason)
+                        Label {
+                            id: eventValue
+                            anchors.right: parent.right
+                            anchors.left: eventLabel.right
+                            anchors.leftMargin: Theme.paddingMedium
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignRight
+                            wrapMode: Text.Wrap
+                            font.pixelSize: modelData.available ? Theme.fontSizeMedium : Theme.fontSizeSmall
+                            color: modelData.available ? Theme.primaryColor : Theme.secondaryColor
+                            text: modelData.available
+                                ? modelData.time + " · " + appController.formatDegrees(modelData.azimuth)
+                                : labels.availabilityReason(modelData.reason)
+                        }
                     }
                 }
 

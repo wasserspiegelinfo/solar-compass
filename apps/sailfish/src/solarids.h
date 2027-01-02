@@ -58,6 +58,10 @@ constexpr const char *kFieldHours = "hours";
 constexpr const char *kFieldMinutes = "minutes";
 constexpr const char *kFieldLessThanMinute = "lessThanMinute";
 constexpr const char *kFieldJustNow = "justNow";
+constexpr const char *kFieldTime = "time";
+constexpr const char *kFieldAzimuth = "azimuth";
+constexpr const char *kFieldEpochMs = "epochMs";
+constexpr const char *kFieldHasTime = "hasTime";
 
 constexpr const char *kGpsPermissionDenied = "permission_denied";
 constexpr const char *kGpsTimeout = "timeout";

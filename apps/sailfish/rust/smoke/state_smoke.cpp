@@ -432,6 +432,16 @@ int main() {
     check(relative.kind == RelativeStatusKind::Past
               && relative.boundaryKind == RelativeBoundaryKind::Sunset && relative.justNow,
           "relative status at final event instant is just-happened");
+    relative = select_relative_status(15 * minute, eventAt(5), eventAt(25), eventAt(15), {});
+    check(relative.kind == RelativeStatusKind::Past
+              && relative.boundaryKind == RelativeBoundaryKind::SolarNoon
+              && relative.justNow,
+          "relative status at exact noon is just-happened even with sunset pending");
+    relative = select_relative_status(5 * minute, eventAt(5), eventAt(25), eventAt(15), {});
+    check(relative.kind == RelativeStatusKind::Past
+              && relative.boundaryKind == RelativeBoundaryKind::Sunrise
+              && relative.justNow,
+          "relative status at exact sunrise is just-happened even with noon pending");
 
     relative = select_relative_status(25 * minute, missingEvent, missingEvent, missingEvent,
                                       blueWindow);
@@ -567,6 +577,25 @@ int main() {
     check(relative.kind == RelativeStatusKind::Unavailable
               && relative.reason == RelativeUnavailableReason::NoEvents,
           "empty schedule reports no-events unavailable reason");
+
+    // Primary schedule rows sort by resolved UTC instants; untimed rows remain canonical.
+    const std::vector<ScheduleEventOrderInput> timezoneOrder = {
+        {true, 79200000LL, 0},
+        {true, 14400000LL, 1},
+        {true, 36000000LL, 2},
+    };
+    const std::vector<int> ordered = order_schedule_events(timezoneOrder);
+    check(ordered.size() == 3 && ordered[0] == 1 && ordered[1] == 2 && ordered[2] == 0,
+          "schedule events sort noon, sunset, sunrise for UTC+8 location");
+    const std::vector<ScheduleEventOrderInput> polarOrder = {
+        {false, 0, 0},
+        {true, 43200000LL, 1},
+        {false, 0, 2},
+    };
+    const std::vector<int> polarOrdered = order_schedule_events(polarOrder);
+    check(polarOrdered.size() == 3 && polarOrdered[0] == 1 && polarOrdered[1] == 0
+              && polarOrdered[2] == 2,
+          "timed schedule row precedes untimed rows in canonical order");
 
     // Compass declination refresh policy and explicit page-orientation conversion.
     check(std::fabs(normalize_azimuth_deg(-10.0) - 350.0) < 1e-9,

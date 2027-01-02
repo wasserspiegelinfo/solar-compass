@@ -112,6 +112,7 @@ class SolarController : public QObject
     Q_PROPERTY(QString solarNoonTime READ solarNoonTime NOTIFY dayChanged)
     Q_PROPERTY(double solarNoonAzimuth READ solarNoonAzimuth NOTIFY dayChanged)
     Q_PROPERTY(QString solarNoonReason READ solarNoonReason NOTIFY dayChanged)
+    Q_PROPERTY(QVariantList scheduleEvents READ scheduleEvents NOTIFY dayChanged)
     Q_PROPERTY(QVariantList windows READ windows NOTIFY dayChanged)
     Q_PROPERTY(bool dayLoading READ dayLoading NOTIFY dayStateChanged)
     Q_PROPERTY(QString dayErrorKind READ dayErrorKind NOTIFY dayStateChanged)
@@ -190,6 +191,7 @@ public:
     QString solarNoonTime() const { return m_solarNoon.localTime; }
     double solarNoonAzimuth() const { return m_solarNoon.azimuth; }
     QString solarNoonReason() const { return m_solarNoon.reason; }
+    QVariantList scheduleEvents() const;
     QVariantList windows() const { return m_windows; }
     bool dayLoading() const { return m_dayLoading; }
     QString dayErrorKind() const { return m_dayErrorKind; }

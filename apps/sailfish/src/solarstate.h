@@ -202,6 +202,16 @@ RelativeStatusSelection select_relative_status(
     const RelativeEventInput &solarNoon,
     const std::vector<RelativeWindowInput> &windows);
 
+// Order primary schedule rows chronologically by resolved UTC instant; untimed
+// rows follow timed rows in canonical order.
+struct ScheduleEventOrderInput {
+    bool hasTime = false;
+    int64_t epochMs = 0;
+    int canonicalRank = 0;
+};
+
+std::vector<int> order_schedule_events(const std::vector<ScheduleEventOrderInput> &events);
+
 // Sensor trust/filter state for the live magnetic compass. Qt-free so the
 // freshness, hysteresis, smoothing, and warning-precedence rules are host-tested.
 enum class TrustIndicator {

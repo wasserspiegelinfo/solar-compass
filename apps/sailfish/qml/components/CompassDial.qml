@@ -14,8 +14,10 @@ Item {
     property bool belowHorizon: false
     property bool sunriseAvailable: false
     property double sunriseAzimuth: 0
+    property string sunriseReason: ""
     property bool sunsetAvailable: false
     property double sunsetAzimuth: 0
+    property string sunsetReason: ""
     property bool solarNoonAvailable: false
     property double solarNoonAzimuth: 0
     property var windows: []
@@ -85,11 +87,21 @@ Item {
                 nightGradient.addColorStop(0, appConstants.colors.dialNightSkyInner)
                 nightGradient.addColorStop(1, appConstants.colors.dialNightSkyOuter)
 
-                var hasDayArc = dial.sunriseAvailable && dial.sunsetAvailable
-                var fillDayWhole = !hasDayArc && !dial.belowHorizon
+                var polarDay = !dial.sunriseAvailable && !dial.sunsetAvailable
+                    && dial.sunriseReason === appConstants.reason.alwaysAbove
+                    && dial.sunsetReason === appConstants.reason.alwaysAbove
+                var polarNight = !dial.sunriseAvailable && !dial.sunsetAvailable
+                    && dial.sunriseReason === appConstants.reason.alwaysBelow
+                    && dial.sunsetReason === appConstants.reason.alwaysBelow
+                var bothEvents = dial.sunriseAvailable && dial.sunsetAvailable
+                var partialArc = !bothEvents && !polarDay && !polarNight
+                    && dial.solarNoonAvailable
+                    && (dial.sunriseAvailable || dial.sunsetAvailable)
+                var hasDayArc = bothEvents || partialArc
+                var fillDayWhole = polarDay
+                var arcStartAzimuth = 0
                 var arcSweep = 0
-                var startAngle = 0
-                if (hasDayArc) {
+                if (bothEvents) {
                     var clockwiseSweep = dial.normalizeDegrees(
                         dial.sunsetAzimuth - dial.sunriseAzimuth)
                     arcSweep = clockwiseSweep
@@ -99,8 +111,23 @@ Item {
                         if (noonOffset > clockwiseSweep + 0.001)
                             arcSweep = clockwiseSweep - 360
                     }
-                    startAngle = dial.degToRad(dial.sunriseAzimuth)
+                    arcStartAzimuth = dial.sunriseAzimuth
+                } else if (partialArc) {
+                    var clockwisePath = dial.solarNoonAzimuth >= 90
+                        && dial.solarNoonAzimuth <= 270
+                    if (dial.sunriseAvailable) {
+                        arcStartAzimuth = dial.sunriseAzimuth
+                        arcSweep = clockwisePath
+                            ? dial.normalizeDegrees(dial.solarNoonAzimuth - dial.sunriseAzimuth)
+                            : -dial.normalizeDegrees(dial.sunriseAzimuth - dial.solarNoonAzimuth)
+                    } else {
+                        arcStartAzimuth = dial.solarNoonAzimuth
+                        arcSweep = clockwisePath
+                            ? dial.normalizeDegrees(dial.sunsetAzimuth - dial.solarNoonAzimuth)
+                            : -dial.normalizeDegrees(dial.solarNoonAzimuth - dial.sunsetAzimuth)
+                    }
                 }
+                var startAngle = hasDayArc ? dial.degToRad(arcStartAzimuth) : 0
 
                 if (!fillDayWhole) {
                     ctx.fillStyle = nightGradient
@@ -118,7 +145,7 @@ Item {
                             var starBearing = dial.normalizeDegrees(
                                 starAngle * 180 / Math.PI + 90)
                             var starOffset = dial.normalizeDegrees(
-                                starBearing - dial.sunriseAzimuth)
+                                starBearing - arcStartAzimuth)
                             var inDayArc = arcSweep > 0
                                 ? starOffset <= arcSweep
                                 : starOffset >= 360 + arcSweep
@@ -137,21 +164,20 @@ Item {
                     ctx.globalAlpha = 1.0
                 }
 
-                if (hasDayArc || fillDayWhole) {
+                if (fillDayWhole) {
                     ctx.fillStyle = dayGradient
-                    if (!hasDayArc) {
-                        ctx.beginPath()
-                        ctx.arc(cx, cy, ringInner, 0, Math.PI * 2, false)
-                        ctx.fill()
-                    } else {
-                        var sweepRad = arcSweep * Math.PI / 180
-                        ctx.beginPath()
-                        ctx.moveTo(cx, cy)
-                        ctx.arc(cx, cy, ringInner, startAngle, startAngle + sweepRad,
-                                sweepRad < 0)
-                        ctx.closePath()
-                        ctx.fill()
-                    }
+                    ctx.beginPath()
+                    ctx.arc(cx, cy, ringInner, 0, Math.PI * 2, false)
+                    ctx.fill()
+                } else if (hasDayArc) {
+                    ctx.fillStyle = dayGradient
+                    var sweepRad = arcSweep * Math.PI / 180
+                    ctx.beginPath()
+                    ctx.moveTo(cx, cy)
+                    ctx.arc(cx, cy, ringInner, startAngle, startAngle + sweepRad,
+                            sweepRad < 0)
+                    ctx.closePath()
+                    ctx.fill()
                 }
             }
 
@@ -440,20 +466,16 @@ Item {
 
     Connections {
         target: dial
-        onAzimuthChanged: {
-            sunCanvas.requestPaint()
-            backgroundCanvas.requestPaint()
-        }
+        onAzimuthChanged: sunCanvas.requestPaint()
         onElevationChanged: sunCanvas.requestPaint()
-        onBelowHorizonChanged: {
-            sunCanvas.requestPaint()
-            backgroundCanvas.requestPaint()
-        }
+        onBelowHorizonChanged: sunCanvas.requestPaint()
         onWindowsChanged: backgroundCanvas.requestPaint()
         onSunriseAvailableChanged: backgroundCanvas.requestPaint()
         onSunriseAzimuthChanged: backgroundCanvas.requestPaint()
+        onSunriseReasonChanged: backgroundCanvas.requestPaint()
         onSunsetAvailableChanged: backgroundCanvas.requestPaint()
         onSunsetAzimuthChanged: backgroundCanvas.requestPaint()
+        onSunsetReasonChanged: backgroundCanvas.requestPaint()
         onSolarNoonAvailableChanged: backgroundCanvas.requestPaint()
         onSolarNoonAzimuthChanged: backgroundCanvas.requestPaint()
         onHasSunChanged: {
