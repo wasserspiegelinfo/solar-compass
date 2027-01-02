@@ -1,0 +1,13 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "includePaths": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "core/Cargo.toml",
+    "apps/sailfish/rust/Cargo.toml",
+    ".github/workflows/**"
+  ]
+}
