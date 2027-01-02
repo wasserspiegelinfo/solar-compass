@@ -320,13 +320,21 @@ launch path, so trace uses flushed `stderr`.
   positive, ~9° tilt); an upright ~56° posture was rejected by the 30° tilt
   threshold.
 - Orientation handling uses `QScreen::angleBetween(primaryOrientation(),
-  orientation())` (page-rotation correction) because QtSensors/sensorfw reports
-  azimuth relative to the primary portrait top; `nativeOrientation()` on this
-  device can be inverted and added a 180° offset (caught when facing south).
-  Portrait and German locale (`Sonnenkompass`,
-  `über dem Horizont`, `Kalibrierung`, `MN +3.7° O`, `Zeitplan`) were verified
-  visually by screenshot; needle, 30° labels, sun glyph, wedges, status row,
-  declination readout, and schedule render cleanly in dark ambience.
+  focusedWindow.contentOrientation())` (falling back to screen orientation) as
+  the page-rotation correction, because QtSensors/sensorfw reports azimuth
+  relative to the primary portrait top and an orientation-locked page must use
+  its rendered content rotation. Final flat portrait north aligned the needle
+  near the top/`MN` tick with Sensor/Calibration green. Tilting upright showed
+  `Hold phone flat`, hid the needle, and kept layout stable; flat recovery
+  restored the needle. Both 90° physical landscape rotations (UI orientation
+  lock active) rotated the needle right/left consistently, and returning to
+  portrait restored it near the top. A second-phone check earlier showed that a
+  phone on a metal stand/near electronics can report a large azimuth skew even
+  after figure-8; moving off the stand and recalibrating brought it close.
+  Portrait and German locale (`Sonnenkompass`, `über dem Horizont`,
+  `Kalibrierung`, `MN +3.7° O`, `Zeitplan`) were verified visually by
+  screenshot; needle, 30° labels, sun glyph, wedges, status row, declination
+  readout, and schedule render cleanly in dark ambience.
 - Light ambience (Snow White) was verified: theme repaint updates the dial, sun
   glyph stays readable with its dark outline, and the MN tag/needle remain
   distinct. A blackout test location (89°, -121°) hid the MN tick/needle and
@@ -341,7 +349,6 @@ launch path, so trace uses flushed `stderr`.
   validity window, local-sensor privacy, and remote-location alignment
   limitation. The probe/settings were restored after each test (original active
   location: 49.4826, 8.4468, Europe/Berlin).
-- Remaining device acceptance (landscape rotation/transition, tilt warning and
-  hysteresis, missing/poor sensor states, full navigation/cover lifecycle,
-  remote-location disclaimer in About) is tracked in tasks 1.2, 4.3–4.4, and
-  7.1–7.4.
+- All planned device acceptance checks are recorded; calibration help/
+  re-calibration diagnostics and nearby-metal guidance remain the documented
+  follow-up change.

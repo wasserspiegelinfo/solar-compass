@@ -3,7 +3,7 @@
 ## 1. Device and dependency verification
 
 - [x] 1.1 Run a minimal sensor probe under Sailjail with `Permissions=Location` only; confirm `Compass` and `Accelerometer` availability and temporarily record actual `calibrationLevel` values (qreal 0.0–1.0) flat, upright, portrait, and landscape plus the face-up accelerometer `z` sign; verify probe output is temporary and never persisted/logged by the app.
-- [ ] 1.2 Verify the QtSensors azimuth sign/orientation in portrait, both supported landscape directions, and the transition against a known heading; account for sensorfw forwarding native azimuth (unsupported axes orientation mode), record the explicit native-to-page conversion mapping/results in `apps/sailfish/notes/harbour-packaging.md`.
+- [x] 1.2 Verify the QtSensors azimuth sign/orientation in portrait, both supported landscape directions, and the transition against a known heading; account for sensorfw forwarding native azimuth (unsupported axes orientation mode), record the explicit native-to-page conversion mapping/results in `apps/sailfish/notes/harbour-packaging.md`.
 - [x] 1.3 Confirm the SDK target has `QtSensors 5.2` QML and that adding `qt5-qtdeclarative-import-sensors` to the RPM `Requires` is accepted by Harbour validation without a new Sailjail permission.
 
 ## 2. Core offline WMM2025 declination
@@ -25,7 +25,7 @@
 
 - [x] 4.1 Add `QtSensors 5.2` `Compass` and `Accelerometer` objects on `CompassPage.qml` wired to the controller, active only when `page.status === PageStatus.Active` and the app is active, with `if (!reading)` guards and bounded data rate/throttle; report readings/availability/errors to the controller without relying on `axesOrientationMode`, pass/derive the current page orientation for explicit native-to-page conversion, and verify imports load on the Sailfish target without QML-owned timeouts.
 - [x] 4.2 Implement the compact centered status row below the dial with separate `Sensor` and `Calibration` indicators using distinct non-color state glyphs, labels, and accessible reasons (warm-up, no sensor, calibrate, not applicable, healthy), the localized declination readout, declination-unavailable and weak-field caution states, and declination accessibility wording noting the active-location/remote-alignment limitation; verify all states render without clipping on narrow widths and German strings.
-- [ ] 4.3 Implement the transient localized `Hold phone flat` and tilt-unavailable warnings in reserved space or an overlay near the dial without shifting the time/slider, honoring single-warning precedence and hysteresis; verify on device that layouts do not jump and warnings never overlap.
+- [x] 4.3 Implement the transient localized `Hold phone flat` and tilt-unavailable warnings in reserved space or an overlay near the dial without shifting the time/slider, honoring single-warning precedence and hysteresis; verify on device that layouts do not jump and warnings never overlap.
 - [x] 4.4 Ensure startup unresolved, navigation away, dialog/page deactivation, backgrounding, and cover activation stop subscriptions/watchdog and show no stale needle/declination; verify with `compass_sensor_start`/`compass_sensor_stop` traces and device lifecycle checks.
 
 ## 5. Dial visual refresh and magnetic needle rendering
@@ -45,7 +45,7 @@
 
 ## 7. Device acceptance and integration verification
 
-- [ ] 7.1 On device, verify the needle follows phone heading and detects known bearings in portrait, both supported landscape directions, and the transition; verify the needle remains phone-relative (never rotated by active/remote declination), only the `MN` tick/readout use the active location model, aligning with the fixed `MN` tick makes dial top True North when the active location matches the phone's location, and the needle stays live while scrubbing.
+- [x] 7.1 On device, verify the needle follows phone heading and detects known bearings in portrait, both supported landscape directions, and the transition; verify the needle remains phone-relative (never rotated by active/remote declination), only the `MN` tick/readout use the active location model, aligning with the fixed `MN` tick makes dial top True North when the active location matches the phone's location, and the needle stays live while scrubbing.
 - [x] 7.2 On device, verify the declination readout and `MN` tick update on active location/app resume/page activation/foreground date or clock change/Reset to Now, stay unchanged while scrubbing within the window, match a known local reference, and handle zero/east/west formatting, German directions, and remote-location disclaimer visibility.
 - [x] 7.3 On device/host fixtures, verify trust scenarios: neutral warm-up without red flash, 2,000 ms freshness boundary and warm-up timeout, missing sensor, poor calibration, missing/unusable/stale accelerometer/tilt-only dropout and recovery, excessive tilt with hysteresis, face-down/upside-down rejection, single-warning precedence/no overlap, blackout/caution/declination-unavailable fail-closed states, and scrubbed expiry/clock-correction handling where feasible.
 - [x] 7.4 On device, verify sensor lifecycle on background/resume, page navigation, dialog deactivation, startup-unresolved, and cover activation; confirm trace events are coordinate/heading-free, no stale needle, and no background timer.
