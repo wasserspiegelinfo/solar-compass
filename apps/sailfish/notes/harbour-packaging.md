@@ -376,3 +376,31 @@ launch path, so trace uses flushed `stderr`.
 - All planned device acceptance checks are recorded; calibration help/
   re-calibration diagnostics and nearby-metal guidance remain the documented
   follow-up change.
+
+## Localization and identifier device checks (2027-01-02)
+
+- `task test`, `task lint`, `task smoke` (bridge/state/identifiers), and `task i18n`
+  (self-test + repository check) passed offline. `task build` and `task check`
+  passed with 0 errors/0 warnings; lupdate/lrelease reported 153 finished German
+  translations and 0 unfinished; a clean rebuild left both tracked catalogs
+  unchanged; RPM contains `qml/components/SolarText.qml` and the German `.qm`,
+  and packaged desktop keeps `Permissions=Location` only.
+- English locale (`en_US.utf8`): main dial/schedule showed `1/2/27`, `1:46 PM`,
+  `12:00 AM`/`11:59 PM`, `8:22 AM`, `198.1°`/`+15.7°`, `MN +3.7° E`; home cover
+  card showed `1:50 PM`, `1/2/27`, `3:42 PM`,
+  `Next: Evening golden hour`, localized `above horizon` and `Live`.
+- German locale (`LANG=de_DE.UTF-8 LANGUAGE=de`): main dial/schedule showed
+  `Sonnenkompass`, `02.01.27`, `13:47`, `00:00`/`23:59`, `08:22`, decimal comma
+  (`198,3°`, `+15,6°`, `49,4826, 8,4468`), `MN +3,7° O`, `über dem Horizont`,
+  `Sensor`/`Kalibrierung`, `Zeitplan`; home cover card showed
+  `Als Nächstes: Abendliche goldene Stunde` wrapped in German and localized
+  date/time/sun values.
+- Locations search in German showed singular `Ergebnis: 1` (Berlin) and plural
+  `Ergebnisse: 436` (query `a`); corrupt saved-locations data showed the
+  localized `Die Daten der gespeicherten Orte sind beschädigt...` message and
+  `Gespeicherte Orte zurücksetzen`; startup flow showed German locating/cancel/
+  search/saved/last-resort labels; About page retained all German content.
+  Existing `settings.ini` active/saved data loaded unchanged and was restored
+  byte-identical after tests; no QML/runtime errors were logged.
+- Tests altered the device settings/launch locale only temporarily; original
+  `settings.ini` and normal app launch were restored.
