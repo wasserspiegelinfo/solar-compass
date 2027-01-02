@@ -22,7 +22,7 @@
 
 - [x] 4.1 Run the complete host check sequence offline after dependency fetch (`task lint`, `task test`, `task smoke`, `task i18n`) and confirm all pass.
 - [x] 4.2 Run the CI Sailfish container steps end-to-end against the checkout and confirm the RPM artifact exists, passes `rpmvalidation`, and the tracked `.ts` catalogs are unchanged.
-- [ ] 4.3 Verify the workflow on GitHub Actions (PR or `workflow_dispatch`) runs all four jobs and that a failing Rust/smoke/i18n/Sailfish check fails the workflow; record the run link in the change verification notes.
+- [x] 4.3 Verify the workflow on GitHub Actions (PR or `workflow_dispatch`) runs all four jobs and that a failing Rust/smoke/i18n/Sailfish check fails the workflow; record the run link in the change verification notes.
 
 ## Workflow follow-up
 
