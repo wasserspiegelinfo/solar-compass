@@ -46,7 +46,7 @@ struct WindowUiData {
 struct DayUiData {
     bool ok = false;
     QString errorKind;
-    QString error;
+    QString errorDetail;
     EventUiData sunrise;
     EventUiData sunset;
     EventUiData solarNoon;
@@ -87,8 +87,8 @@ class SolarController : public QObject
     Q_PROPERTY(QVariantMap coverWindow READ coverWindow NOTIFY coverWindowChanged)
     Q_PROPERTY(bool liveMode READ liveMode NOTIFY liveModeChanged)
     Q_PROPERTY(bool startupLocationRequired READ startupLocationRequired NOTIFY startupLocationRequiredChanged)
-    Q_PROPERTY(QString startupError READ startupError NOTIFY startupErrorChanged)
     Q_PROPERTY(QString startupErrorKind READ startupErrorKind NOTIFY startupErrorChanged)
+    Q_PROPERTY(QString startupErrorDetail READ startupErrorDetail NOTIFY startupErrorChanged)
 
     Q_PROPERTY(bool hasSun READ hasSun NOTIFY sunChanged)
     Q_PROPERTY(double sunAzimuth READ sunAzimuth NOTIFY sunChanged)
@@ -108,21 +108,22 @@ class SolarController : public QObject
     Q_PROPERTY(QString solarNoonReason READ solarNoonReason NOTIFY dayChanged)
     Q_PROPERTY(QVariantList windows READ windows NOTIFY dayChanged)
     Q_PROPERTY(bool dayLoading READ dayLoading NOTIFY dayStateChanged)
-    Q_PROPERTY(QString dayError READ dayError NOTIFY dayStateChanged)
     Q_PROPERTY(QString dayErrorKind READ dayErrorKind NOTIFY dayStateChanged)
+    Q_PROPERTY(QString dayErrorDetail READ dayErrorDetail NOTIFY dayStateChanged)
 
     Q_PROPERTY(QVariantList savedLocations READ savedLocations NOTIFY savedChanged)
     Q_PROPERTY(bool savedCorrupt READ savedCorrupt NOTIFY savedChanged)
-    Q_PROPERTY(QString savedError READ savedError NOTIFY savedChanged)
+    Q_PROPERTY(QString savedErrorKind READ savedErrorKind NOTIFY savedChanged)
+    Q_PROPERTY(QString savedErrorDetail READ savedErrorDetail NOTIFY savedChanged)
 
     Q_PROPERTY(QVariantList searchResults READ searchResults NOTIFY searchChanged)
     Q_PROPERTY(bool searchLoading READ searchLoading NOTIFY searchChanged)
-    Q_PROPERTY(QString searchError READ searchError NOTIFY searchChanged)
     Q_PROPERTY(QString searchErrorKind READ searchErrorKind NOTIFY searchChanged)
+    Q_PROPERTY(QString searchErrorDetail READ searchErrorDetail NOTIFY searchChanged)
 
     Q_PROPERTY(bool gpsLoading READ gpsLoading NOTIFY gpsChanged)
-    Q_PROPERTY(QString gpsError READ gpsError NOTIFY gpsChanged)
     Q_PROPERTY(QString gpsErrorKind READ gpsErrorKind NOTIFY gpsChanged)
+    Q_PROPERTY(QString gpsErrorDetail READ gpsErrorDetail NOTIFY gpsChanged)
 
     Q_PROPERTY(double magneticDeclinationDeg READ magneticDeclinationDeg NOTIFY declinationChanged)
     Q_PROPERTY(bool hasDeclination READ hasDeclination NOTIFY declinationChanged)
@@ -146,7 +147,7 @@ public:
     double locationLon() const { return m_locationLon; }
     QString locationTz() const { return m_locationTz; }
 
-    QString dateText() const { return m_date.toString(QStringLiteral("yyyy-MM-dd")); }
+    QString dateText() const;
     int selectedYear() const { return m_date.year(); }
     int selectedMonth() const { return m_date.month(); }
     int selectedDay() const { return m_date.day(); }
@@ -162,8 +163,8 @@ public:
     QVariantMap coverWindow() const { return m_coverWindow; }
     bool liveMode() const { return m_liveSession.live; }
     bool startupLocationRequired() const { return m_startup.required; }
-    QString startupError() const { return m_startupError; }
     QString startupErrorKind() const { return m_startupErrorKind; }
+    QString startupErrorDetail() const { return m_startupErrorDetail; }
 
     bool hasSun() const { return m_hasSun; }
     double sunAzimuth() const { return m_sunAzimuth; }
@@ -183,21 +184,22 @@ public:
     QString solarNoonReason() const { return m_solarNoon.reason; }
     QVariantList windows() const { return m_windows; }
     bool dayLoading() const { return m_dayLoading; }
-    QString dayError() const { return m_dayError; }
     QString dayErrorKind() const { return m_dayErrorKind; }
+    QString dayErrorDetail() const { return m_dayErrorDetail; }
 
     QVariantList savedLocations() const { return m_savedLocationsVariant; }
     bool savedCorrupt() const { return m_savedCorrupt; }
-    QString savedError() const { return m_savedError; }
+    QString savedErrorKind() const { return m_savedErrorKind; }
+    QString savedErrorDetail() const { return m_savedErrorDetail; }
 
     QVariantList searchResults() const { return m_searchResultsVariant; }
     bool searchLoading() const { return m_searchLoading; }
-    QString searchError() const { return m_searchError; }
     QString searchErrorKind() const { return m_searchErrorKind; }
+    QString searchErrorDetail() const { return m_searchErrorDetail; }
 
     bool gpsLoading() const { return m_gpsLoading; }
-    QString gpsError() const { return m_gpsError; }
     QString gpsErrorKind() const { return m_gpsErrorKind; }
+    QString gpsErrorDetail() const { return m_gpsErrorDetail; }
 
     double magneticDeclinationDeg() const { return m_magneticDeclinationDeg; }
     bool hasDeclination() const { return m_hasDeclination; }
@@ -209,6 +211,11 @@ public:
     QString compassWarning() const { return m_compassWarning; }
     bool compassNeedleVisible() const { return m_compassNeedleVisible; }
     double compassNeedleRotationDeg() const { return m_compassNeedleRotationDeg; }
+
+    Q_INVOKABLE QString formatMinuteOfDay(int minute) const;
+    Q_INVOKABLE QString formatCoordinates(double lat, double lon) const;
+    Q_INVOKABLE QString formatDegrees(double value) const;
+    Q_INVOKABLE QString formatSignedDegrees(double value) const;
 
     Q_INVOKABLE void setMinute(int minute);
     Q_INVOKABLE void setDateFromPicker(int year, int month, int day);
@@ -267,21 +274,23 @@ private:
         QString tz;
     };
 
+    QString isoDate() const;
     QString settingsFilePath() const;
     bool persistState(const QString &name, double lat, double lon, const QString &tz,
-                      const QString &savedJson, QString *error);
+                      const QString &savedJson, QString *errorKind, QString *errorDetail);
     bool applyActiveLocation(const QString &name, double lat, double lon, const QString &tz,
-                             QString *error, QString *errorKind, bool persist = true,
+                             QString *errorKind, QString *errorDetail, bool persist = true,
                              StartupSelection startupSelection = StartupSelection::Search);
     bool completeStartupLocation(const QString &name, double lat, double lon, const QString &tz,
-                                 QString *error, QString *errorKind,
+                                 QString *errorKind, QString *errorDetail,
                                  StartupSelection startupSelection);
-    void setStartupError(const QString &kind, const QString &message);
+    void setStartupError(const QString &kind, const QString &detail);
     void clearStartupError();
-    bool guardActiveLocationForSavedAction(const QString &message);
+    void setSavedError(const QString &kind, const QString &detail);
+    bool guardActiveLocationForSavedAction();
     void refreshSavedVariants();
     bool decodeIntoList(const QString &json, QVector<SavedLocationUi> *out,
-                        QString *error, QString *errorKind) const;
+                        QString *errorKind, QString *errorDetail) const;
 
     void requestDayCompute();
     void clearDayData();
@@ -306,7 +315,7 @@ private:
 
     void handleGpsPosition(const QGeoPositionInfo &info, quint64 generation);
     void scheduleGpsRetry(quint64 generation);
-    void finishGpsWithError(const QString &kind, const QString &message);
+    void finishGpsWithError(const QString &kind, const QString &detail = QString());
     void cleanupGps();
     void requestCurrentLocationInternal(bool startupAuto);
     void scheduleStartupGpsDispatch();
@@ -343,14 +352,14 @@ private:
     QVector<WindowUiData> m_windowData;
     QVariantList m_windows;
     bool m_dayLoading = false;
-    QString m_dayError;
     QString m_dayErrorKind;
+    QString m_dayErrorDetail;
     DayTracker m_dayTracker;
 
     LiveSession m_liveSession;
     StartupSession m_startup;
-    QString m_startupError;
     QString m_startupErrorKind;
+    QString m_startupErrorDetail;
     QTimer *m_startupGpsDispatchTimer = nullptr;
     QTimer *m_liveTimer = nullptr;
     qint64 m_lastLiveRefreshMs = 0;
@@ -377,19 +386,20 @@ private:
     QVector<SavedLocationUi> m_savedList;
     QVariantList m_savedLocationsVariant;
     bool m_savedCorrupt = false;
-    QString m_savedError;
+    QString m_savedErrorKind;
+    QString m_savedErrorDetail;
 
     RequestGate m_searchGate;
     QVector<CityUiData> m_searchCities;
     QVariantList m_searchResultsVariant;
     bool m_searchLoading = false;
-    QString m_searchError;
     QString m_searchErrorKind;
+    QString m_searchErrorDetail;
 
     RequestGate m_gpsGate;
     bool m_gpsLoading = false;
-    QString m_gpsError;
     QString m_gpsErrorKind;
+    QString m_gpsErrorDetail;
     qint64 m_gpsStartedMs = 0;
     QGeoPositionInfoSource *m_gpsSource = nullptr;
     QTimer *m_gpsDeadlineTimer = nullptr;

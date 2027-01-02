@@ -15,7 +15,7 @@ pub use astronomy::{
     SunPosition, Window, WindowBoundary, WindowId, ELEV_EPS_DEG, MIN_WINDOW_MS,
 };
 pub use declination::{magnetic_declination, MagneticDeclination};
-pub use error::{CoreError, CoreResult, ErrorKind};
+pub use error::{CoreError, CoreResult, ErrorDetail, ErrorKind};
 pub use location::{
     add_saved_location, decode_saved_locations, delete_saved_location, encode_saved_locations,
     rename_saved_location, search_cities, validate_saved_locations, City, Location,

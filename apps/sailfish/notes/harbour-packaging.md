@@ -34,7 +34,8 @@ Architectures: `aarch64`, `armv7hl`, `i486`, `noarch`. MVP supports `aarch64` de
 task deps            # host cargo fetch (network once)
 task test            # cargo test --workspace --locked --offline
 task lint            # cargo fmt --check + clippy -D warnings (offline)
-task smoke           # host C++ bridge (ffi-test) + state smoke tests
+task smoke           # host C++ bridge (ffi-test) + state tests + identifiers
+task i18n            # offline translation and identifier checks
 task engine:setup    # one-time SDK engine setup (Rust i686 host + aarch64 target + cross wrappers)
 task engine:deps     # optional: warm engine Cargo cache (network once)
 task engine:rust     # cross-build core + FFI staticlib for aarch64
@@ -75,6 +76,29 @@ task deploy          # install RPM, kill/relaunch app on device
   URLs from a normal launcher start of the installed RPM under Sailjail.
 - Qt target is 5.6.3: avoid Qt 5.7+ APIs and cast 64-bit FFI epoch integers to
   `qlonglong` before wrapping in `QVariant`/`QVariantMap`.
+
+## Localization and identifier maintenance
+
+- User-facing text is QML `qsTr` only; `components/SolarText.qml` owns shared
+  reason/warning/window/error mappings and the plural search-count label. Raw
+  Rust/C++ diagnostic `error_message` text is never bound to QML.
+- Stable tokens, settings keys, trace events, model fields, colors, and theme
+  icon URLs are centralized in `src/solarids.h/.cpp` and exposed to QML via the
+  `appConstants` context property. `task smoke` builds and runs
+  `identifiers_smoke` with `-Wswitch-enum -Werror=switch-enum`; keep existing
+  token/key values byte-identical for settings and wire compatibility.
+- Refresh both tracked catalogs in the SDK/Qt environment from `apps/sailfish`
+  with `lupdate -no-obsolete qml -ts translations/harbour-solarcompass.ts translations/harbour-solarcompass-de.ts`;
+  keep real German formal *Sie* translations including `<numerusform>` plural
+  forms and zero `unfinished` markers in the German catalog. The base catalog
+  remains the unfinished source template.
+- Run offline `task i18n` (checker `--self-test` plus repository check): it
+  rejects hard-coded QML/C++ user text, raw `error_message` bindings, inline
+  status/window/icon/color literals, `toFixed` display formatting, unfinished or
+  empty German translations, missing plural forms, and catalog/source drift.
+- After committing catalogs, a clean `task build` must leave both `.ts` files
+  unchanged; verify English and German UI on device including both cover sizes
+  and existing `settings.ini` reload compatibility.
 
 ## Cover page notes
 

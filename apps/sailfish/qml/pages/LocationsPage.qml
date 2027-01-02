@@ -1,23 +1,16 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components"
 
 Page {
     id: page
 
+    SolarText {
+        id: labels
+    }
+
     property string searchText: ""
     property int renameIndex: -1
-
-    function reasonText(reason) {
-        if (reason === "permission_denied")
-            return qsTr("Location permission denied")
-        if (reason === "timeout")
-            return qsTr("Location lookup timed out")
-        if (reason === "unavailable")
-            return qsTr("Location unavailable")
-        if (reason === "invalid_timezone")
-            return qsTr("Device time zone unavailable")
-        return reason
-    }
 
     function selectCity(index) {
         if (appController.selectSearchResult(index))
@@ -136,13 +129,11 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: appController.gpsError !== ""
+                visible: appController.gpsErrorKind !== ""
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.highlightColor
-                text: appController.gpsError !== ""
-                    ? page.reasonText(appController.gpsErrorKind) + ": " + appController.gpsError
-                    : ""
+                text: labels.gpsErrorText(appController.gpsErrorKind, appController.gpsErrorDetail)
             }
 
             SearchField {
@@ -167,18 +158,29 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: appController.searchError !== ""
+                visible: !appController.searchLoading && appController.searchErrorKind === ""
+                    && appController.searchResults.length > 0
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryColor
+                text: labels.resultCountText(appController.searchResults.length)
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                visible: appController.searchErrorKind !== ""
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.highlightColor
-                text: appController.searchError
+                text: labels.searchErrorText(appController.searchErrorKind, appController.searchErrorDetail)
             }
 
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 visible: page.searchText.trim().length > 0 && !appController.searchLoading
-                    && appController.searchError === "" && appController.searchResults.length === 0
+                    && appController.searchErrorKind === "" && appController.searchResults.length === 0
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.secondaryColor
@@ -228,7 +230,7 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.highlightColor
-                text: qsTr("Saved locations data is corrupt: ") + appController.savedError
+                text: labels.savedErrorText(appController.savedErrorKind, appController.savedErrorDetail)
             }
 
             Button {
@@ -251,11 +253,11 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: appController.savedError !== "" && !appController.savedCorrupt
+                visible: appController.savedErrorKind !== "" && !appController.savedCorrupt
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.highlightColor
-                text: appController.savedError
+                text: labels.savedErrorText(appController.savedErrorKind, appController.savedErrorDetail)
             }
 
             Repeater {
@@ -280,8 +282,8 @@ Page {
                         }
 
                         Label {
-                            text: Number(modelData.lat).toFixed(4) + ", "
-                                + Number(modelData.lon).toFixed(4) + " • " + modelData.tz
+                            text: appController.formatCoordinates(modelData.lat, modelData.lon)
+                                + " • " + modelData.tz
                             font.pixelSize: Theme.fontSizeExtraSmall
                             color: Theme.secondaryColor
                             elide: Text.ElideRight
@@ -297,7 +299,7 @@ Page {
                         spacing: Theme.paddingSmall
 
                         IconButton {
-                            icon.source: "image://theme/icon-m-edit"
+                            icon.source: appConstants.icon.edit
                             Accessible.role: Accessible.Button
                             Accessible.name: qsTr("Rename")
                             Accessible.onPressAction: page.openRenameDialog(index, modelData.name)
@@ -305,7 +307,7 @@ Page {
                         }
 
                         IconButton {
-                            icon.source: "image://theme/icon-m-delete"
+                            icon.source: appConstants.icon.delete
                             Accessible.role: Accessible.Button
                             Accessible.name: qsTr("Delete")
                             Accessible.onPressAction: appController.deleteSavedLocation(index)

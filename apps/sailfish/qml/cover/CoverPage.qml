@@ -1,54 +1,31 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components"
 
 CoverBackground {
     id: cover
+
+    SolarText {
+        id: labels
+    }
 
     readonly property bool hasLocation: !appController.startupLocationRequired
     readonly property bool compact: cover.size === Cover.Small
     readonly property var win: appController.coverWindow
     readonly property bool hasWindow: win.found === true
-        && !appController.dayLoading && appController.dayError === ""
+        && !appController.dayLoading && appController.dayErrorKind === ""
 
-    function windowTitle(id) {
-        if (id === "morning_blue")
-            return qsTr("Morning blue hour")
-        if (id === "morning_golden")
-            return qsTr("Morning golden hour")
-        if (id === "evening_golden")
-            return qsTr("Evening golden hour")
-        if (id === "evening_blue")
-            return qsTr("Evening blue hour")
-        return id
-    }
 
-    function windowColor(id) {
-        if (id === "morning_blue")
-            return "#3fa9d6"
-        if (id === "morning_golden")
-            return "#f2b544"
-        if (id === "evening_golden")
-            return "#ef7d3c"
-        return "#4b5fb8"
-    }
-
-    function formatAzimuth(value) {
-        return Number(value).toFixed(1) + "°"
-    }
-
-    function formatElevation(value) {
-        return Number(value).toFixed(1) + "°"
-    }
 
     function windowText() {
         if (appController.dayLoading)
             return qsTr("Loading schedule…")
-        if (appController.dayError !== "")
+        if (appController.dayErrorKind !== "")
             return qsTr("Schedule unavailable")
         if (hasWindow) {
             if (win.current)
-                return qsTr("Now: %1").arg(windowTitle(win.id))
-            return qsTr("Next: %1").arg(windowTitle(win.id))
+                return qsTr("Now: %1").arg(labels.windowTitle(win.id))
+            return qsTr("Next: %1").arg(labels.windowTitle(win.id))
         }
         return qsTr("No light window today")
     }
@@ -123,8 +100,8 @@ CoverBackground {
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: Theme.fontSizeExtraSmall
             color: Theme.primaryColor
-            text: formatAzimuth(appController.sunAzimuth) + " · "
-                + formatElevation(appController.sunElevation)
+            text: appController.formatDegrees(appController.sunAzimuth) + " · "
+                + appController.formatDegrees(appController.sunElevation)
         }
 
         Label {
@@ -160,7 +137,7 @@ CoverBackground {
                 width: Math.max(4, Theme.paddingSmall / 2)
                 height: windowTitleLabel.height * 0.8
                 radius: width / 2
-                color: cover.windowColor(cover.win.id)
+                color: labels.windowColor(cover.win.id)
             }
 
             Label {
@@ -199,7 +176,7 @@ CoverBackground {
         enabled: !appController.startupLocationRequired && !appController.liveMode
 
         CoverAction {
-            iconSource: "image://theme/icon-cover-refresh"
+            iconSource: appConstants.icon.coverRefresh
             onTriggered: appController.resetToNow()
         }
     }

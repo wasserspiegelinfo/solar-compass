@@ -4,15 +4,15 @@ import Sailfish.Silica 1.0
 Item {
     id: dial
 
+    SolarText {
+        id: labels
+    }
+
     property bool hasSun: true
     property double azimuth: 0
     property double elevation: 0
     property bool belowHorizon: false
     property var windows: []
-    property color morningBlueColor: "#3fa9d6"
-    property color morningGoldenColor: "#f2b544"
-    property color eveningGoldenColor: "#ef7d3c"
-    property color eveningBlueColor: "#4b5fb8"
     property bool hasDeclination: false
     property double declinationDeg: 0
     property bool showNeedle: false
@@ -34,15 +34,6 @@ Item {
         return Math.min(w, h) * 0.48
     }
 
-    function windowColor(id) {
-        if (id === "morning_blue")
-            return morningBlueColor
-        if (id === "morning_golden")
-            return morningGoldenColor
-        if (id === "evening_golden")
-            return eveningGoldenColor
-        return eveningBlueColor
-    }
 
     function repaintAll() {
         backgroundCanvas.requestPaint()
@@ -123,7 +114,7 @@ Item {
                 ctx.arc(cx, cy, wedgeInner, eEnd, s, !anticlockwise)
                 ctx.closePath()
                 ctx.globalAlpha = 0.78
-                ctx.fillStyle = dial.windowColor(win.id)
+                ctx.fillStyle = labels.windowColor(win.id)
                 ctx.fill()
                 ctx.globalAlpha = 1.0
             }
@@ -132,7 +123,7 @@ Item {
                 var mn = dial.degToRad(dial.declinationDeg)
                 var tickR = ringOuter
                 var tickLen = outer * 0.055
-                ctx.strokeStyle = "#ff5a5a"
+                ctx.strokeStyle = appConstants.colors.compassNeedle
                 ctx.lineWidth = Math.max(2, outer * 0.018)
                 ctx.beginPath()
                 ctx.moveTo(cx + Math.cos(mn) * (tickR - tickLen),
@@ -165,22 +156,22 @@ Item {
             var headHalf = outer * 0.045
 
             ctx.lineCap = "round"
-            ctx.strokeStyle = "rgba(0, 0, 0, 0.55)"
+            ctx.strokeStyle = appConstants.colors.dialHalo
             ctx.lineWidth = Math.max(4, outer * 0.045)
             ctx.beginPath()
             ctx.moveTo(cx, cy - innerR)
             ctx.lineTo(cx, cy - (tipR - headLen))
             ctx.stroke()
 
-            ctx.strokeStyle = "#ff5a5a"
+            ctx.strokeStyle = appConstants.colors.compassNeedle
             ctx.lineWidth = Math.max(2, outer * 0.022)
             ctx.beginPath()
             ctx.moveTo(cx, cy - innerR)
             ctx.lineTo(cx, cy - (tipR - headLen))
             ctx.stroke()
 
-            ctx.fillStyle = "#ff5a5a"
-            ctx.strokeStyle = "rgba(0, 0, 0, 0.55)"
+            ctx.fillStyle = appConstants.colors.compassNeedle
+            ctx.strokeStyle = appConstants.colors.dialHalo
             ctx.lineWidth = Math.max(2, outer * 0.014)
             ctx.beginPath()
             ctx.moveTo(cx, cy - tipR)
@@ -251,7 +242,7 @@ Item {
 
             var sx = cx + cosA * dotR
             var sy = cy + sinA * dotR
-            var sunYellow = "#ffd43b"
+            var sunYellow = appConstants.colors.sun
             var darkOutline = "rgba(20, 20, 20, 0.85)"
             var rayInner = dotSize * 1.35
             var rayOuter = dotSize * 1.85
@@ -349,7 +340,7 @@ Item {
                 ctx.beginPath()
                 ctx.arc(mnX, mnY, outer * 0.040, 0, Math.PI * 2, false)
                 ctx.fill()
-                ctx.fillStyle = "#ff5a5a"
+                ctx.fillStyle = appConstants.colors.compassNeedle
                 ctx.font = "bold " + Math.round(outer * 0.060) + "px sans-serif"
                 ctx.fillText("MN", mnX, mnY)
             }
@@ -371,10 +362,6 @@ Item {
             backgroundCanvas.requestPaint()
             labelsCanvas.requestPaint()
         }
-        onMorningBlueColorChanged: backgroundCanvas.requestPaint()
-        onMorningGoldenColorChanged: backgroundCanvas.requestPaint()
-        onEveningGoldenColorChanged: backgroundCanvas.requestPaint()
-        onEveningBlueColorChanged: backgroundCanvas.requestPaint()
         onWidthChanged: repaintAll()
         onHeightChanged: repaintAll()
         onVisibleChanged: if (visible) repaintAll()
@@ -388,7 +375,7 @@ Item {
 
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: dial.azimuth.toFixed(1) + "°"
+            text: appController.formatDegrees(dial.azimuth)
             font.pixelSize: Theme.fontSizeExtraLarge
             font.bold: true
             color: dial.themePrimary
@@ -396,7 +383,7 @@ Item {
 
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: (dial.elevation >= 0 ? "+" : "") + dial.elevation.toFixed(1) + "°"
+            text: appController.formatSignedDegrees(dial.elevation)
             font.pixelSize: Theme.fontSizeMedium
             color: dial.belowHorizon ? dial.themeSecondary : dial.themeHighlight
         }

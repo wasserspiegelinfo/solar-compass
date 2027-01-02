@@ -1,33 +1,21 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components"
 
 Page {
     id: page
+
+    SolarText {
+        id: labels
+    }
 
     property string searchText: ""
     property string errorKind: appController.startupErrorKind !== ""
         ? appController.startupErrorKind
         : appController.gpsErrorKind
-
-    function errorText(kind) {
-        if (kind === "permission_denied")
-            return qsTr("Location permission is denied. Enable Positioning for Solar Compass in Sailfish Settings, then tap Retry.")
-        if (kind === "timeout")
-            return qsTr("Location lookup timed out. Tap Retry or choose a city below.")
-        if (kind === "cancelled")
-            return qsTr("Location lookup cancelled. Tap Retry or choose a city below.")
-        if (kind === "unavailable")
-            return qsTr("Location is unavailable. Check Positioning in Sailfish Settings, then tap Retry.")
-        if (kind === "invalid_timezone")
-            return qsTr("The device time zone is unavailable. Set a time zone in Sailfish Settings, then tap Retry.")
-        if (kind === "persist_failed")
-            return qsTr("Could not save the location. Check available storage and try again.")
-        if (kind === "invalid_input")
-            return qsTr("This location could not be used. Try again or choose another location.")
-        if (kind === "active_required")
-            return qsTr("Choose a location first.")
-        return qsTr("Could not use this location. Try again or choose another location.")
-    }
+    property string errorDetail: appController.startupErrorKind !== ""
+        ? appController.startupErrorDetail
+        : appController.gpsErrorDetail
 
     function selectCity(index) {
         appController.selectSearchResult(index)
@@ -133,7 +121,7 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.highlightColor
-                text: page.errorText(page.errorKind)
+                text: labels.startupErrorText(page.errorKind, page.errorDetail)
             }
 
             SearchField {
@@ -158,18 +146,29 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: appController.searchError !== ""
+                visible: !appController.searchLoading && appController.searchErrorKind === ""
+                    && appController.searchResults.length > 0
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryColor
+                text: labels.resultCountText(appController.searchResults.length)
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                visible: appController.searchErrorKind !== ""
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.highlightColor
-                text: qsTr("City search is unavailable. Try again or use another option below.")
+                text: labels.searchErrorText(appController.searchErrorKind, appController.searchErrorDetail)
             }
 
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 visible: page.searchText.trim().length > 0 && !appController.searchLoading
-                    && appController.searchError === "" && appController.searchResults.length === 0
+                    && appController.searchErrorKind === "" && appController.searchResults.length === 0
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.secondaryColor
@@ -238,12 +237,12 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: appController.savedError !== "" && !appController.savedCorrupt
+                visible: appController.savedErrorKind !== "" && !appController.savedCorrupt
                     && page.errorKind === ""
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.highlightColor
-                text: qsTr("Saved locations could not be updated.")
+                text: labels.savedErrorText(appController.savedErrorKind, appController.savedErrorDetail)
             }
 
             Repeater {
@@ -271,8 +270,8 @@ Page {
                         }
 
                         Label {
-                            text: Number(modelData.lat).toFixed(4) + ", "
-                                + Number(modelData.lon).toFixed(4) + " • " + modelData.tz
+                            text: appController.formatCoordinates(modelData.lat, modelData.lon)
+                                + " • " + modelData.tz
                             font.pixelSize: Theme.fontSizeExtraSmall
                             color: Theme.secondaryColor
                             elide: Text.ElideRight

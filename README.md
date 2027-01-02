@@ -39,7 +39,8 @@ depending on `core/`; core never depends on platform code.
 task deps            # fetch host Cargo dependencies (network once)
 task test            # offline Rust workspace tests
 task lint            # formatting + clippy
-task smoke           # host C++ bridge + state smoke tests
+task smoke           # host C++ bridge + state tests + identifiers
+task i18n            # offline translation and identifier checks
 task engine:setup    # one-time SDK engine setup
 task engine:rust     # cross-compile core + FFI staticlib
 task build           # sfdk build --prepare (commit first; clean tree required)

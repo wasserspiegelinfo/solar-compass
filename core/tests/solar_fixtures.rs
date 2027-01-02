@@ -192,14 +192,12 @@ fn sun_position_is_clockwise_from_true_north_and_matches_boundary_azimuths() {
 
 #[test]
 fn invalid_coordinates_and_dates_are_typed_errors() {
-    assert_eq!(
-        Location::new("X", 91.0, 0.0, "UTC").unwrap_err().kind,
-        ErrorKind::InvalidInput
-    );
-    assert_eq!(
-        Location::new("X", 0.0, -181.0, "UTC").unwrap_err().kind,
-        ErrorKind::InvalidInput
-    );
+    let err = Location::new("X", 91.0, 0.0, "UTC").unwrap_err();
+    assert_eq!(err.kind, ErrorKind::InvalidInput);
+    assert_eq!(err.detail, ErrorDetail::InvalidCoordinates);
+    let err = Location::new("X", 0.0, -181.0, "UTC").unwrap_err();
+    assert_eq!(err.kind, ErrorKind::InvalidInput);
+    assert_eq!(err.detail, ErrorDetail::InvalidCoordinates);
     assert_eq!(
         Location::new("X", 0.0, 0.0, "Factory").unwrap_err().kind,
         ErrorKind::InvalidTimezone
@@ -208,18 +206,16 @@ fn invalid_coordinates_and_dates_are_typed_errors() {
         Location::new("X", 0.0, 0.0, "+02:00").unwrap_err().kind,
         ErrorKind::InvalidTimezone
     );
-    assert_eq!(
-        Location::new(" ", 0.0, 0.0, "UTC").unwrap_err().kind,
-        ErrorKind::InvalidInput
-    );
+    let err = Location::new(" ", 0.0, 0.0, "UTC").unwrap_err();
+    assert_eq!(err.kind, ErrorKind::InvalidInput);
+    assert_eq!(err.detail, ErrorDetail::EmptyName);
     assert_eq!(
         Location::new("X", 0.0, 0.0, "Etc/UTC").unwrap().tz,
         "Etc/UTC"
     );
-    assert_eq!(
-        parse_date("2026-02-30").unwrap_err().kind,
-        ErrorKind::InvalidInput
-    );
+    let err = parse_date("2026-02-30").unwrap_err();
+    assert_eq!(err.kind, ErrorKind::InvalidInput);
+    assert_eq!(err.detail, ErrorDetail::InvalidDate);
 }
 
 #[test]
@@ -355,10 +351,9 @@ fn local_day_bounds_cover_dst_offsets_and_skipped_dates() {
 
     // Skipped civil date and the day before it.
     let apia = loc("Apia", -13.8333, -171.7667, "Pacific/Apia");
-    assert_eq!(
-        compute_day(&apia, date("2011-12-30")).unwrap_err().kind,
-        ErrorKind::SkippedDate
-    );
+    let err = compute_day(&apia, date("2011-12-30")).unwrap_err();
+    assert_eq!(err.kind, ErrorKind::SkippedDate);
+    assert_eq!(err.detail, ErrorDetail::SkippedDate);
     let day_before = compute_day(&apia, date("2011-12-29")).unwrap();
     assert_eq!(
         day_before.day_end_utc_ms - day_before.day_start_utc_ms,
@@ -593,18 +588,12 @@ fn grazing_peak_between_midnight_samples_is_found() {
 #[test]
 fn skipped_dates_and_long_gaps_are_resolved_consistently() {
     let apia = loc("Apia", -13.8333, -171.7667, "Pacific/Apia");
-    assert_eq!(
-        resolve_local_minute("Pacific/Apia", date("2011-12-30"), 23 * 60)
-            .unwrap_err()
-            .kind,
-        ErrorKind::SkippedDate
-    );
-    assert_eq!(
-        sun_position_at_local(&apia, date("2011-12-30"), 12 * 60)
-            .unwrap_err()
-            .kind,
-        ErrorKind::SkippedDate
-    );
+    let err = resolve_local_minute("Pacific/Apia", date("2011-12-30"), 23 * 60).unwrap_err();
+    assert_eq!(err.kind, ErrorKind::SkippedDate);
+    assert_eq!(err.detail, ErrorDetail::SkippedDate);
+    let err = sun_position_at_local(&apia, date("2011-12-30"), 12 * 60).unwrap_err();
+    assert_eq!(err.kind, ErrorKind::SkippedDate);
+    assert_eq!(err.detail, ErrorDetail::SkippedDate);
 
     // Antarctica/Vostok 1994-11-01 starts at 07:00 local after a long clock jump.
     let v = resolve_local_minute("Antarctica/Vostok", date("1994-11-01"), 0).unwrap();

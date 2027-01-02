@@ -1,4 +1,5 @@
 #include "solarcontroller.h"
+#include "solarids.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -8,6 +9,7 @@
 #include <QCoreApplication>
 #include <QGeoPositionInfoSource>
 #include <QGuiApplication>
+#include <QLocale>
 #include <QScreen>
 #include <QStandardPaths>
 #include <QTime>
@@ -37,140 +39,55 @@ rust::String toRust(const QString &s) {
     return rust::String(s.toStdString());
 }
 
+QString fromToken(const char *token) {
+    return QString::fromLatin1(token);
+}
+
 QString errorKindString(ErrorKind kind) {
-    switch (kind) {
-    case ErrorKind::InvalidInput:
-        return QStringLiteral("invalid_input");
-    case ErrorKind::InvalidTimezone:
-        return QStringLiteral("invalid_timezone");
-    case ErrorKind::SkippedDate:
-        return QStringLiteral("skipped_date");
-    case ErrorKind::InvalidSavedData:
-        return QStringLiteral("invalid_saved_data");
-    case ErrorKind::NotFound:
-        return QStringLiteral("not_found");
-    case ErrorKind::Internal:
-        return QStringLiteral("internal");
-    case ErrorKind::Unavailable:
-        return QStringLiteral("unavailable");
-    }
-    return QStringLiteral("internal");
+    return fromToken(solarids::errorKindToken(kind));
+}
+
+QString errorDetailString(ErrorDetail detail) {
+    return fromToken(solarids::errorDetailToken(detail));
 }
 
 QString indicatorString(TrustIndicator indicator) {
-    switch (indicator) {
-    case TrustIndicator::Pending:
-        return QStringLiteral("pending");
-    case TrustIndicator::Good:
-        return QStringLiteral("good");
-    case TrustIndicator::Bad:
-        return QStringLiteral("bad");
-    case TrustIndicator::NotApplicable:
-        return QStringLiteral("not_applicable");
-    }
-    return QStringLiteral("pending");
+    return fromToken(solarids::trustIndicatorToken(indicator));
 }
 
 QString sensorReasonString(CompassSensorReason reason) {
-    switch (reason) {
-    case CompassSensorReason::Warmup:
-        return QStringLiteral("warmup");
-    case CompassSensorReason::Ready:
-        return QStringLiteral("ready");
-    case CompassSensorReason::NoSensor:
-        return QStringLiteral("no_sensor");
-    case CompassSensorReason::Stale:
-        return QStringLiteral("stale");
-    case CompassSensorReason::Invalid:
-        return QStringLiteral("invalid");
-    }
-    return QStringLiteral("warmup");
+    return fromToken(solarids::sensorReasonToken(reason));
 }
 
 QString warningString(CompassWarning warning) {
-    switch (warning) {
-    case CompassWarning::None:
-        return QString();
-    case CompassWarning::HoldFlat:
-        return QStringLiteral("hold_flat");
-    case CompassWarning::TiltUnavailable:
-        return QStringLiteral("tilt_unavailable");
-    case CompassWarning::DeclinationUnavailable:
-        return QStringLiteral("declination_unavailable");
-    case CompassWarning::WeakFieldCaution:
-        return QStringLiteral("weak_field_caution");
-    }
-    return QString();
+    return fromToken(solarids::warningToken(warning));
 }
 
 QString reasonString(AvailabilityReason reason) {
-    switch (reason) {
-    case AvailabilityReason::AlwaysAbove:
-        return QStringLiteral("always_above");
-    case AvailabilityReason::AlwaysBelow:
-        return QStringLiteral("always_below");
-    case AvailabilityReason::NotCrossed:
-        return QStringLiteral("not_crossed");
-    case AvailabilityReason::Tangent:
-        return QStringLiteral("tangent");
-    case AvailabilityReason::CrossesMidnight:
-        return QStringLiteral("crosses_midnight");
-    case AvailabilityReason::NoDailyExtremum:
-        return QStringLiteral("no_daily_extremum");
-    }
-    return QStringLiteral("not_crossed");
+    return fromToken(solarids::availabilityReasonToken(reason));
 }
 
 QString resolutionKindString(TimeResolutionKind kind) {
-    switch (kind) {
-    case TimeResolutionKind::Exact:
-        return QStringLiteral("exact");
-    case TimeResolutionKind::AmbiguousEarliest:
-        return QStringLiteral("ambiguous_earliest");
-    case TimeResolutionKind::GapShifted:
-        return QStringLiteral("gap_shifted");
-    }
-    return QStringLiteral("exact");
+    return fromToken(solarids::resolutionKindToken(kind));
 }
 
 QString occurrenceKindString(LocalOccurrence occurrence) {
-    switch (occurrence) {
-    case LocalOccurrence::Unique:
-        return QStringLiteral("unique");
-    case LocalOccurrence::AmbiguousFirst:
-        return QStringLiteral("ambiguous_first");
-    case LocalOccurrence::AmbiguousSecond:
-        return QStringLiteral("ambiguous_second");
-    }
-    return QStringLiteral("unique");
+    return fromToken(solarids::occurrenceToken(occurrence));
 }
 
 QString windowIdString(WindowId id) {
-    switch (id) {
-    case WindowId::MorningBlue:
-        return QStringLiteral("morning_blue");
-    case WindowId::MorningGolden:
-        return QStringLiteral("morning_golden");
-    case WindowId::EveningGolden:
-        return QStringLiteral("evening_golden");
-    case WindowId::EveningBlue:
-        return QStringLiteral("evening_blue");
-    }
-    return QStringLiteral("morning_blue");
+    return fromToken(solarids::windowIdToken(id));
 }
 
-QString localHhMm(const QString &isoDateTime) {
+QString formatLocalTimeFromIso(const QString &isoDateTime) {
     if (isoDateTime.size() < 16) {
         return QString();
     }
-    return isoDateTime.mid(11, 5);
-}
-
-QString formatHhMm(int minuteOfDay) {
-    const int m = qBound(0, minuteOfDay, 1439);
-    return QStringLiteral("%1:%2")
-        .arg(m / 60, 2, 10, QLatin1Char('0'))
-        .arg(m % 60, 2, 10, QLatin1Char('0'));
+    const QTime time = QTime::fromString(isoDateTime.mid(11, 5), QStringLiteral("HH:mm"));
+    if (!time.isValid()) {
+        return QString();
+    }
+    return QLocale().toString(time, QLocale::ShortFormat);
 }
 
 QString formatUtcOffset(int offsetSeconds) {
@@ -194,7 +111,7 @@ EventUiData eventFromFfi(const FfiEvent &event) {
     if (event.has_reason) {
         out.reason = reasonString(event.reason);
     }
-    out.localTime = localHhMm(fromRust(event.local_datetime));
+    out.localTime = formatLocalTimeFromIso(fromRust(event.local_datetime));
     out.azimuth = event.azimuth_deg;
     return out;
 }
@@ -207,8 +124,8 @@ WindowUiData windowFromFfi(const FfiWindow &window) {
     if (window.has_reason) {
         out.reason = reasonString(window.reason);
     }
-    out.startTime = window.has_start ? localHhMm(fromRust(window.start.local_datetime)) : QString();
-    out.endTime = window.has_end ? localHhMm(fromRust(window.end.local_datetime)) : QString();
+    out.startTime = window.has_start ? formatLocalTimeFromIso(fromRust(window.start.local_datetime)) : QString();
+    out.endTime = window.has_end ? formatLocalTimeFromIso(fromRust(window.end.local_datetime)) : QString();
     out.startAzimuth = window.start.azimuth_deg;
     out.endAzimuth = window.end.azimuth_deg;
     out.hasStart = window.has_start;
@@ -226,7 +143,7 @@ DayUiData runDayCompute(const QString &name, double lat, double lon, const QStri
     out.ok = snapshot.ok;
     if (!snapshot.ok) {
         out.errorKind = errorKindString(snapshot.error_kind);
-        out.error = fromRust(snapshot.error_message);
+        out.errorDetail = errorDetailString(snapshot.error_detail);
         return out;
     }
     out.sunrise = eventFromFfi(snapshot.sunrise);
@@ -241,7 +158,7 @@ DayUiData runDayCompute(const QString &name, double lat, double lon, const QStri
 struct SearchUiResult {
     bool ok = false;
     QString errorKind;
-    QString error;
+    QString errorDetail;
     QVector<CityUiData> cities;
 };
 
@@ -251,7 +168,7 @@ SearchUiResult runSearchWorker(const QString &query) {
     out.ok = result.ok;
     if (!result.ok) {
         out.errorKind = errorKindString(result.error_kind);
-        out.error = fromRust(result.error_message);
+        out.errorDetail = errorDetailString(result.error_detail);
         return out;
     }
     for (std::size_t i = 0; i < result.cities.size(); ++i) {
@@ -273,17 +190,17 @@ QVariantList windowsVariant(const QVector<WindowUiData> &windows) {
     QVariantList list;
     for (const auto &window : windows) {
         QVariantMap map;
-        map.insert(QStringLiteral("id"), window.id);
-        map.insert(QStringLiteral("available"), window.available);
-        map.insert(QStringLiteral("hasReason"), window.hasReason);
-        map.insert(QStringLiteral("reason"), window.reason);
-        map.insert(QStringLiteral("startTime"), window.startTime);
-        map.insert(QStringLiteral("endTime"), window.endTime);
-        map.insert(QStringLiteral("startAzimuth"), window.startAzimuth);
-        map.insert(QStringLiteral("endAzimuth"), window.endAzimuth);
-        map.insert(QStringLiteral("startEpochMs"),
+        map.insert(fromToken(solarids::kFieldId), window.id);
+        map.insert(fromToken(solarids::kFieldAvailable), window.available);
+        map.insert(fromToken(solarids::kFieldHasReason), window.hasReason);
+        map.insert(fromToken(solarids::kFieldReason), window.reason);
+        map.insert(fromToken(solarids::kFieldStartTime), window.startTime);
+        map.insert(fromToken(solarids::kFieldEndTime), window.endTime);
+        map.insert(fromToken(solarids::kFieldStartAzimuth), window.startAzimuth);
+        map.insert(fromToken(solarids::kFieldEndAzimuth), window.endAzimuth);
+        map.insert(fromToken(solarids::kFieldStartEpochMs),
                    static_cast<qlonglong>(window.startEpochMs));
-        map.insert(QStringLiteral("endEpochMs"),
+        map.insert(fromToken(solarids::kFieldEndEpochMs),
                    static_cast<qlonglong>(window.endEpochMs));
         list.append(map);
     }
@@ -312,7 +229,7 @@ void traceStartup(const QString &event, const QString &detail = QString()) {
 } // namespace
 
 SolarController::SolarController(QObject *parent) : QObject(parent) {
-    m_coverWindow.insert(QStringLiteral("found"), false);
+    m_coverWindow.insert(fromToken(solarids::kFieldFound), false);
     m_locationName = QStringLiteral("Berlin");
     m_locationLat = 52.52;
     m_locationLon = 13.405;
@@ -330,8 +247,35 @@ SolarController::~SolarController() {
     cleanupGps();
 }
 
+QString SolarController::isoDate() const {
+    return m_date.toString(QStringLiteral("yyyy-MM-dd"));
+}
+
+QString SolarController::dateText() const {
+    return QLocale().toString(m_date, QLocale::ShortFormat);
+}
+
+QString SolarController::formatMinuteOfDay(int minute) const {
+    const int m = qBound(0, minute, 1439);
+    return QLocale().toString(QTime(m / 60, m % 60), QLocale::ShortFormat);
+}
+
+QString SolarController::formatCoordinates(double lat, double lon) const {
+    const QLocale locale;
+    return locale.toString(lat, 'f', 4) + QStringLiteral(", ")
+        + locale.toString(lon, 'f', 4);
+}
+
+QString SolarController::formatDegrees(double value) const {
+    return QLocale().toString(value, 'f', 1) + QStringLiteral("°");
+}
+
+QString SolarController::formatSignedDegrees(double value) const {
+    return (value >= 0 ? QStringLiteral("+") : QString()) + formatDegrees(value);
+}
+
 QString SolarController::timeText() const {
-    return formatHhMm(m_minute);
+    return formatMinuteOfDay(m_minute);
 }
 
 QString SolarController::settingsFilePath() const {
@@ -340,7 +284,7 @@ QString SolarController::settingsFilePath() const {
         dir = QDir::homePath() + QStringLiteral("/.config/harbour-solarcompass");
     }
     QDir().mkpath(dir);
-    return QDir(dir).filePath(QStringLiteral("settings.ini"));
+    return QDir(dir).filePath(fromToken(solarids::kSettingsFileName));
 }
 
 void SolarController::initialize() {
@@ -353,14 +297,14 @@ void SolarController::initialize() {
     m_locationTz.clear();
     bool hasValidStoredActive = false;
 
-    if (m_settings->contains(QStringLiteral("active/name"))
-        && m_settings->contains(QStringLiteral("active/lat"))
-        && m_settings->contains(QStringLiteral("active/lon"))
-        && m_settings->contains(QStringLiteral("active/tz"))) {
-        const QString storedName = m_settings->value(QStringLiteral("active/name")).toString();
-        const QString latText = m_settings->value(QStringLiteral("active/lat")).toString();
-        const QString lonText = m_settings->value(QStringLiteral("active/lon")).toString();
-        const QString tz = m_settings->value(QStringLiteral("active/tz")).toString();
+    if (m_settings->contains(fromToken(solarids::kSettingsActiveName))
+        && m_settings->contains(fromToken(solarids::kSettingsActiveLat))
+        && m_settings->contains(fromToken(solarids::kSettingsActiveLon))
+        && m_settings->contains(fromToken(solarids::kSettingsActiveTz))) {
+        const QString storedName = m_settings->value(fromToken(solarids::kSettingsActiveName)).toString();
+        const QString latText = m_settings->value(fromToken(solarids::kSettingsActiveLat)).toString();
+        const QString lonText = m_settings->value(fromToken(solarids::kSettingsActiveLon)).toString();
+        const QString tz = m_settings->value(fromToken(solarids::kSettingsActiveTz)).toString();
         bool okLat = false;
         bool okLon = false;
         const double lat = latText.trimmed().toDouble(&okLat);
@@ -382,17 +326,19 @@ void SolarController::initialize() {
     m_savedList.clear();
     m_savedLocationsVariant.clear();
     m_savedCorrupt = false;
-    m_savedError.clear();
-    if (m_settings->contains(QStringLiteral("saved_locations_json"))) {
-        const QString raw = m_settings->value(QStringLiteral("saved_locations_json")).toString();
+    m_savedErrorKind.clear();
+    m_savedErrorDetail.clear();
+    if (m_settings->contains(fromToken(solarids::kSettingsSavedLocationsJson))) {
+        const QString raw = m_settings->value(fromToken(solarids::kSettingsSavedLocationsJson)).toString();
         m_savedJson = raw;
         if (!raw.trimmed().isEmpty()) {
-            QString err;
             QString kind;
-            if (!decodeIntoList(raw, &m_savedList, &err, &kind)) {
+            QString detail;
+            if (!decodeIntoList(raw, &m_savedList, &kind, &detail)) {
                 m_savedList.clear();
                 m_savedCorrupt = true;
-                m_savedError = err;
+                m_savedErrorKind = kind;
+                m_savedErrorDetail = detail;
             }
         }
     }
@@ -409,8 +355,8 @@ void SolarController::initialize() {
     m_minute = 0;
     m_explicitInstantActive = false;
     m_timeAdjusted = false;
-    m_resolutionKind = QStringLiteral("exact");
-    m_occurrenceKind = QStringLiteral("unique");
+    m_resolutionKind = fromToken(solarids::resolutionKindToken(TimeResolutionKind::Exact));
+    m_occurrenceKind = fromToken(solarids::occurrenceToken(LocalOccurrence::Unique));
     m_resolvedLocalTime.clear();
     m_resolvedOffsetText.clear();
     m_hasSun = false;
@@ -418,8 +364,8 @@ void SolarController::initialize() {
     m_selectedEpochMs = 0;
     m_lastLiveRefreshMs = 0;
     m_lastLiveOffsetSeconds = 0;
-    m_startupError.clear();
     m_startupErrorKind.clear();
+    m_startupErrorDetail.clear();
     cancelStartupGpsDispatch();
     m_startup.initialize(hasValidStoredActive, isApplicationActive());
     m_liveSession = LiveSession();
@@ -441,75 +387,71 @@ void SolarController::initialize() {
 
 bool SolarController::persistState(const QString &name, double lat, double lon,
                                    const QString &tz, const QString &savedJson,
-                                   QString *error) {
-    if (!m_settings) {
-        if (error) {
-            *error = QStringLiteral("Settings storage unavailable");
+                                   QString *errorKind, QString *errorDetail) {
+    const auto fail = [&]() {
+        if (errorKind) {
+            *errorKind = fromToken(solarids::kGpsPersistFailed);
+        }
+        if (errorDetail) {
+            *errorDetail = errorDetailString(ErrorDetail::Generic);
         }
         return false;
+    };
+    if (!m_settings) {
+        return fail();
     }
     const QString mainPath = settingsFilePath();
-    const QString tmpPath = mainPath + QStringLiteral(".tmp");
+    const QString tmpPath = mainPath + fromToken(solarids::kSettingsTempSuffix);
     QFile::remove(tmpPath);
     {
         QSettings tmp(tmpPath, QSettings::IniFormat);
-        tmp.setValue(QStringLiteral("saved_locations_json"), savedJson);
-        tmp.setValue(QStringLiteral("active/name"), name);
-        tmp.setValue(QStringLiteral("active/lat"), lat);
-        tmp.setValue(QStringLiteral("active/lon"), lon);
-        tmp.setValue(QStringLiteral("active/tz"), tz);
+        tmp.setValue(fromToken(solarids::kSettingsSavedLocationsJson), savedJson);
+        tmp.setValue(fromToken(solarids::kSettingsActiveName), name);
+        tmp.setValue(fromToken(solarids::kSettingsActiveLat), lat);
+        tmp.setValue(fromToken(solarids::kSettingsActiveLon), lon);
+        tmp.setValue(fromToken(solarids::kSettingsActiveTz), tz);
         tmp.sync();
         if (tmp.status() != QSettings::NoError || !QFile::exists(tmpPath)) {
             QFile::remove(tmpPath);
-            if (error) {
-                *error = QStringLiteral("Could not write settings");
-            }
-            return false;
+            return fail();
         }
     }
     if (std::rename(tmpPath.toLocal8Bit().constData(), mainPath.toLocal8Bit().constData())
         != 0) {
         QFile::remove(tmpPath);
-        if (error) {
-            *error = QStringLiteral("Could not replace settings file");
-        }
-        return false;
+        return fail();
     }
     m_settings.reset(new QSettings(mainPath, QSettings::IniFormat));
     m_settings->sync();
     if (m_settings->status() != QSettings::NoError) {
-        if (error) {
-            *error = QStringLiteral("Could not read updated settings");
-        }
-        return false;
+        return fail();
     }
     return true;
 }
 
 bool SolarController::applyActiveLocation(const QString &name, double lat, double lon,
-                                          const QString &tz, QString *error,
-                                          QString *errorKind, bool persist,
+                                          const QString &tz, QString *errorKind,
+                                          QString *errorDetail, bool persist,
                                           StartupSelection startupSelection) {
     if (m_startup.required) {
-        return completeStartupLocation(name, lat, lon, tz, error, errorKind, startupSelection);
+        return completeStartupLocation(name, lat, lon, tz, errorKind, errorDetail,
+                                       startupSelection);
     }
     const FfiLocationResult valid = validate_location(toRust(name), lat, lon, toRust(tz));
     if (!valid.ok) {
-        if (error) {
-            *error = fromRust(valid.error_message);
-        }
         if (errorKind) {
             *errorKind = errorKindString(valid.error_kind);
+        }
+        if (errorDetail) {
+            *errorDetail = errorDetailString(valid.error_detail);
         }
         return false;
     }
     const QString newName = fromRust(valid.name);
     const QString newTz = fromRust(valid.tz);
     if (persist) {
-        if (!persistState(newName, valid.lat, valid.lon, newTz, m_savedJson, error)) {
-            if (errorKind) {
-                *errorKind = QStringLiteral("persist_failed");
-            }
+        if (!persistState(newName, valid.lat, valid.lon, newTz, m_savedJson, errorKind,
+                          errorDetail)) {
             return false;
         }
     }
@@ -532,8 +474,8 @@ bool SolarController::applyActiveLocation(const QString &name, double lat, doubl
         m_hasSun = false;
         clearSelectedEpoch();
         clearDayData();
-        m_dayError.clear();
         m_dayErrorKind.clear();
+        m_dayErrorDetail.clear();
         emit sunChanged();
         emit dayChanged();
         requestDayCompute();
@@ -541,59 +483,68 @@ bool SolarController::applyActiveLocation(const QString &name, double lat, doubl
     return true;
 }
 
-void SolarController::setStartupError(const QString &kind, const QString &message) {
+void SolarController::setStartupError(const QString &kind, const QString &detail) {
     m_startupErrorKind = kind;
-    m_startupError = message;
+    m_startupErrorDetail = detail;
     emit startupErrorChanged();
 }
 
 void SolarController::clearStartupError() {
-    if (m_startupErrorKind.isEmpty() && m_startupError.isEmpty()) {
+    if (m_startupErrorKind.isEmpty() && m_startupErrorDetail.isEmpty()) {
         return;
     }
     m_startupErrorKind.clear();
-    m_startupError.clear();
+    m_startupErrorDetail.clear();
     emit startupErrorChanged();
 }
 
-bool SolarController::guardActiveLocationForSavedAction(const QString &message) {
+void SolarController::setSavedError(const QString &kind, const QString &detail) {
+    m_savedErrorKind = kind;
+    m_savedErrorDetail = detail;
+    emit savedChanged();
+}
+
+bool SolarController::guardActiveLocationForSavedAction() {
     if (m_startup.canEditSavedLocations()) {
         return true;
     }
-    m_savedError = message;
-    emit savedChanged();
+    setSavedError(fromToken(solarids::kGpsActiveRequired),
+                  errorDetailString(ErrorDetail::Generic));
     return false;
 }
 
 bool SolarController::completeStartupLocation(const QString &name, double lat, double lon,
-                                              const QString &tz, QString *error,
-                                              QString *errorKind,
+                                              const QString &tz, QString *errorKind,
+                                              QString *errorDetail,
                                               StartupSelection startupSelection) {
     const FfiLocationResult valid = validate_location(toRust(name), lat, lon, toRust(tz));
     if (!valid.ok) {
-        const QString msg = fromRust(valid.error_message);
         const QString kind = errorKindString(valid.error_kind);
-        if (error) {
-            *error = msg;
-        }
+        const QString detail = errorDetailString(valid.error_detail);
         if (errorKind) {
             *errorKind = kind;
         }
-        setStartupError(kind, msg);
+        if (errorDetail) {
+            *errorDetail = detail;
+        }
+        setStartupError(kind, detail);
         return false;
     }
     const QString newName = fromRust(valid.name);
     const QString newTz = fromRust(valid.tz);
-    QString persistError;
-    if (!persistState(newName, valid.lat, valid.lon, newTz, m_savedJson, &persistError)) {
-        if (error) {
-            *error = persistError;
-        }
+    QString persistKind;
+    QString persistDetail;
+    if (!persistState(newName, valid.lat, valid.lon, newTz, m_savedJson, &persistKind,
+                      &persistDetail)) {
         if (errorKind) {
-            *errorKind = QStringLiteral("persist_failed");
+            *errorKind = persistKind;
         }
-        setStartupError(QStringLiteral("persist_failed"), persistError);
-        traceStartup(QStringLiteral("persist_failure"), QStringLiteral("startup_selection"));
+        if (errorDetail) {
+            *errorDetail = persistDetail;
+        }
+        setStartupError(persistKind, persistDetail);
+        traceStartup(fromToken(solarids::kTracePersistFailure),
+                     fromToken(solarids::kTraceStartupSelection));
         return false;
     }
 
@@ -604,13 +555,15 @@ bool SolarController::completeStartupLocation(const QString &name, double lat, d
     m_locationTz = newTz;
     clearSearchState();
     clearStartupError();
-    if (!m_gpsError.isEmpty() || !m_gpsErrorKind.isEmpty()) {
-        m_gpsError.clear();
+    if (!m_gpsErrorKind.isEmpty() || !m_gpsErrorDetail.isEmpty()) {
         m_gpsErrorKind.clear();
+        m_gpsErrorDetail.clear();
         emit gpsChanged();
     }
-    if (!m_savedCorrupt && !m_savedError.isEmpty()) {
-        m_savedError.clear();
+    if (!m_savedCorrupt
+        && (!m_savedErrorKind.isEmpty() || !m_savedErrorDetail.isEmpty())) {
+        m_savedErrorKind.clear();
+        m_savedErrorDetail.clear();
         emit savedChanged();
     }
     const bool active = isApplicationActive();
@@ -646,9 +599,9 @@ void SolarController::applyDayData(const DayUiData &data) {
 
 void SolarController::refreshCoverWindow() {
     QVariantMap map;
-    map.insert(QStringLiteral("found"), false);
+    map.insert(fromToken(solarids::kFieldFound), false);
     const QVector<WindowUiData> &windows = m_windowData;
-    if (!m_startup.required && !m_dayLoading && m_dayError.isEmpty()
+    if (!m_startup.required && !m_dayLoading && m_dayErrorKind.isEmpty()
         && m_hasSun && m_hasSelectedEpoch && !windows.isEmpty()) {
         std::vector<CoverWindowInput> inputs;
         inputs.reserve(static_cast<std::size_t>(windows.size()));
@@ -670,16 +623,16 @@ void SolarController::refreshCoverWindow() {
                 if (window.id != selectedId) {
                     continue;
                 }
-                map.insert(QStringLiteral("found"), true);
-                map.insert(QStringLiteral("current"), selection.current);
-                map.insert(QStringLiteral("id"), window.id);
-                map.insert(QStringLiteral("startTime"), window.startTime);
-                map.insert(QStringLiteral("endTime"), window.endTime);
-                map.insert(QStringLiteral("startAzimuth"), window.startAzimuth);
-                map.insert(QStringLiteral("endAzimuth"), window.endAzimuth);
-                map.insert(QStringLiteral("startEpochMs"),
+                map.insert(fromToken(solarids::kFieldFound), true);
+                map.insert(fromToken(solarids::kFieldCurrent), selection.current);
+                map.insert(fromToken(solarids::kFieldId), window.id);
+                map.insert(fromToken(solarids::kFieldStartTime), window.startTime);
+                map.insert(fromToken(solarids::kFieldEndTime), window.endTime);
+                map.insert(fromToken(solarids::kFieldStartAzimuth), window.startAzimuth);
+                map.insert(fromToken(solarids::kFieldEndAzimuth), window.endAzimuth);
+                map.insert(fromToken(solarids::kFieldStartEpochMs),
                            static_cast<qlonglong>(window.startEpochMs));
-                map.insert(QStringLiteral("endEpochMs"),
+                map.insert(fromToken(solarids::kFieldEndEpochMs),
                            static_cast<qlonglong>(window.endEpochMs));
                 break;
             }
@@ -701,15 +654,15 @@ void SolarController::clearSelectedEpoch() {
 }
 
 void SolarController::requestDayCompute() {
-    traceStartup(QStringLiteral("day_request"), dateText());
-    m_dayError.clear();
+    traceStartup(fromToken(solarids::kTraceDayRequest), isoDate());
     m_dayErrorKind.clear();
+    m_dayErrorDetail.clear();
     m_dayLoading = true;
     clearDayData();
     emit dayChanged();
     emit dayStateChanged();
 
-    const QString date = dateText();
+    const QString date = isoDate();
     const QString name = m_locationName;
     const QString tz = m_locationTz;
     const double lat = m_locationLat;
@@ -729,8 +682,8 @@ void SolarController::requestDayCompute() {
         m_dayLoading = false;
         if (!result.ok) {
             clearDayData();
-            m_dayError = result.error;
             m_dayErrorKind = result.errorKind;
+            m_dayErrorDetail = result.errorDetail;
             m_hasSun = false;
             clearSelectedEpoch();
             emit sunChanged();
@@ -740,8 +693,8 @@ void SolarController::requestDayCompute() {
             return;
         }
         applyDayData(result);
-        m_dayError.clear();
         m_dayErrorKind.clear();
+        m_dayErrorDetail.clear();
         emit dayChanged();
         emit dayStateChanged();
         updateSunForCurrentState();
@@ -752,7 +705,7 @@ void SolarController::requestDayCompute() {
 }
 
 void SolarController::updateSunForCurrentState() {
-    const QString date = dateText();
+    const QString date = isoDate();
     FfiSunResult sun;
     if (m_explicitInstantActive) {
         sun = sun_at_instant(toRust(m_locationName), m_locationLat, m_locationLon,
@@ -763,8 +716,8 @@ void SolarController::updateSunForCurrentState() {
     }
     if (!sun.ok) {
         m_hasSun = false;
-        m_dayError = fromRust(sun.error_message);
         m_dayErrorKind = errorKindString(sun.error_kind);
+        m_dayErrorDetail = errorDetailString(sun.error_detail);
         clearSelectedEpoch();
         emit sunChanged();
         emit dayStateChanged();
@@ -779,10 +732,10 @@ void SolarController::updateSunForCurrentState() {
     m_hasSelectedEpoch = true;
     m_selectedEpochMs = epochMs;
     const QString resolved = fromRust(sun.resolved.resolved_local);
-    m_resolvedLocalTime = localHhMm(resolved);
+    m_resolvedLocalTime = formatLocalTimeFromIso(resolved);
     m_resolvedOffsetText = formatUtcOffset(sun.resolved.offset_seconds);
     m_resolutionKind = m_explicitInstantActive
-        ? QStringLiteral("exact")
+        ? fromToken(solarids::resolutionKindToken(TimeResolutionKind::Exact))
         : resolutionKindString(sun.resolved.kind);
     m_occurrenceKind = occurrenceKindString(sun.resolved.occurrence);
     m_timeAdjusted = !m_explicitInstantActive
@@ -823,7 +776,7 @@ void SolarController::scheduleLiveTimer(qint64 nowMs, int offsetSeconds) {
     const int delayMs = delay < 1 ? 1 : (delay > 60000 ? 60000 : static_cast<int>(delay));
     m_liveTimer->start(delayMs);
     m_liveSession.setTimerRunning(true);
-    traceStartup(QStringLiteral("live_timer_start"));
+    traceStartup(fromToken(solarids::kTraceLiveTimerStart));
 }
 
 void SolarController::onLiveTimerTimeout() {
@@ -869,8 +822,8 @@ void SolarController::onApplicationActiveChanged(bool active) {
 void SolarController::applyLiveCurrentEpoch(qint64 epochMs, bool forceDayRequest) {
     const FfiTimeResult now = local_now(toRust(m_locationTz), epochMs);
     if (!now.ok) {
-        m_dayError = fromRust(now.error_message);
         m_dayErrorKind = errorKindString(now.error_kind);
+        m_dayErrorDetail = errorDetailString(now.error_detail);
         stopLiveTimer();
         emit dayStateChanged();
         refreshCoverWindow();
@@ -1023,14 +976,14 @@ void SolarController::updateCompassActiveState() {
         refreshDeclination(true);
         m_compassSensorActive = true;
         scheduleCompassWatchdog();
-        traceStartup(QStringLiteral("compass_sensor_start"));
+        traceStartup(fromToken(solarids::kTraceCompassSensorStart));
     } else {
         m_compassSensorActive = false;
         if (m_compassWatchdogTimer) {
             m_compassWatchdogTimer->stop();
         }
         m_compassTrust.deactivate();
-        traceStartup(QStringLiteral("compass_sensor_stop"));
+        traceStartup(fromToken(solarids::kTraceCompassSensorStop));
     }
     emit compassSensorActiveChanged();
     publishCompassState();
@@ -1178,8 +1131,8 @@ void SolarController::clearSearchState() {
     m_searchLoading = false;
     m_searchCities.clear();
     m_searchResultsVariant.clear();
-    m_searchError.clear();
     m_searchErrorKind.clear();
+    m_searchErrorDetail.clear();
     emit searchChanged();
 }
 
@@ -1191,8 +1144,8 @@ void SolarController::searchCities(const QString &query) {
     }
     const uint64_t gen = m_searchGate.begin();
     m_searchLoading = true;
-    m_searchError.clear();
     m_searchErrorKind.clear();
+    m_searchErrorDetail.clear();
     m_searchCities.clear();
     m_searchResultsVariant.clear();
     emit searchChanged();
@@ -1208,8 +1161,8 @@ void SolarController::searchCities(const QString &query) {
         m_searchGate.finish(gen);
         m_searchLoading = false;
         if (!result.ok) {
-            m_searchError = result.error;
             m_searchErrorKind = result.errorKind;
+            m_searchErrorDetail = result.errorDetail;
             m_searchCities.clear();
             m_searchResultsVariant.clear();
             emit searchChanged();
@@ -1219,20 +1172,20 @@ void SolarController::searchCities(const QString &query) {
         m_searchResultsVariant.clear();
         for (const auto &city : m_searchCities) {
             QVariantMap map;
-            map.insert(QStringLiteral("name"), city.name);
-            map.insert(QStringLiteral("lat"), city.lat);
-            map.insert(QStringLiteral("lon"), city.lon);
-            map.insert(QStringLiteral("tz"), city.tz);
-            map.insert(QStringLiteral("hasState"), city.hasState);
-            map.insert(QStringLiteral("state"), city.state);
-            map.insert(QStringLiteral("country"), city.country);
-            map.insert(QStringLiteral("context"),
+            map.insert(fromToken(solarids::kFieldName), city.name);
+            map.insert(fromToken(solarids::kFieldLat), city.lat);
+            map.insert(fromToken(solarids::kFieldLon), city.lon);
+            map.insert(fromToken(solarids::kFieldTz), city.tz);
+            map.insert(fromToken(solarids::kFieldHasState), city.hasState);
+            map.insert(fromToken(solarids::kFieldState), city.state);
+            map.insert(fromToken(solarids::kFieldCountry), city.country);
+            map.insert(fromToken(solarids::kFieldContext),
                        city.hasState ? QStringLiteral("%1, %2").arg(city.state, city.country)
                                      : city.country);
             m_searchResultsVariant.append(map);
         }
-        m_searchError.clear();
         m_searchErrorKind.clear();
+        m_searchErrorDetail.clear();
         emit searchChanged();
     });
     watcher->setFuture(QtConcurrent::run([trimmed]() { return runSearchWorker(trimmed); }));
@@ -1248,12 +1201,12 @@ bool SolarController::selectSearchResult(int index) {
     }
     cancelGpsLookup();
     const CityUiData city = m_searchCities[index];
-    QString err;
     QString kind;
-    if (!applyActiveLocation(city.name, city.lat, city.lon, city.tz, &err, &kind, true,
+    QString detail;
+    if (!applyActiveLocation(city.name, city.lat, city.lon, city.tz, &kind, &detail, true,
                              StartupSelection::Search)) {
-        m_searchError = err;
         m_searchErrorKind = kind;
+        m_searchErrorDetail = detail;
         emit searchChanged();
         return false;
     }
@@ -1266,12 +1219,11 @@ bool SolarController::selectSavedLocation(int index) {
     }
     cancelGpsLookup();
     const SavedLocationUi loc = m_savedList[index];
-    QString err;
     QString kind;
-    if (!applyActiveLocation(loc.name, loc.lat, loc.lon, loc.tz, &err, &kind, true,
+    QString detail;
+    if (!applyActiveLocation(loc.name, loc.lat, loc.lon, loc.tz, &kind, &detail, true,
                              StartupSelection::Saved)) {
-        m_savedError = err;
-        emit savedChanged();
+        setSavedError(kind, detail);
         return false;
     }
     return true;
@@ -1281,23 +1233,23 @@ void SolarController::refreshSavedVariants() {
     m_savedLocationsVariant.clear();
     for (const auto &loc : m_savedList) {
         QVariantMap map;
-        map.insert(QStringLiteral("name"), loc.name);
-        map.insert(QStringLiteral("lat"), loc.lat);
-        map.insert(QStringLiteral("lon"), loc.lon);
-        map.insert(QStringLiteral("tz"), loc.tz);
+        map.insert(fromToken(solarids::kFieldName), loc.name);
+        map.insert(fromToken(solarids::kFieldLat), loc.lat);
+        map.insert(fromToken(solarids::kFieldLon), loc.lon);
+        map.insert(fromToken(solarids::kFieldTz), loc.tz);
         m_savedLocationsVariant.append(map);
     }
 }
 
 bool SolarController::decodeIntoList(const QString &json, QVector<SavedLocationUi> *out,
-                                     QString *error, QString *errorKind) const {
+                                     QString *errorKind, QString *errorDetail) const {
     const FfiLocationsResult decoded = decode_saved_locations(toRust(json));
     if (!decoded.ok) {
-        if (error) {
-            *error = fromRust(decoded.error_message);
-        }
         if (errorKind) {
             *errorKind = errorKindString(decoded.error_kind);
+        }
+        if (errorDetail) {
+            *errorDetail = errorDetailString(decoded.error_detail);
         }
         return false;
     }
@@ -1317,52 +1269,50 @@ bool SolarController::decodeIntoList(const QString &json, QVector<SavedLocationU
 }
 
 bool SolarController::saveCurrentLocation(const QString &name) {
-    if (!guardActiveLocationForSavedAction(QStringLiteral("Choose a location first."))) {
+    if (!guardActiveLocationForSavedAction()) {
         return false;
     }
     if (m_savedCorrupt) {
-        m_savedError = QStringLiteral(
-            "Saved locations data is corrupt. Reset saved locations before saving.");
-        emit savedChanged();
+        setSavedError(errorKindString(ErrorKind::InvalidSavedData),
+                      errorDetailString(ErrorDetail::CorruptSavedData));
         return false;
     }
     const FfiJsonResult added = saved_add(toRust(m_savedJson), toRust(name), m_locationLat,
                                           m_locationLon, toRust(m_locationTz));
     if (!added.ok) {
-        m_savedError = fromRust(added.error_message);
-        emit savedChanged();
+        setSavedError(errorKindString(added.error_kind),
+                      errorDetailString(added.error_detail));
         return false;
     }
     const QString json = fromRust(added.json);
     QVector<SavedLocationUi> newList;
-    QString err;
     QString kind;
-    if (!decodeIntoList(json, &newList, &err, &kind)) {
-        m_savedError = err;
-        emit savedChanged();
+    QString detail;
+    if (!decodeIntoList(json, &newList, &kind, &detail)) {
+        setSavedError(kind, detail);
         return false;
     }
-    if (!persistState(m_locationName, m_locationLat, m_locationLon, m_locationTz, json, &err)) {
-        m_savedError = err;
-        emit savedChanged();
+    if (!persistState(m_locationName, m_locationLat, m_locationLon, m_locationTz, json, &kind,
+                      &detail)) {
+        setSavedError(kind, detail);
         return false;
     }
     m_savedJson = json;
     m_savedList = newList;
     m_savedCorrupt = false;
-    m_savedError.clear();
+    m_savedErrorKind.clear();
+    m_savedErrorDetail.clear();
     refreshSavedVariants();
     emit savedChanged();
     return true;
 }
 bool SolarController::renameSavedLocation(int index, const QString &newName) {
-    if (!guardActiveLocationForSavedAction(QStringLiteral("Choose a location first."))) {
+    if (!guardActiveLocationForSavedAction()) {
         return false;
     }
     if (m_savedCorrupt) {
-        m_savedError = QStringLiteral(
-            "Saved locations data is corrupt. Reset saved locations before renaming.");
-        emit savedChanged();
+        setSavedError(errorKindString(ErrorKind::InvalidSavedData),
+                      errorDetailString(ErrorDetail::CorruptSavedData));
         return false;
     }
     if (index < 0 || index >= m_savedList.size()) {
@@ -1372,32 +1322,32 @@ bool SolarController::renameSavedLocation(int index, const QString &newName) {
     const FfiJsonResult renamed = saved_rename(toRust(m_savedJson), static_cast<uint32_t>(index),
                                                toRust(newName));
     if (!renamed.ok) {
-        m_savedError = fromRust(renamed.error_message);
-        emit savedChanged();
+        setSavedError(errorKindString(renamed.error_kind),
+                      errorDetailString(renamed.error_detail));
         return false;
     }
     const QString json = fromRust(renamed.json);
     QVector<SavedLocationUi> newList;
-    QString err;
     QString kind;
-    if (!decodeIntoList(json, &newList, &err, &kind)) {
-        m_savedError = err;
-        emit savedChanged();
+    QString detail;
+    if (!decodeIntoList(json, &newList, &kind, &detail)) {
+        setSavedError(kind, detail);
         return false;
     }
     const bool activeWasOld = m_locationName == old.name && m_locationLat == old.lat
         && m_locationLon == old.lon && m_locationTz == old.tz;
     const QString newActiveName =
         activeWasOld && index < newList.size() ? newList[index].name : m_locationName;
-    if (!persistState(newActiveName, m_locationLat, m_locationLon, m_locationTz, json, &err)) {
-        m_savedError = err;
-        emit savedChanged();
+    if (!persistState(newActiveName, m_locationLat, m_locationLon, m_locationTz, json, &kind,
+                      &detail)) {
+        setSavedError(kind, detail);
         return false;
     }
     m_savedJson = json;
     m_savedList = newList;
     m_savedCorrupt = false;
-    m_savedError.clear();
+    m_savedErrorKind.clear();
+    m_savedErrorDetail.clear();
     if (activeWasOld) {
         m_locationName = newActiveName;
         emit locationChanged();
@@ -1407,13 +1357,12 @@ bool SolarController::renameSavedLocation(int index, const QString &newName) {
     return true;
 }
 bool SolarController::deleteSavedLocation(int index) {
-    if (!guardActiveLocationForSavedAction(QStringLiteral("Choose a location first."))) {
+    if (!guardActiveLocationForSavedAction()) {
         return false;
     }
     if (m_savedCorrupt) {
-        m_savedError = QStringLiteral(
-            "Saved locations data is corrupt. Reset saved locations before deleting.");
-        emit savedChanged();
+        setSavedError(errorKindString(ErrorKind::InvalidSavedData),
+                      errorDetailString(ErrorDetail::CorruptSavedData));
         return false;
     }
     if (index < 0 || index >= m_savedList.size()) {
@@ -1422,55 +1371,57 @@ bool SolarController::deleteSavedLocation(int index) {
     const FfiJsonResult deleted =
         saved_delete(toRust(m_savedJson), static_cast<uint32_t>(index));
     if (!deleted.ok) {
-        m_savedError = fromRust(deleted.error_message);
-        emit savedChanged();
+        setSavedError(errorKindString(deleted.error_kind),
+                      errorDetailString(deleted.error_detail));
         return false;
     }
     const QString json = fromRust(deleted.json);
     QVector<SavedLocationUi> newList;
-    QString err;
     QString kind;
-    if (!decodeIntoList(json, &newList, &err, &kind)) {
-        m_savedError = err;
-        emit savedChanged();
+    QString detail;
+    if (!decodeIntoList(json, &newList, &kind, &detail)) {
+        setSavedError(kind, detail);
         return false;
     }
-    if (!persistState(m_locationName, m_locationLat, m_locationLon, m_locationTz, json, &err)) {
-        m_savedError = err;
-        emit savedChanged();
+    if (!persistState(m_locationName, m_locationLat, m_locationLon, m_locationTz, json, &kind,
+                      &detail)) {
+        setSavedError(kind, detail);
         return false;
     }
     m_savedJson = json;
     m_savedList = newList;
     m_savedCorrupt = false;
-    m_savedError.clear();
+    m_savedErrorKind.clear();
+    m_savedErrorDetail.clear();
     refreshSavedVariants();
     emit savedChanged();
     return true;
 }
 bool SolarController::resetSavedLocations() {
-    if (!guardActiveLocationForSavedAction(QStringLiteral("Choose a location first."))) {
+    if (!guardActiveLocationForSavedAction()) {
         return false;
     }
     rust::Vec<FfiLocation> empty;
     const FfiJsonResult encoded = encode_saved_locations(std::move(empty));
     if (!encoded.ok) {
-        m_savedError = fromRust(encoded.error_message);
-        emit savedChanged();
+        setSavedError(errorKindString(encoded.error_kind),
+                      errorDetailString(encoded.error_detail));
         return false;
     }
     const QString json = fromRust(encoded.json);
-    QString err;
+    QString kind;
+    QString detail;
     QVector<SavedLocationUi> emptyList;
-    if (!persistState(m_locationName, m_locationLat, m_locationLon, m_locationTz, json, &err)) {
-        m_savedError = err;
-        emit savedChanged();
+    if (!persistState(m_locationName, m_locationLat, m_locationLon, m_locationTz, json, &kind,
+                      &detail)) {
+        setSavedError(kind, detail);
         return false;
     }
     m_savedJson = json;
     m_savedList.clear();
     m_savedCorrupt = false;
-    m_savedError.clear();
+    m_savedErrorKind.clear();
+    m_savedErrorDetail.clear();
     refreshSavedVariants();
     emit savedChanged();
     return true;
@@ -1544,24 +1495,27 @@ bool SolarController::continueWithBerlin() {
         return false;
     }
     cancelGpsLookup();
-    QString err;
     QString kind;
+    QString detail;
     return applyActiveLocation(QStringLiteral("Berlin"), 52.52, 13.405,
-                               QStringLiteral("Europe/Berlin"), &err, &kind, true,
+                               QStringLiteral("Europe/Berlin"), &kind, &detail, true,
                                StartupSelection::Berlin);
 }
 
-void SolarController::finishGpsWithError(const QString &kind, const QString &message) {
+void SolarController::finishGpsWithError(const QString &kind, const QString &detail) {
+    const QString resolvedDetail =
+        detail.isEmpty() ? errorDetailString(ErrorDetail::Generic) : detail;
     if (m_startup.required) {
         m_startup.cancelGps();
-        setStartupError(kind, message);
+        setStartupError(kind, resolvedDetail);
     }
-    m_gpsGate.fail(m_gpsGate.generation, kind.toStdString(), message.toStdString());
+    m_gpsGate.fail(m_gpsGate.generation, kind.toStdString(), resolvedDetail.toStdString());
     m_gpsLoading = false;
-    m_gpsError = message;
     m_gpsErrorKind = kind;
+    m_gpsErrorDetail = resolvedDetail;
     cleanupGps();
-    traceStartup(QStringLiteral("gps_request_result"), QStringLiteral("error"));
+    traceStartup(fromToken(solarids::kTraceGpsRequestResult),
+                 fromToken(solarids::kTraceResultError));
     emit gpsChanged();
 }
 
@@ -1586,21 +1540,18 @@ void SolarController::requestCurrentLocationInternal(bool startupAuto) {
     m_gpsGate.cancel();
     cleanupGps();
     const uint64_t gen = m_gpsGate.begin();
-    traceStartup(QStringLiteral("gps_request_start"),
+    traceStartup(fromToken(solarids::kTraceGpsRequestStart),
                  QStringLiteral("%1 %2").arg(static_cast<qulonglong>(gen))
-                     .arg(startupAuto ? QStringLiteral("auto") : QStringLiteral("manual")));
+                     .arg(startupAuto ? fromToken(solarids::kTraceModeAuto) : fromToken(solarids::kTraceModeManual)));
     m_gpsLoading = true;
-    m_gpsError.clear();
     m_gpsErrorKind.clear();
+    m_gpsErrorDetail.clear();
     m_gpsStartedMs = QDateTime::currentMSecsSinceEpoch();
     m_gpsRetryPending = false;
 
     QGeoPositionInfoSource *source = QGeoPositionInfoSource::createDefaultSource(this);
     if (!source) {
-        finishGpsWithError(QStringLiteral("unavailable"),
-                           QStringLiteral("Location is unavailable. Check that Positioning is "
-                                          "enabled for Solar Compass in Sailfish Settings and try "
-                                          "again."));
+        finishGpsWithError(fromToken(solarids::kGpsUnavailable));
         return;
     }
     m_gpsSource = source;
@@ -1624,18 +1575,11 @@ void SolarController::requestCurrentLocationInternal(bool startupAuto) {
             return;
         }
         if (errorCode == QGeoPositionInfoSource::AccessError) {
-            finishGpsWithError(QStringLiteral("permission_denied"),
-                               QStringLiteral("Location permission is denied. Enable Positioning "
-                                              "for Solar Compass in Sailfish Settings and try "
-                                              "again."));
+            finishGpsWithError(fromToken(solarids::kGpsPermissionDenied));
         } else if (errorCode == QGeoPositionInfoSource::ClosedError) {
-            finishGpsWithError(QStringLiteral("unavailable"),
-                               QStringLiteral("Positioning is turned off. Enable it in Sailfish "
-                                              "Settings and try again."));
+            finishGpsWithError(fromToken(solarids::kGpsUnavailable));
         } else if (errorCode != QGeoPositionInfoSource::NoError) {
-            finishGpsWithError(QStringLiteral("unavailable"),
-                               QStringLiteral("Location could not be determined. Check Positioning "
-                                              "in Sailfish Settings and retry."));
+            finishGpsWithError(fromToken(solarids::kGpsUnavailable));
         }
     });
 
@@ -1644,8 +1588,7 @@ void SolarController::requestCurrentLocationInternal(bool startupAuto) {
         m_gpsDeadlineTimer->setSingleShot(true);
         connect(m_gpsDeadlineTimer, &QTimer::timeout, this, [this]() {
             if (m_gpsGate.loading) {
-                finishGpsWithError(QStringLiteral("timeout"),
-                                   QStringLiteral("Location lookup timed out. Try again."));
+                finishGpsWithError(fromToken(solarids::kGpsTimeout));
             }
         });
     }
@@ -1706,26 +1649,24 @@ void SolarController::handleGpsPosition(const QGeoPositionInfo &info, quint64 ge
     }
     const QString tz = QTimeZone::systemTimeZoneId();
     if (tz.isEmpty()) {
-        finishGpsWithError(QStringLiteral("invalid_timezone"),
-                           QStringLiteral("The device time zone is unavailable. Set a time zone "
-                                          "in Sailfish Settings and try again."));
+        finishGpsWithError(fromToken(solarids::kGpsInvalidTimezone));
         return;
     }
-    QString err;
     QString kind;
+    QString detail;
     if (!applyActiveLocation(QStringLiteral("Current location"), coord.latitude(),
-                             coord.longitude(), tz, &err, &kind, true,
+                             coord.longitude(), tz, &kind, &detail, true,
                              StartupSelection::Gps)) {
-        finishGpsWithError(kind.isEmpty() ? QStringLiteral("invalid_input") : kind,
-                           err.isEmpty() ? QStringLiteral("Location could not be applied") : err);
+        finishGpsWithError(kind.isEmpty() ? fromToken(solarids::kGpsInvalidInput) : kind,
+                           detail);
         return;
     }
     m_gpsGate.finish(generation);
     m_gpsLoading = false;
-    m_gpsError.clear();
     m_gpsErrorKind.clear();
+    m_gpsErrorDetail.clear();
     cleanupGps();
-    traceStartup(QStringLiteral("gps_request_result"), QStringLiteral("success"));
+    traceStartup(fromToken(solarids::kTraceGpsRequestResult), fromToken(solarids::kTraceResultSuccess));
     emit gpsChanged();
 }
 
@@ -1739,13 +1680,13 @@ void SolarController::cancelGpsLookup() {
     }
     m_gpsGate.cancel();
     m_gpsLoading = false;
-    m_gpsError.clear();
     m_gpsErrorKind.clear();
+    m_gpsErrorDetail.clear();
     if (wasStartup) {
-        m_gpsErrorKind = QStringLiteral("cancelled");
-        m_gpsError = QStringLiteral("Location lookup cancelled.");
+        m_gpsErrorKind = fromToken(solarids::kGpsCancelled);
+        m_gpsErrorDetail = errorDetailString(ErrorDetail::Generic);
     }
     cleanupGps();
-    traceStartup(QStringLiteral("gps_request_cancel"));
+    traceStartup(fromToken(solarids::kTraceGpsRequestCancel));
     emit gpsChanged();
 }

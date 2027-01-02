@@ -42,6 +42,14 @@ tasks:
     cmds:
       - cargo fmt --all
 
+  i18n:
+    desc: Verify translations, UI literals, and shared identifiers offline
+    silent: true
+    dir: "{{.REPO_ROOT}}"
+    cmds:
+      - python3 apps/sailfish/scripts/check-i18n.py --self-test
+      - python3 apps/sailfish/scripts/check-i18n.py
+
   smoke:
     desc: Host C++ bridge + Qt-free state tests (builds FFI with ffi-test)
     silent: true
@@ -54,6 +62,8 @@ tasks:
       - target/debug/bridge_smoke
       - g++ -std=c++17 -I apps/sailfish/src apps/sailfish/src/solarstate.cpp apps/sailfish/rust/smoke/state_smoke.cpp -o target/debug/state_smoke
       - target/debug/state_smoke
+      - g++ -std=c++17 -Wswitch-enum -Werror=switch-enum -I apps/sailfish/rust/include -I apps/sailfish/src apps/sailfish/src/solarids.cpp apps/sailfish/rust/smoke/identifiers_smoke.cpp -o target/debug/identifiers_smoke
+      - target/debug/identifiers_smoke
 
   engine:setup:
     desc: One-time build-engine setup (Rust toolchain + cross wrappers)

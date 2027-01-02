@@ -6,9 +6,11 @@ QT += concurrent positioning
 
 SOURCES += src/main.cpp \
     src/solarcontroller.cpp \
+    src/solarids.cpp \
     src/solarstate.cpp
 
 HEADERS += src/solarcontroller.h \
+    src/solarids.h \
     src/solarstate.h
 
 DISTFILES += qml/harbour-solarcompass.qml \
@@ -18,6 +20,7 @@ DISTFILES += qml/harbour-solarcompass.qml \
     qml/pages/LocationsPage.qml \
     qml/pages/StartupLocationPage.qml \
     qml/components/CompassDial.qml \
+    qml/components/SolarText.qml \
     rpm/harbour-solarcompass.changes.in \
     rpm/harbour-solarcompass.changes.run.in \
     rpm/harbour-solarcompass.spec \

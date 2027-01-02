@@ -32,11 +32,15 @@ int main() {
                                rust::String("2026-06-21"));
     check(!invalid.ok && invalid.error_kind == ErrorKind::InvalidInput,
           "invalid latitude typed error");
+    check(invalid.error_detail == ErrorDetail::InvalidCoordinates,
+          "invalid latitude typed detail");
 
     auto skipped = compute_day(rust::String("Apia"), -13.8333, -171.7667,
                                rust::String("Pacific/Apia"), rust::String("2011-12-30"));
     check(!skipped.ok && skipped.error_kind == ErrorKind::SkippedDate,
           "skipped date typed error");
+    check(skipped.error_detail == ErrorDetail::SkippedDate,
+          "skipped date typed detail");
 
     auto now = local_now(rust::String("Europe/Berlin"), 1792888200000LL);
     check(now.ok, "local_now succeeds");
@@ -88,6 +92,18 @@ int main() {
                              rust::String("UTC"));
     check(!corrupt.ok && corrupt.error_kind == ErrorKind::InvalidSavedData,
           "corrupt saved JSON typed error");
+    check(corrupt.error_detail == ErrorDetail::CorruptSavedData,
+          "corrupt saved JSON typed detail");
+    auto empty_name = saved_add(rust::String(""), rust::String(" "), 0.0, 0.0,
+                                rust::String("UTC"));
+    check(!empty_name.ok && empty_name.error_kind == ErrorKind::InvalidInput &&
+              empty_name.error_detail == ErrorDetail::EmptyName,
+          "empty saved name typed detail");
+    auto duplicate = saved_add(added.json, rust::String("berlin"), 0.0, 0.0,
+                               rust::String("UTC"));
+    check(!duplicate.ok && duplicate.error_kind == ErrorKind::InvalidInput &&
+              duplicate.error_detail == ErrorDetail::DuplicateName,
+          "duplicate saved name typed detail");
 
     auto decl = declination(80.0, 0.0, 1735689600000LL);
     check(decl.ok && std::fabs(decl.declination_deg - 1.28) <= 0.05,
