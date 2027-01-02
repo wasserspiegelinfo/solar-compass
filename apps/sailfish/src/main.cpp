@@ -231,6 +231,10 @@ QVariantMap buildAppConstants() {
     colors.insert(QStringLiteral("compassNeedle"), token(solarids::kCompassNeedleColor));
     colors.insert(QStringLiteral("sun"), token(solarids::kSunColor));
     colors.insert(QStringLiteral("dialHalo"), token(solarids::kDialHaloColor));
+    colors.insert(QStringLiteral("dialDayLight"), token(solarids::kDialDayLightColor));
+    colors.insert(QStringLiteral("dialDayDark"), token(solarids::kDialDayDarkColor));
+    colors.insert(QStringLiteral("dialNightLight"), token(solarids::kDialNightLightColor));
+    colors.insert(QStringLiteral("dialNightDark"), token(solarids::kDialNightDarkColor));
 
     QVariantMap constants;
     constants.insert(QStringLiteral("currentLocationName"),

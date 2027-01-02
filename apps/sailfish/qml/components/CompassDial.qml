@@ -64,6 +64,31 @@ Item {
             var wedgeInner = outer * 0.70
             var ringInner = outer * 0.68
 
+            if (dial.hasSun) {
+                var sunAngle = dial.degToRad(dial.azimuth)
+                var dirX = Math.cos(sunAngle)
+                var dirY = Math.sin(sunAngle)
+                var lightColor = dial.belowHorizon
+                    ? appConstants.colors.dialNightLight
+                    : appConstants.colors.dialDayLight
+                var darkColor = dial.belowHorizon
+                    ? appConstants.colors.dialNightDark
+                    : appConstants.colors.dialDayDark
+                var gradient = ctx.createRadialGradient(
+                    cx + dirX * ringInner * 0.55,
+                    cy + dirY * ringInner * 0.55,
+                    ringInner * 0.05,
+                    cx - dirX * ringInner * 0.15,
+                    cy - dirY * ringInner * 0.15,
+                    ringInner * 1.25)
+                gradient.addColorStop(0, lightColor)
+                gradient.addColorStop(1, darkColor)
+                ctx.fillStyle = gradient
+                ctx.beginPath()
+                ctx.arc(cx, cy, ringInner, 0, Math.PI * 2, false)
+                ctx.fill()
+            }
+
             ctx.globalAlpha = 0.55
             ctx.strokeStyle = dial.themeSecondary
             ctx.lineWidth = Math.max(1, outer * 0.01)
@@ -349,11 +374,20 @@ Item {
 
     Connections {
         target: dial
-        onAzimuthChanged: sunCanvas.requestPaint()
+        onAzimuthChanged: {
+            sunCanvas.requestPaint()
+            backgroundCanvas.requestPaint()
+        }
         onElevationChanged: sunCanvas.requestPaint()
-        onBelowHorizonChanged: sunCanvas.requestPaint()
+        onBelowHorizonChanged: {
+            sunCanvas.requestPaint()
+            backgroundCanvas.requestPaint()
+        }
         onWindowsChanged: backgroundCanvas.requestPaint()
-        onHasSunChanged: sunCanvas.requestPaint()
+        onHasSunChanged: {
+            sunCanvas.requestPaint()
+            backgroundCanvas.requestPaint()
+        }
         onHasDeclinationChanged: {
             backgroundCanvas.requestPaint()
             labelsCanvas.requestPaint()

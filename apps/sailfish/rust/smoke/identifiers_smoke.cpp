@@ -247,6 +247,14 @@ int main() {
           "icon edit");
     check(std::strcmp(solarids::kWindowMorningBlueColor, "#3fa9d6") == 0,
           "window color morning blue");
+    check(std::strcmp(solarids::kDialDayLightColor, "rgba(255,214,120,0.22)") == 0,
+          "dial day light color");
+    check(std::strcmp(solarids::kDialDayDarkColor, "rgba(12,20,32,0.34)") == 0,
+          "dial day dark color");
+    check(std::strcmp(solarids::kDialNightLightColor, "rgba(80,110,160,0.16)") == 0,
+          "dial night light color");
+    check(std::strcmp(solarids::kDialNightDarkColor, "rgba(4,8,16,0.44)") == 0,
+          "dial night dark color");
     check(std::strcmp(solarids::kGpsPermissionDenied, "permission_denied") == 0,
           "gps permission_denied");
 
