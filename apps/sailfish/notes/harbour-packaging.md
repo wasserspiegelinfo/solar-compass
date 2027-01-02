@@ -424,11 +424,12 @@ launch path, so trace uses flushed `stderr`.
   in 1 minute` singular form, and `Evening blue hour ended 4 hours 46 minutes
   ago` late evening; tapping Reset returned to live. Live minute refresh moved
   4:28 PM to 4:29 PM while staying `Live` with the status updated.
-- Inner dial radial day/night gradient verified on device: above-horizon midday
-  showed warm light toward the south-facing sun and darker opposite side;
-  below-horizon evening showed cooler dim light toward the sun azimuth and a
-  darker night side, rotating with the sun marker while center readout contrast
-  stayed readable.
+- Inner dial day/night sky verified on device: the sunrise-to-sunset azimuth
+  sector (passing through solar noon, here 125.6°→234.4° through south) is a
+  yellow/gold gradient toward the inner-circle edge with no stars; the remaining
+  night sector is dark navy with deterministic stars, while center readout
+  contrast stays readable. Polar day/night fallback fills the whole circle with
+  day/night sky when sunrise/sunset arcs are unavailable.
 - Schedule rows are ordered Sunrise → Solar noon → Sunset with aligned icon/swatch
   and text columns, theme-aware mono icons, and solar-noon bearing shown as
   `180.0°` (core now includes solar-noon azimuth; host fixture verifies it
