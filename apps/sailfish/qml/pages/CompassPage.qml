@@ -206,6 +206,12 @@ Page {
                 azimuth: appController.sunAzimuth
                 elevation: appController.sunElevation
                 belowHorizon: appController.sunBelowHorizon
+                sunriseAvailable: appController.sunriseAvailable
+                sunriseAzimuth: appController.sunriseAzimuth
+                sunsetAvailable: appController.sunsetAvailable
+                sunsetAzimuth: appController.sunsetAzimuth
+                solarNoonAvailable: appController.solarNoonAvailable
+                solarNoonAzimuth: appController.solarNoonAzimuth
                 windows: appController.windows
                 hasDeclination: appController.hasDeclination
                 declinationDeg: appController.magneticDeclinationDeg

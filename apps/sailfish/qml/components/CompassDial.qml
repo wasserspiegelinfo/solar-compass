@@ -12,6 +12,12 @@ Item {
     property double azimuth: 0
     property double elevation: 0
     property bool belowHorizon: false
+    property bool sunriseAvailable: false
+    property double sunriseAzimuth: 0
+    property bool sunsetAvailable: false
+    property double sunsetAzimuth: 0
+    property bool solarNoonAvailable: false
+    property double solarNoonAzimuth: 0
     property var windows: []
     property bool hasDeclination: false
     property double declinationDeg: 0
@@ -28,6 +34,11 @@ Item {
 
     function degToRad(deg) {
         return (deg - 90) * Math.PI / 180
+    }
+
+    function normalizeDegrees(deg) {
+        var r = deg % 360
+        return r < 0 ? r + 360 : r
     }
 
     function outerRadius(w, h) {
@@ -65,28 +76,68 @@ Item {
             var ringInner = outer * 0.68
 
             if (dial.hasSun) {
-                var sunAngle = dial.degToRad(dial.azimuth)
-                var dirX = Math.cos(sunAngle)
-                var dirY = Math.sin(sunAngle)
-                var lightColor = dial.belowHorizon
-                    ? appConstants.colors.dialNightLight
-                    : appConstants.colors.dialDayLight
-                var darkColor = dial.belowHorizon
-                    ? appConstants.colors.dialNightDark
-                    : appConstants.colors.dialDayDark
-                var gradient = ctx.createRadialGradient(
-                    cx + dirX * ringInner * 0.55,
-                    cy + dirY * ringInner * 0.55,
-                    ringInner * 0.05,
-                    cx - dirX * ringInner * 0.15,
-                    cy - dirY * ringInner * 0.15,
-                    ringInner * 1.25)
-                gradient.addColorStop(0, lightColor)
-                gradient.addColorStop(1, darkColor)
-                ctx.fillStyle = gradient
-                ctx.beginPath()
-                ctx.arc(cx, cy, ringInner, 0, Math.PI * 2, false)
-                ctx.fill()
+                var dayGradient = ctx.createRadialGradient(
+                    cx, cy, ringInner * 0.1, cx, cy, ringInner)
+                dayGradient.addColorStop(0, appConstants.colors.dialDaySkyInner)
+                dayGradient.addColorStop(1, appConstants.colors.dialDaySkyOuter)
+                var nightGradient = ctx.createRadialGradient(
+                    cx, cy, ringInner * 0.1, cx, cy, ringInner)
+                nightGradient.addColorStop(0, appConstants.colors.dialNightSkyInner)
+                nightGradient.addColorStop(1, appConstants.colors.dialNightSkyOuter)
+
+                var hasDayArc = dial.sunriseAvailable && dial.sunsetAvailable
+                var fillDayWhole = !hasDayArc && !dial.belowHorizon
+
+                if (!fillDayWhole) {
+                    ctx.fillStyle = nightGradient
+                    ctx.beginPath()
+                    ctx.arc(cx, cy, ringInner, 0, Math.PI * 2, false)
+                    ctx.fill()
+
+                    ctx.fillStyle = appConstants.colors.dialStar
+                    for (var s = 0; s < 44; ++s) {
+                        var h1 = Math.abs(Math.sin((s + 1) * 12.9898) * 43758.5453) % 1
+                        var h2 = Math.abs(Math.sin((s + 1) * 78.233) * 43758.5453) % 1
+                        var h3 = Math.abs(Math.sin((s + 1) * 37.719) * 43758.5453) % 1
+                        var sr = ringInner * (0.55 + 0.42 * Math.sqrt(h1))
+                        var starAngle = h2 * Math.PI * 2
+                        var starRadius = Math.max(0.9, outer * (0.004 + h3 * 0.007))
+                        ctx.globalAlpha = 0.35 + h3 * 0.55
+                        ctx.beginPath()
+                        ctx.arc(cx + Math.cos(starAngle) * sr,
+                                cy + Math.sin(starAngle) * sr,
+                                starRadius, 0, Math.PI * 2, false)
+                        ctx.fill()
+                    }
+                    ctx.globalAlpha = 1.0
+                }
+
+                if (hasDayArc || fillDayWhole) {
+                    ctx.fillStyle = dayGradient
+                    if (!hasDayArc) {
+                        ctx.beginPath()
+                        ctx.arc(cx, cy, ringInner, 0, Math.PI * 2, false)
+                        ctx.fill()
+                    } else {
+                        var clockwiseSweep = dial.normalizeDegrees(
+                            dial.sunsetAzimuth - dial.sunriseAzimuth)
+                        var arcSweep = clockwiseSweep
+                        if (dial.solarNoonAvailable) {
+                            var noonOffset = dial.normalizeDegrees(
+                                dial.solarNoonAzimuth - dial.sunriseAzimuth)
+                            if (noonOffset > clockwiseSweep + 0.001)
+                                arcSweep = clockwiseSweep - 360
+                        }
+                        var startAngle = dial.degToRad(dial.sunriseAzimuth)
+                        var sweepRad = arcSweep * Math.PI / 180
+                        ctx.beginPath()
+                        ctx.moveTo(cx, cy)
+                        ctx.arc(cx, cy, ringInner, startAngle, startAngle + sweepRad,
+                                sweepRad < 0)
+                        ctx.closePath()
+                        ctx.fill()
+                    }
+                }
             }
 
             ctx.globalAlpha = 0.55
@@ -384,6 +435,12 @@ Item {
             backgroundCanvas.requestPaint()
         }
         onWindowsChanged: backgroundCanvas.requestPaint()
+        onSunriseAvailableChanged: backgroundCanvas.requestPaint()
+        onSunriseAzimuthChanged: backgroundCanvas.requestPaint()
+        onSunsetAvailableChanged: backgroundCanvas.requestPaint()
+        onSunsetAzimuthChanged: backgroundCanvas.requestPaint()
+        onSolarNoonAvailableChanged: backgroundCanvas.requestPaint()
+        onSolarNoonAzimuthChanged: backgroundCanvas.requestPaint()
         onHasSunChanged: {
             sunCanvas.requestPaint()
             backgroundCanvas.requestPaint()

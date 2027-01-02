@@ -77,10 +77,11 @@ constexpr const char *kIndicatorBadColor = "#ff5a5a";
 constexpr const char *kCompassNeedleColor = "#ff5a5a";
 constexpr const char *kSunColor = "#ffd43b";
 constexpr const char *kDialHaloColor = "rgba(0, 0, 0, 0.55)";
-constexpr const char *kDialDayLightColor = "rgba(255,214,120,0.22)";
-constexpr const char *kDialDayDarkColor = "rgba(12,20,32,0.34)";
-constexpr const char *kDialNightLightColor = "rgba(80,110,160,0.16)";
-constexpr const char *kDialNightDarkColor = "rgba(4,8,16,0.44)";
+constexpr const char *kDialDaySkyInnerColor = "rgba(255,235,170,0.38)";
+constexpr const char *kDialDaySkyOuterColor = "rgba(255,184,77,0.24)";
+constexpr const char *kDialNightSkyInnerColor = "rgba(18,30,58,0.58)";
+constexpr const char *kDialNightSkyOuterColor = "rgba(4,8,18,0.66)";
+constexpr const char *kDialStarColor = "rgba(255,250,225,0.85)";
 
 constexpr const char *kIconEdit = "image://theme/icon-m-edit";
 constexpr const char *kIconDelete = "image://theme/icon-m-delete";
