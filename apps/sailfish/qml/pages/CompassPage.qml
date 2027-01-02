@@ -418,15 +418,27 @@ Page {
                 width: parent.width
                 spacing: Theme.paddingSmall
 
-                // Primary solar event rows: label left, time + azimuth right on one line.
+                // Primary solar event rows: icon + label left, time + azimuth right on one line.
                 Item {
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
-                    height: Math.max(sunriseLabel.height, sunriseValue.height)
+                    height: Math.max(sunriseIcon.height,
+                                     Math.max(sunriseLabel.height, sunriseValue.height))
+
+                    Icon {
+                        id: sunriseIcon
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: appConstants.icon.sunrise
+                        color: Theme.secondaryColor
+                        width: Theme.iconSizeSmall
+                        height: Theme.iconSizeSmall
+                    }
 
                     Label {
                         id: sunriseLabel
-                        anchors.left: parent.left
+                        anchors.left: sunriseIcon.right
+                        anchors.leftMargin: Theme.paddingSmall
                         anchors.verticalCenter: parent.verticalCenter
                         font.pixelSize: Theme.fontSizeSmall
                         color: Theme.secondaryColor
@@ -450,44 +462,26 @@ Page {
                 }
 
                 Item {
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    height: Math.max(sunsetLabel.height, sunsetValue.height)
-
-                    Label {
-                        id: sunsetLabel
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryColor
-                        text: qsTr("Sunset")
-                    }
-
-                    Label {
-                        id: sunsetValue
-                        anchors.right: parent.right
-                        anchors.left: sunsetLabel.right
-                        anchors.leftMargin: Theme.paddingMedium
-                        anchors.verticalCenter: parent.verticalCenter
-                        horizontalAlignment: Text.AlignRight
-                        wrapMode: Text.Wrap
-                        font.pixelSize: appController.sunsetAvailable ? Theme.fontSizeMedium : Theme.fontSizeSmall
-                        color: appController.sunsetAvailable ? Theme.primaryColor : Theme.secondaryColor
-                        text: appController.sunsetAvailable
-                            ? appController.sunsetTime + " · " + appController.formatDegrees(appController.sunsetAzimuth)
-                            : labels.availabilityReason(appController.sunsetReason)
-                    }
-                }
-
-                Item {
                     visible: appController.solarNoonAvailable || appController.solarNoonReason !== ""
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
-                    height: Math.max(noonLabel.height, noonValue.height)
+                    height: Math.max(noonIcon.height,
+                                     Math.max(noonLabel.height, noonValue.height))
+
+                    Icon {
+                        id: noonIcon
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: appConstants.icon.solarNoon
+                        color: Theme.secondaryColor
+                        width: Theme.iconSizeSmall
+                        height: Theme.iconSizeSmall
+                    }
 
                     Label {
                         id: noonLabel
-                        anchors.left: parent.left
+                        anchors.left: noonIcon.right
+                        anchors.leftMargin: Theme.paddingSmall
                         anchors.verticalCenter: parent.verticalCenter
                         font.pixelSize: Theme.fontSizeSmall
                         color: Theme.secondaryColor
@@ -507,6 +501,48 @@ Page {
                         text: appController.solarNoonAvailable
                             ? appController.solarNoonTime
                             : labels.availabilityReason(appController.solarNoonReason)
+                    }
+                }
+
+                Item {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    height: Math.max(sunsetIcon.height,
+                                     Math.max(sunsetLabel.height, sunsetValue.height))
+
+                    Icon {
+                        id: sunsetIcon
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: appConstants.icon.sunset
+                        color: Theme.secondaryColor
+                        width: Theme.iconSizeSmall
+                        height: Theme.iconSizeSmall
+                    }
+
+                    Label {
+                        id: sunsetLabel
+                        anchors.left: sunsetIcon.right
+                        anchors.leftMargin: Theme.paddingSmall
+                        anchors.verticalCenter: parent.verticalCenter
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: Theme.secondaryColor
+                        text: qsTr("Sunset")
+                    }
+
+                    Label {
+                        id: sunsetValue
+                        anchors.right: parent.right
+                        anchors.left: sunsetLabel.right
+                        anchors.leftMargin: Theme.paddingMedium
+                        anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignRight
+                        wrapMode: Text.Wrap
+                        font.pixelSize: appController.sunsetAvailable ? Theme.fontSizeMedium : Theme.fontSizeSmall
+                        color: appController.sunsetAvailable ? Theme.primaryColor : Theme.secondaryColor
+                        text: appController.sunsetAvailable
+                            ? appController.sunsetTime + " · " + appController.formatDegrees(appController.sunsetAzimuth)
+                            : labels.availabilityReason(appController.sunsetReason)
                     }
                 }
 

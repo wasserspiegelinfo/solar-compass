@@ -245,6 +245,12 @@ int main() {
     check(std::strcmp(solarids::kFieldContext, "context") == 0, "field context");
     check(std::strcmp(solarids::kIconEdit, "image://theme/icon-m-edit") == 0,
           "icon edit");
+    check(std::strcmp(solarids::kIconSunrise, "image://theme/icon-m-day") == 0,
+          "icon sunrise");
+    check(std::strcmp(solarids::kIconSolarNoon, "image://theme/icon-m-light-contrast") == 0,
+          "icon solar noon");
+    check(std::strcmp(solarids::kIconSunset, "image://theme/icon-camera-wb-sunset") == 0,
+          "icon sunset");
     check(std::strcmp(solarids::kWindowMorningBlueColor, "#3fa9d6") == 0,
           "window color morning blue");
     check(std::strcmp(solarids::kGpsPermissionDenied, "permission_denied") == 0,

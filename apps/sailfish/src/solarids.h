@@ -81,6 +81,9 @@ constexpr const char *kDialHaloColor = "rgba(0, 0, 0, 0.55)";
 constexpr const char *kIconEdit = "image://theme/icon-m-edit";
 constexpr const char *kIconDelete = "image://theme/icon-m-delete";
 constexpr const char *kIconCoverRefresh = "image://theme/icon-cover-refresh";
+constexpr const char *kIconSunrise = "image://theme/icon-m-day";
+constexpr const char *kIconSolarNoon = "image://theme/icon-m-light-contrast";
+constexpr const char *kIconSunset = "image://theme/icon-camera-wb-sunset";
 
 const char *errorKindToken(solarcompass::ErrorKind kind);
 const char *errorDetailToken(solarcompass::ErrorDetail detail);

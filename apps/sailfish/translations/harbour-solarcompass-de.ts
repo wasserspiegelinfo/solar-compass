@@ -202,22 +202,22 @@
         <translation>Zeitplan</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="433"/>
+        <location filename="../qml/pages/CompassPage.qml" line="445"/>
         <source>Sunrise</source>
         <translation>Sonnenaufgang</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="463"/>
+        <location filename="../qml/pages/CompassPage.qml" line="530"/>
         <source>Sunset</source>
         <translation>Sonnenuntergang</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="494"/>
+        <location filename="../qml/pages/CompassPage.qml" line="488"/>
         <source>Solar noon</source>
         <translation>Sonnenmittag</translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="597"/>
+        <location filename="../qml/pages/CompassPage.qml" line="633"/>
         <source>Azimuths relative to True North • Offline calculations</source>
         <translation>Azimut relativ zu rechtweisend Nord • Offline-Berechnungen</translation>
     </message>
