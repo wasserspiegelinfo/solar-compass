@@ -2,7 +2,7 @@ use chrono::{DateTime, Duration, LocalResult, NaiveDate, NaiveDateTime, Offset, 
 use chrono_tz::Tz;
 use serde::{Deserialize, Serialize};
 
-use crate::error::{CoreError, CoreResult};
+use crate::error::{CoreError, CoreResult, ErrorDetail};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -75,16 +75,20 @@ fn supported_date_bounds() -> (NaiveDate, NaiveDate) {
 fn validate_supported_date(date: NaiveDate) -> CoreResult<()> {
     let (min, max) = supported_date_bounds();
     if date < min || date > max {
-        return Err(CoreError::invalid_input(format!(
-            "date {date} is outside supported range 1900-01-01..2100-12-31"
-        )));
+        return Err(CoreError::invalid_input_detail(
+            ErrorDetail::InvalidDate,
+            format!("date {date} is outside supported range 1900-01-01..2100-12-31"),
+        ));
     }
     Ok(())
 }
 
 pub fn parse_date(date: &str) -> CoreResult<NaiveDate> {
     let parsed = NaiveDate::parse_from_str(date.trim(), "%Y-%m-%d").map_err(|_| {
-        CoreError::invalid_input(format!("invalid date (expected YYYY-MM-DD): {date}"))
+        CoreError::invalid_input_detail(
+            ErrorDetail::InvalidDate,
+            format!("invalid date (expected YYYY-MM-DD): {date}"),
+        )
     })?;
     validate_supported_date(parsed)?;
     Ok(parsed)
@@ -121,7 +125,7 @@ pub fn resolve_local_minute(
     let tz = parse_tz(tz_str)?;
     let midnight = date
         .and_hms_opt(0, 0, 0)
-        .ok_or_else(|| CoreError::invalid_input("invalid date"))?;
+        .ok_or_else(|| CoreError::invalid_input_detail(ErrorDetail::InvalidDate, "invalid date"))?;
     let requested_local = midnight + Duration::minutes(minute_of_day as i64);
 
     match tz.from_local_datetime(&requested_local) {
@@ -246,11 +250,9 @@ pub fn local_day_bounds(tz_str: &str, date: NaiveDate) -> CoreResult<(i64, i64)>
     validate_supported_date(date)?;
     let tz = parse_tz(tz_str)?;
     let midnight_utc = Utc
-        .from_utc_datetime(
-            &date
-                .and_hms_opt(0, 0, 0)
-                .ok_or_else(|| CoreError::invalid_input("invalid date"))?,
-        )
+        .from_utc_datetime(&date.and_hms_opt(0, 0, 0).ok_or_else(|| {
+            CoreError::invalid_input_detail(ErrorDetail::InvalidDate, "invalid date")
+        })?)
         .timestamp_millis();
     let bracket_start = midnight_utc - Duration::hours(15).num_milliseconds();
     let bracket_end = midnight_utc + Duration::hours(39).num_milliseconds();

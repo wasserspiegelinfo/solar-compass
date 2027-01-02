@@ -103,17 +103,17 @@
 <context>
     <name>CompassDial</name>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="410"/>
+        <location filename="../qml/components/CompassDial.qml" line="397"/>
         <source>below horizon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="410"/>
+        <location filename="../qml/components/CompassDial.qml" line="397"/>
         <source>above horizon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/CompassDial.qml" line="417"/>
+        <location filename="../qml/components/CompassDial.qml" line="404"/>
         <source>Loading…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -122,253 +122,182 @@
     <name>CompassPage</name>
     <message>
         <location filename="../qml/pages/CompassPage.qml" line="124"/>
-        <source>Sun always above threshold</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="126"/>
-        <source>Sun always below threshold</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="128"/>
-        <source>Threshold not crossed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="130"/>
-        <source>Only touches threshold</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="132"/>
-        <source>Crosses midnight</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="134"/>
-        <source>No daily solar noon</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="135"/>
-        <source>Unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="140"/>
-        <source>Morning blue hour</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="142"/>
-        <source>Morning golden hour</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="144"/>
-        <source>Evening golden hour</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="146"/>
-        <source>Evening blue hour</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="161"/>
         <source>Select location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="165"/>
+        <location filename="../qml/pages/CompassPage.qml" line="128"/>
         <source>Switch date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="175"/>
+        <location filename="../qml/pages/CompassPage.qml" line="138"/>
         <source>Jump to Now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="179"/>
+        <location filename="../qml/pages/CompassPage.qml" line="142"/>
         <source>About</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="194"/>
+        <location filename="../qml/pages/CompassPage.qml" line="157"/>
         <source>Solar Compass</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="207"/>
+        <location filename="../qml/pages/CompassPage.qml" line="169"/>
         <source>Time zone: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="218"/>
+        <location filename="../qml/pages/CompassPage.qml" line="180"/>
         <source>Calculating solar schedule…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="357"/>
+        <location filename="../qml/pages/CompassPage.qml" line="319"/>
         <source>Live</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="360"/>
+        <location filename="../qml/pages/CompassPage.qml" line="322"/>
         <source>Live mode active</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="368"/>
-        <location filename="../qml/pages/CompassPage.qml" line="369"/>
+        <location filename="../qml/pages/CompassPage.qml" line="330"/>
+        <location filename="../qml/pages/CompassPage.qml" line="331"/>
         <source>Reset to Now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="382"/>
+        <location filename="../qml/pages/CompassPage.qml" line="344"/>
         <source>Time of day</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="427"/>
+        <location filename="../qml/pages/CompassPage.qml" line="389"/>
         <source>Selected time does not exist in this time zone; using %1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="431"/>
+        <location filename="../qml/pages/CompassPage.qml" line="393"/>
         <source>Selected time occurs twice; using first occurrence %1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="435"/>
+        <location filename="../qml/pages/CompassPage.qml" line="397"/>
         <source>Current time occurs twice; using second occurrence %1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="438"/>
+        <location filename="../qml/pages/CompassPage.qml" line="400"/>
         <source>Current time occurs twice; using first occurrence %1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="444"/>
+        <location filename="../qml/pages/CompassPage.qml" line="406"/>
         <source>Schedule</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="463"/>
+        <location filename="../qml/pages/CompassPage.qml" line="425"/>
         <source>Sunrise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="493"/>
+        <location filename="../qml/pages/CompassPage.qml" line="455"/>
         <source>Sunset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="524"/>
+        <location filename="../qml/pages/CompassPage.qml" line="486"/>
         <source>Solar noon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="626"/>
+        <location filename="../qml/pages/CompassPage.qml" line="589"/>
         <source>Azimuths relative to True North • Offline calculations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="64"/>
+        <location filename="../qml/pages/CompassPage.qml" line="68"/>
         <source>Compass sensor ready</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="70"/>
+        <location filename="../qml/pages/CompassPage.qml" line="74"/>
         <source>No compass sensor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="72"/>
+        <location filename="../qml/pages/CompassPage.qml" line="76"/>
         <source>Compass sensor warming up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="77"/>
+        <location filename="../qml/pages/CompassPage.qml" line="81"/>
         <source>Compass calibration good</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="79"/>
+        <location filename="../qml/pages/CompassPage.qml" line="83"/>
         <source>Calibrate compass</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="81"/>
+        <location filename="../qml/pages/CompassPage.qml" line="85"/>
         <source>Compass calibration not applicable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="82"/>
+        <location filename="../qml/pages/CompassPage.qml" line="86"/>
         <source>Compass calibration warming up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="87"/>
-        <location filename="../qml/pages/CompassPage.qml" line="116"/>
+        <location filename="../qml/pages/CompassPage.qml" line="91"/>
         <source>Declination unavailable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="91"/>
+        <location filename="../qml/pages/CompassPage.qml" line="95"/>
         <source>E</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="91"/>
+        <location filename="../qml/pages/CompassPage.qml" line="95"/>
         <source>W</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="103"/>
+        <location filename="../qml/pages/CompassPage.qml" line="108"/>
         <source>Uses the active location. Physical True North alignment requires the active location to be your current location.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="112"/>
-        <source>Hold phone flat</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="114"/>
-        <source>Tilt sensor unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="118"/>
-        <source>Weak magnetic field — compass unreliable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/CompassPage.qml" line="288"/>
+        <location filename="../qml/pages/CompassPage.qml" line="250"/>
         <source>Sensor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="305"/>
+        <location filename="../qml/pages/CompassPage.qml" line="267"/>
         <source>Calibration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="67"/>
+        <location filename="../qml/pages/CompassPage.qml" line="71"/>
         <source>Compass readings stopped</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="69"/>
+        <location filename="../qml/pages/CompassPage.qml" line="73"/>
         <source>Invalid compass reading</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CompassPage.qml" line="99"/>
+        <location filename="../qml/pages/CompassPage.qml" line="104"/>
         <source>Magnetic north is %1 degrees clockwise from the top of the dial. Turn the phone until the moving needle overlaps the MN tick.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -376,87 +305,67 @@
 <context>
     <name>CoverPage</name>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="15"/>
-        <source>Morning blue hour</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/cover/CoverPage.qml" line="17"/>
-        <source>Morning golden hour</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/cover/CoverPage.qml" line="19"/>
-        <source>Evening golden hour</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/cover/CoverPage.qml" line="21"/>
-        <source>Evening blue hour</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/cover/CoverPage.qml" line="45"/>
+        <location filename="../qml/cover/CoverPage.qml" line="22"/>
         <source>Loading schedule…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="47"/>
+        <location filename="../qml/cover/CoverPage.qml" line="24"/>
         <source>Schedule unavailable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="50"/>
+        <location filename="../qml/cover/CoverPage.qml" line="27"/>
         <source>Now: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="51"/>
+        <location filename="../qml/cover/CoverPage.qml" line="28"/>
         <source>Next: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="53"/>
+        <location filename="../qml/cover/CoverPage.qml" line="30"/>
         <source>No light window today</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="89"/>
+        <location filename="../qml/cover/CoverPage.qml" line="66"/>
         <source>Solar Compass</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="98"/>
+        <location filename="../qml/cover/CoverPage.qml" line="75"/>
         <source>Choose a location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="117"/>
+        <location filename="../qml/cover/CoverPage.qml" line="94"/>
         <source>Live</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="117"/>
+        <location filename="../qml/cover/CoverPage.qml" line="94"/>
         <source>Selected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="137"/>
+        <location filename="../qml/cover/CoverPage.qml" line="114"/>
         <source>below horizon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="138"/>
+        <location filename="../qml/cover/CoverPage.qml" line="115"/>
         <source>above horizon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="149"/>
+        <location filename="../qml/cover/CoverPage.qml" line="126"/>
         <source>Loading…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/cover/CoverPage.qml" line="150"/>
+        <location filename="../qml/cover/CoverPage.qml" line="127"/>
         <source>Sun unavailable</source>
         <translation type="unfinished"></translation>
     </message>
@@ -464,283 +373,436 @@
 <context>
     <name>LocationsPage</name>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="12"/>
-        <source>Location permission denied</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="14"/>
-        <source>Location lookup timed out</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="16"/>
-        <source>Location unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="18"/>
-        <source>Device time zone unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="65"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="104"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="58"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="97"/>
         <source>Use current location (GPS)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="69"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="320"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="334"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="62"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="322"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="336"/>
         <source>Save current location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="73"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="237"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="387"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="66"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="239"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="389"/>
         <source>Reset saved locations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="84"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="77"/>
         <source>Select location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="93"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="86"/>
         <source>Current: %1 • %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="111"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="104"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="132"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="125"/>
         <source>Locating…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="151"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="142"/>
         <source>Search city offline, e.g. Berlin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="164"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="155"/>
         <source>Searching cities…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="185"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="187"/>
         <source>No matching cities. Search uses accents as written (e.g. Zürich).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="221"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="223"/>
         <source>Saved locations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="231"/>
-        <source>Saved locations data is corrupt: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="248"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="250"/>
         <source>No saved locations yet. Save the current location from the menu.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="302"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="362"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="304"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="364"/>
         <source>Rename</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="310"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="312"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="335"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="337"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="341"/>
-        <location filename="../qml/pages/LocationsPage.qml" line="368"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="343"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="370"/>
         <source>Location name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="342"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="344"/>
         <source>e.g. My photopoint</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="361"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="363"/>
         <source>Rename location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="388"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="390"/>
         <source>Reset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/LocationsPage.qml" line="395"/>
+        <location filename="../qml/pages/LocationsPage.qml" line="397"/>
         <source>This permanently removes all saved locations and replaces corrupt saved data with an empty list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SolarText</name>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="12"/>
+        <source>Morning blue hour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="14"/>
+        <source>Morning golden hour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="16"/>
+        <source>Evening golden hour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="18"/>
+        <source>Evening blue hour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="34"/>
+        <source>Sun always above threshold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="36"/>
+        <source>Sun always below threshold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="38"/>
+        <source>Threshold not crossed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="40"/>
+        <source>Only touches threshold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="42"/>
+        <source>Crosses midnight</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="44"/>
+        <source>No daily solar noon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="45"/>
+        <source>Unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="50"/>
+        <source>Hold phone flat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="52"/>
+        <source>Tilt sensor unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="54"/>
+        <source>Declination unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="56"/>
+        <source>Weak magnetic field — compass unreliable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/components/SolarText.qml" line="60"/>
+        <source>Results: %n</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="65"/>
+        <source>Enter a location name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="67"/>
+        <source>A saved location with this name already exists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="69"/>
+        <source>The location coordinates are invalid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="71"/>
+        <source>The selected date is invalid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="72"/>
+        <source>This location could not be used. Try again or choose another location.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="78"/>
+        <source>This date does not exist in the selected time zone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="80"/>
+        <location filename="../qml/components/SolarText.qml" line="93"/>
+        <location filename="../qml/components/SolarText.qml" line="105"/>
+        <source>The time zone is unavailable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="83"/>
+        <source>The selected date is outside the supported range.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="85"/>
+        <source>Solar data is unavailable for this time and place.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="86"/>
+        <source>Could not calculate the solar schedule.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="96"/>
+        <source>City search is unavailable. Try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="101"/>
+        <source>Saved locations data is corrupt. Reset saved locations before making changes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="95"/>
+        <location filename="../qml/components/SolarText.qml" line="107"/>
+        <location filename="../qml/components/SolarText.qml" line="127"/>
+        <location filename="../qml/components/SolarText.qml" line="147"/>
+        <source>Could not save the location. Check available storage and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="6"/>
+        <source>Current location</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="109"/>
+        <location filename="../qml/components/SolarText.qml" line="129"/>
+        <location filename="../qml/components/SolarText.qml" line="149"/>
+        <source>Choose a location first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="111"/>
+        <source>The saved location could not be found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="112"/>
+        <source>Saved locations could not be updated.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="117"/>
+        <source>Location permission denied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="119"/>
+        <source>Location lookup timed out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="121"/>
+        <location filename="../qml/components/SolarText.qml" line="132"/>
+        <source>Location unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="123"/>
+        <source>Device time zone unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="125"/>
+        <source>Location lookup cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="137"/>
+        <source>Location permission is denied. Enable Positioning for Solar Compass in Sailfish Settings, then tap Retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="139"/>
+        <source>Location lookup timed out. Tap Retry or choose a city below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="141"/>
+        <source>Location lookup cancelled. Tap Retry or choose a city below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="143"/>
+        <source>Location is unavailable. Check Positioning in Sailfish Settings, then tap Retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="145"/>
+        <source>The device time zone is unavailable. Set a time zone in Sailfish Settings, then tap Retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/SolarText.qml" line="152"/>
+        <source>Could not use this location. Try again or choose another location.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>StartupLocationPage</name>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="103"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="91"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="104"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="92"/>
         <source>Cancel location lookup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="28"/>
-        <source>Choose a location first.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="74"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="62"/>
         <source>Choose location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="165"/>
-        <source>City search is unavailable. Try again or use another option below.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="300"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="299"/>
         <source>Continue with Berlin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="301"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="300"/>
         <source>Continue with Berlin as last resort</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="24"/>
-        <source>Could not save the location. Check available storage and try again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="29"/>
-        <source>Could not use this location. Try again or choose another location.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="295"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="294"/>
         <source>If you cannot determine a location, continue with Berlin. Berlin will be saved as your active location.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="286"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="285"/>
         <source>Last resort</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="94"/>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="125"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="82"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="113"/>
         <source>Locating…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="20"/>
-        <source>Location is unavailable. Check Positioning in Sailfish Settings, then tap Retry.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="18"/>
-        <source>Location lookup cancelled. Tap Retry or choose a city below.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="16"/>
-        <source>Location lookup timed out. Tap Retry or choose a city below.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="14"/>
-        <source>Location permission is denied. Enable Positioning for Solar Compass in Sailfish Settings, then tap Retry.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="176"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="175"/>
         <source>No matching cities. Search uses accents as written (e.g. Zürich).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="235"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="234"/>
         <source>No saved locations yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="95"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="83"/>
         <source>Retry</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="215"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="214"/>
         <source>Saved locations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="246"/>
-        <source>Saved locations could not be updated.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="225"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="224"/>
         <source>Saved locations data is corrupt. You can still choose a city, retry GPS, or continue with Berlin.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="142"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="130"/>
         <source>Search city offline, e.g. Berlin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="155"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="143"/>
         <source>Searching cities…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="75"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="63"/>
         <source>Select or locate a place</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="22"/>
-        <source>The device time zone is unavailable. Set a time zone in Sailfish Settings, then tap Retry.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="26"/>
-        <source>This location could not be used. Try again or choose another location.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="95"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="83"/>
         <source>Use current location (GPS)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/StartupLocationPage.qml" line="84"/>
+        <location filename="../qml/pages/StartupLocationPage.qml" line="72"/>
         <source>We try your current location first. You can also search offline, pick a saved location, or continue with Berlin as a last resort.</source>
         <translation type="unfinished"></translation>
     </message>

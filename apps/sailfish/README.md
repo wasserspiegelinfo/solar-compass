@@ -92,6 +92,34 @@ alignment requires the active location to be the phone's current location).
   `live_timer_start`, `gps_request_start`, `gps_request_cancel`,
   `gps_request_result`, and `persist_failure` without coordinates.
 
+## Localization and shared identifiers
+
+- All user-facing text lives in QML and uses `qsTr`; count-bearing messages use
+  Qt numerus forms (`%n`), e.g. the search result count in `components/SolarText.qml`.
+  C++/FFI diagnostics are internal only; the UI maps typed error kind/detail
+  identifiers to localized text in `SolarText.qml`.
+- Stable cross-layer identifiers and non-text resources live in
+  `src/solarids.h/.cpp` and are exposed to QML as `appConstants` from
+  `src/main.cpp`: enum tokens, settings keys (`active/*`, `saved_locations_json`,
+  `settings.ini`), trace event names, window/indicator/dial colors, and theme
+  icon URLs. Add new identifiers/resources there (plus the host
+  `identifiers_smoke` check); never put localized labels in persistence/wire
+  identifiers.
+- Updating translations:
+  1. Add or change QML strings with `qsTr` (and `%n` with a plural count where needed).
+  2. In the SDK/Qt environment from `apps/sailfish`, refresh both catalogs, e.g.
+     `lupdate -no-obsolete qml -ts translations/harbour-solarcompass.ts translations/harbour-solarcompass-de.ts`
+     (the base catalog is the source template; its entries stay unfinished).
+  3. Fill real German translations in `translations/harbour-solarcompass-de.ts`
+     in formal *Sie* register, including `<numerusform>` singular/plural forms,
+     and clear all `unfinished` markers.
+  4. Run `task i18n` from the repo root (offline checker + self-test): it fails
+     on hard-coded QML/C++ user text, raw diagnostics, inline status/icon/color
+     literals, incomplete/unfinished German translations, missing plural forms,
+     or catalog/source drift.
+  5. Commit the catalogs, run a clean `task build`, and confirm neither `.ts`
+     file changes during the build; verify English/German on device and cover sizes.
+
 ## Build / test / deploy
 
 From repository root:
@@ -100,7 +128,8 @@ From repository root:
 task deps            # fetch host Rust dependencies (network once)
 task test            # offline Rust workspace tests
 task lint            # cargo fmt --check + clippy -D warnings
-task smoke           # host C++ bridge (ffi-test) + state tests
+task smoke           # host C++ bridge (ffi-test) + state tests + identifiers
+task i18n            # offline translation and identifier checks
 task engine:setup    # one-time SDK build engine setup
 task engine:deps     # optional: warm engine Cargo cache (network once)
 task engine:rust     # cross-compile core + FFI for aarch64

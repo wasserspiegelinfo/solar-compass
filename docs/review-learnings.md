@@ -586,3 +586,30 @@ lessons into the plan/specs/tasks, and add new reusable findings after each revi
 - **Cover/snapshot refresh must not start background work.** Guard cover activation refresh by startup/live state, rely on inactive live-session gating to avoid starting timers, and verify with the existing trace that cover activation/reset do not emit `live_timer_start` until foreground resume.
 - **Test both Sailfish cover sizes and long localized strings on device.** Verify large/small cover layouts, German wrapping, no-location placeholder (back up/restore `settings.ini`), scrubbed vs live preservation, in-place reset action behavior, and polar Longyearbyen solstice/twilight plus no-light-window states.
 - **Local-date rollover needs a deliberate device check.** Temporarily moving the device clock across local midnight while minimized verifies `day_request` for the next date, new sun/no-stale-window display, and no timer start; restore the clock and settings immediately afterward and document the temporary change.
+
+## From localization and identifier implementation (2027-01-02)
+
+- **Do not expose raw FFI/C++ error text to QML, even temporarily.** Keep
+  diagnostic `error_message` internal and expose typed kind/detail tokens; map
+  them to localized text in one QML helper so corrupt/duplicate/persistence
+  failure states cannot leak English prose. Verify with a static check that
+  finds raw `error_message` in controller/header sources.
+- **Separate display formatting from wire/date-key formatting.** A controller
+  `dateText` property used for both display and FFI/day keys makes `QLocale`
+  display formatting corrupt requests and cache keys. Keep a private ISO
+  date accessor for trace/day requests/sun lookup and format only QML-facing
+  properties; verify FFI/cover selection still uses ISO/numeric/epoch values.
+- **Treat QML status/resource literals as a checked contract.** Expose stable
+  tokens, colors, and theme icon URLs through one `appConstants` context
+  property backed by a Qt-free `solarids` module; compile enum mapping smoke
+  tests with `-Wswitch-enum -Werror=switch-enum` and let an offline i18n checker
+  ban inline tokens, theme URLs, hex colors, and `toFixed` in QML.
+- **Auto-generated `lupdate` catalogs need an explicit base/German split and
+  clean-build check.** The base `.ts` is an unfinished source template; German
+  entries (including `<numerusform>` plural forms) must be complete with zero
+  `unfinished`, and the Sailfish build's `lupdate -noobsolete` (which scans
+  both `src` and `qml`) must leave both catalogs byte-identical after refresh.
+- **QLocale short formats change visible scheduling conventions.** Short date/
+  time formats can switch to 12-hour AM/PM and localized decimal commas; verify
+  schedule rows, slider endpoint labels, DST notices, and both cover locales on
+  device, and keep time values for selection/logic as integer minutes/epochs.

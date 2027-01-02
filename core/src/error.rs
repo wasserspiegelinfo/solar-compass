@@ -28,16 +28,48 @@ impl ErrorKind {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ErrorDetail {
+    Generic,
+    EmptyName,
+    DuplicateName,
+    InvalidCoordinates,
+    InvalidDate,
+    SkippedDate,
+    CorruptSavedData,
+}
+
+impl ErrorDetail {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ErrorDetail::Generic => "generic",
+            ErrorDetail::EmptyName => "empty_name",
+            ErrorDetail::DuplicateName => "duplicate_name",
+            ErrorDetail::InvalidCoordinates => "invalid_coordinates",
+            ErrorDetail::InvalidDate => "invalid_date",
+            ErrorDetail::SkippedDate => "skipped_date",
+            ErrorDetail::CorruptSavedData => "corrupt_saved_data",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CoreError {
     pub kind: ErrorKind,
+    pub detail: ErrorDetail,
     pub message: String,
 }
 
 impl CoreError {
     pub fn new(kind: ErrorKind, message: impl Into<String>) -> Self {
+        Self::with_detail(kind, ErrorDetail::Generic, message)
+    }
+
+    pub fn with_detail(kind: ErrorKind, detail: ErrorDetail, message: impl Into<String>) -> Self {
         Self {
             kind,
+            detail,
             message: message.into(),
         }
     }
@@ -46,16 +78,24 @@ impl CoreError {
         Self::new(ErrorKind::InvalidInput, message)
     }
 
+    pub fn invalid_input_detail(detail: ErrorDetail, message: impl Into<String>) -> Self {
+        Self::with_detail(ErrorKind::InvalidInput, detail, message)
+    }
+
     pub fn invalid_timezone(message: impl Into<String>) -> Self {
         Self::new(ErrorKind::InvalidTimezone, message)
     }
 
     pub fn skipped_date(message: impl Into<String>) -> Self {
-        Self::new(ErrorKind::SkippedDate, message)
+        Self::with_detail(ErrorKind::SkippedDate, ErrorDetail::SkippedDate, message)
     }
 
     pub fn invalid_saved_data(message: impl Into<String>) -> Self {
         Self::new(ErrorKind::InvalidSavedData, message)
+    }
+
+    pub fn invalid_saved_data_detail(detail: ErrorDetail, message: impl Into<String>) -> Self {
+        Self::with_detail(ErrorKind::InvalidSavedData, detail, message)
     }
 
     pub fn not_found(message: impl Into<String>) -> Self {

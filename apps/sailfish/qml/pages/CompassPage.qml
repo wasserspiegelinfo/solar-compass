@@ -6,6 +6,10 @@ import "../components"
 Page {
     id: page
 
+    SolarText {
+        id: labels
+    }
+
     Compass {
         id: compassSensor
         active: appController.compassSensorActive
@@ -42,30 +46,30 @@ Page {
     Component.onDestruction: appController.setCompassPageActive(false)
 
     function indicatorGlyph(state) {
-        if (state === "good")
+        if (state === appConstants.indicator.good)
             return "✓"
-        if (state === "bad")
+        if (state === appConstants.indicator.bad)
             return "✕"
-        if (state === "not_applicable")
+        if (state === appConstants.indicator.notApplicable)
             return "–"
         return "…"
     }
 
     function indicatorColor(state) {
-        if (state === "good")
-            return "#4caf50"
-        if (state === "bad")
-            return "#ff5a5a"
+        if (state === appConstants.indicator.good)
+            return appConstants.colors.indicatorGood
+        if (state === appConstants.indicator.bad)
+            return appConstants.colors.indicatorBad
         return Theme.secondaryColor
     }
 
     function sensorAccessible(state, reason) {
-        if (state === "good")
+        if (state === appConstants.indicator.good)
             return qsTr("Compass sensor ready")
-        if (state === "bad") {
-            if (reason === "stale")
+        if (state === appConstants.indicator.bad) {
+            if (reason === appConstants.sensorReason.stale)
                 return qsTr("Compass readings stopped")
-            if (reason === "invalid")
+            if (reason === appConstants.sensorReason.invalid)
                 return qsTr("Invalid compass reading")
             return qsTr("No compass sensor")
         }
@@ -73,11 +77,11 @@ Page {
     }
 
     function calibrationAccessible(state) {
-        if (state === "good")
+        if (state === appConstants.indicator.good)
             return qsTr("Compass calibration good")
-        if (state === "bad")
+        if (state === appConstants.indicator.bad)
             return qsTr("Calibrate compass")
-        if (state === "not_applicable")
+        if (state === appConstants.indicator.notApplicable)
             return qsTr("Compass calibration not applicable")
         return qsTr("Compass calibration warming up")
     }
@@ -87,9 +91,10 @@ Page {
             return qsTr("Declination unavailable")
         var rounded = Math.round(Number(appController.magneticDeclinationDeg) * 10) / 10
         if (Math.abs(rounded) < 0.05)
-            return "MN 0.0°"
+            return "MN " + appController.formatDegrees(0)
         var dir = rounded > 0 ? qsTr("E") : qsTr("W")
-        return "MN " + (rounded > 0 ? "+" : "−") + Math.abs(rounded).toFixed(1) + "° " + dir
+        return "MN " + (rounded > 0 ? "+" : "−")
+            + appController.formatDegrees(Math.abs(rounded)) + " " + dir
     }
 
     function needleAccessibleText() {
@@ -107,49 +112,7 @@ Page {
         return status
     }
 
-    function warningText(warning) {
-        if (warning === "hold_flat")
-            return qsTr("Hold phone flat")
-        if (warning === "tilt_unavailable")
-            return qsTr("Tilt sensor unavailable")
-        if (warning === "declination_unavailable")
-            return qsTr("Declination unavailable")
-        if (warning === "weak_field_caution")
-            return qsTr("Weak magnetic field — compass unreliable")
-        return ""
-    }
 
-    function reasonText(reason) {
-        if (reason === "always_above")
-            return qsTr("Sun always above threshold")
-        if (reason === "always_below")
-            return qsTr("Sun always below threshold")
-        if (reason === "not_crossed")
-            return qsTr("Threshold not crossed")
-        if (reason === "tangent")
-            return qsTr("Only touches threshold")
-        if (reason === "crosses_midnight")
-            return qsTr("Crosses midnight")
-        if (reason === "no_daily_extremum")
-            return qsTr("No daily solar noon")
-        return qsTr("Unavailable")
-    }
-
-    function windowTitle(id) {
-        if (id === "morning_blue")
-            return qsTr("Morning blue hour")
-        if (id === "morning_golden")
-            return qsTr("Morning golden hour")
-        if (id === "evening_golden")
-            return qsTr("Evening golden hour")
-        if (id === "evening_blue")
-            return qsTr("Evening blue hour")
-        return id
-    }
-
-    function formatAzimuth(value) {
-        return Number(value).toFixed(1) + "°"
-    }
 
     SilicaFlickable {
         id: flickable
@@ -192,7 +155,7 @@ Page {
 
                 PageHeader {
                     title: qsTr("Solar Compass")
-                    description: appController.locationName + " • " + appController.dateText
+                    description: labels.locationName(appController.locationName) + " • " + appController.dateText
                 }
 
                 Label {
@@ -202,9 +165,8 @@ Page {
                     elide: Text.ElideRight
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: Theme.secondaryColor
-                    text: Number(appController.locationLat).toFixed(4) + ", "
-                        + Number(appController.locationLon).toFixed(4) + " • "
-                        + qsTr("Time zone: %1").arg(appController.locationTz)
+                    text: appController.formatCoordinates(appController.locationLat, appController.locationLon)
+                        + " • " + qsTr("Time zone: %1").arg(appController.locationTz)
                 }
             }
 
@@ -221,12 +183,12 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: appController.dayError !== ""
+                visible: appController.dayErrorKind !== ""
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 color: Theme.highlightColor
                 font.pixelSize: Theme.fontSizeSmall
-                text: appController.dayError
+                text: labels.dayErrorText(appController.dayErrorKind, appController.dayErrorDetail)
             }
 
             Item {
@@ -263,7 +225,7 @@ Page {
                     visible: appController.compassWarning !== ""
                     font.pixelSize: Theme.fontSizeSmall
                     color: Theme.highlightColor
-                    text: warningText(appController.compassWarning)
+                    text: labels.warningText(appController.compassWarning)
                 }
             }
 
@@ -399,14 +361,14 @@ Page {
                     Label {
                         id: startTimeLabel
                         anchors.left: parent.left
-                        text: "00:00"
+                        text: appController.formatMinuteOfDay(0)
                         font.pixelSize: Theme.fontSizeExtraSmall
                         color: Theme.secondaryColor
                     }
 
                     Label {
                         anchors.right: parent.right
-                        text: "23:59"
+                        text: appController.formatMinuteOfDay(1439)
                         font.pixelSize: Theme.fontSizeExtraSmall
                         color: Theme.secondaryColor
                     }
@@ -417,21 +379,21 @@ Page {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 visible: appController.hasSun
-                    && (appController.resolutionKind !== "exact"
-                        || appController.occurrenceKind !== "unique")
+                    && (appController.resolutionKind !== appConstants.resolution.exact
+                        || appController.occurrenceKind !== appConstants.occurrence.unique)
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.highlightColor
-                text: appController.resolutionKind === "gap_shifted"
+                text: appController.resolutionKind === appConstants.resolution.gapShifted
                     ? qsTr("Selected time does not exist in this time zone; using %1 (%2)")
                         .arg(appController.resolvedLocalTime)
                         .arg(appController.resolvedOffsetText)
-                    : appController.resolutionKind === "ambiguous_earliest"
+                    : appController.resolutionKind === appConstants.resolution.ambiguousEarliest
                         ? qsTr("Selected time occurs twice; using first occurrence %1 (%2)")
                             .arg(appController.resolvedLocalTime)
                             .arg(appController.resolvedOffsetText)
-                        : appController.occurrenceKind === "ambiguous_second"
+                        : appController.occurrenceKind === appConstants.occurrence.ambiguousSecond
                             ? qsTr("Current time occurs twice; using second occurrence %1 (%2)")
                                 .arg(appController.resolvedLocalTime)
                                 .arg(appController.resolvedOffsetText)
@@ -474,8 +436,8 @@ Page {
                         font.pixelSize: appController.sunriseAvailable ? Theme.fontSizeMedium : Theme.fontSizeSmall
                         color: appController.sunriseAvailable ? Theme.primaryColor : Theme.secondaryColor
                         text: appController.sunriseAvailable
-                            ? appController.sunriseTime + " · " + formatAzimuth(appController.sunriseAzimuth)
-                            : reasonText(appController.sunriseReason)
+                            ? appController.sunriseTime + " · " + appController.formatDegrees(appController.sunriseAzimuth)
+                            : labels.availabilityReason(appController.sunriseReason)
                     }
                 }
 
@@ -504,8 +466,8 @@ Page {
                         font.pixelSize: appController.sunsetAvailable ? Theme.fontSizeMedium : Theme.fontSizeSmall
                         color: appController.sunsetAvailable ? Theme.primaryColor : Theme.secondaryColor
                         text: appController.sunsetAvailable
-                            ? appController.sunsetTime + " · " + formatAzimuth(appController.sunsetAzimuth)
-                            : reasonText(appController.sunsetReason)
+                            ? appController.sunsetTime + " · " + appController.formatDegrees(appController.sunsetAzimuth)
+                            : labels.availabilityReason(appController.sunsetReason)
                     }
                 }
 
@@ -536,7 +498,7 @@ Page {
                         color: appController.solarNoonAvailable ? Theme.primaryColor : Theme.secondaryColor
                         text: appController.solarNoonAvailable
                             ? appController.solarNoonTime
-                            : reasonText(appController.solarNoonReason)
+                            : labels.availabilityReason(appController.solarNoonReason)
                     }
                 }
 
@@ -565,7 +527,7 @@ Page {
                                 width: Math.max(4, Theme.paddingSmall / 2)
                                 height: winTitle.height * 0.72
                                 radius: width / 2
-                                color: compassDial.windowColor(modelData.id)
+                                color: labels.windowColor(modelData.id)
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
                             }
@@ -580,7 +542,7 @@ Page {
                                 elide: Text.ElideRight
                                 font.pixelSize: Theme.fontSizeSmall
                                 color: Theme.primaryColor
-                                text: windowTitle(modelData.id)
+                                text: labels.windowTitle(modelData.id)
                             }
 
                             Label {
@@ -604,8 +566,9 @@ Page {
                             font.pixelSize: Theme.fontSizeExtraSmall
                             color: Theme.secondaryColor
                             text: modelData.available
-                                ? formatAzimuth(modelData.startAzimuth) + " → " + formatAzimuth(modelData.endAzimuth)
-                                : reasonText(modelData.reason)
+                                ? appController.formatDegrees(modelData.startAzimuth) + " → "
+                                    + appController.formatDegrees(modelData.endAzimuth)
+                                : labels.availabilityReason(modelData.reason)
                         }
                     }
                 }

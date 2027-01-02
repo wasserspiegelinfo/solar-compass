@@ -41,6 +41,12 @@ tasks:
     cmds:
       - task -d apps/sailfish smoke
 
+  i18n:
+    desc: Verify translations, UI literals, and shared identifiers offline
+    silent: true
+    cmds:
+      - task -d apps/sailfish i18n
+
   engine:setup:
     desc: One-time SDK build engine setup
     silent: true

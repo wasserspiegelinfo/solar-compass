@@ -12,9 +12,10 @@ use solar_core::{
     rename_saved_location as core_rename_saved_location, resolve_explicit_instant,
     search_cities as core_search_cities, sun_position, sun_position_at_local,
     validate_saved_locations as core_validate_saved_locations,
-    AvailabilityReason as CoreAvailabilityReason, CoreError, ErrorKind as CoreErrorKind,
-    EventTime as CoreEventTime, LocalOccurrence as CoreLocalOccurrence, Location,
-    TimeResolutionKind as CoreTimeResolutionKind, Window as CoreWindow, WindowId as CoreWindowId,
+    AvailabilityReason as CoreAvailabilityReason, CoreError, ErrorDetail as CoreErrorDetail,
+    ErrorKind as CoreErrorKind, EventTime as CoreEventTime, LocalOccurrence as CoreLocalOccurrence,
+    Location, TimeResolutionKind as CoreTimeResolutionKind, Window as CoreWindow,
+    WindowId as CoreWindowId,
 };
 
 #[cfg(feature = "ffi-test")]
@@ -30,6 +31,16 @@ mod ffi {
         NotFound,
         Internal,
         Unavailable,
+    }
+
+    enum ErrorDetail {
+        Generic,
+        EmptyName,
+        DuplicateName,
+        InvalidCoordinates,
+        InvalidDate,
+        SkippedDate,
+        CorruptSavedData,
     }
 
     enum AvailabilityReason {
@@ -101,6 +112,7 @@ mod ffi {
     struct FfiDaySnapshot {
         ok: bool,
         error_kind: ErrorKind,
+        error_detail: ErrorDetail,
         error_message: String,
         date: String,
         day_start_utc_ms: i64,
@@ -114,6 +126,7 @@ mod ffi {
     struct FfiSunResult {
         ok: bool,
         error_kind: ErrorKind,
+        error_detail: ErrorDetail,
         error_message: String,
         azimuth_deg: f64,
         elevation_deg: f64,
@@ -123,6 +136,7 @@ mod ffi {
     struct FfiTimeResult {
         ok: bool,
         error_kind: ErrorKind,
+        error_detail: ErrorDetail,
         error_message: String,
         time: FfiResolvedTime,
     }
@@ -140,6 +154,7 @@ mod ffi {
     struct FfiSearchResult {
         ok: bool,
         error_kind: ErrorKind,
+        error_detail: ErrorDetail,
         error_message: String,
         cities: Vec<FfiCity>,
     }
@@ -154,6 +169,7 @@ mod ffi {
     struct FfiLocationResult {
         ok: bool,
         error_kind: ErrorKind,
+        error_detail: ErrorDetail,
         error_message: String,
         name: String,
         lat: f64,
@@ -164,6 +180,7 @@ mod ffi {
     struct FfiJsonResult {
         ok: bool,
         error_kind: ErrorKind,
+        error_detail: ErrorDetail,
         error_message: String,
         json: String,
     }
@@ -171,6 +188,7 @@ mod ffi {
     struct FfiLocationsResult {
         ok: bool,
         error_kind: ErrorKind,
+        error_detail: ErrorDetail,
         error_message: String,
         locations: Vec<FfiLocation>,
     }
@@ -178,6 +196,7 @@ mod ffi {
     struct FfiDeclinationResult {
         ok: bool,
         error_kind: ErrorKind,
+        error_detail: ErrorDetail,
         error_message: String,
         declination_deg: f64,
         horizontal_intensity_nt: f64,
@@ -230,6 +249,18 @@ fn map_error_kind(kind: CoreErrorKind) -> ErrorKind {
         CoreErrorKind::NotFound => ErrorKind::NotFound,
         CoreErrorKind::Internal => ErrorKind::Internal,
         CoreErrorKind::Unavailable => ErrorKind::Unavailable,
+    }
+}
+
+fn map_error_detail(detail: CoreErrorDetail) -> ErrorDetail {
+    match detail {
+        CoreErrorDetail::Generic => ErrorDetail::Generic,
+        CoreErrorDetail::EmptyName => ErrorDetail::EmptyName,
+        CoreErrorDetail::DuplicateName => ErrorDetail::DuplicateName,
+        CoreErrorDetail::InvalidCoordinates => ErrorDetail::InvalidCoordinates,
+        CoreErrorDetail::InvalidDate => ErrorDetail::InvalidDate,
+        CoreErrorDetail::SkippedDate => ErrorDetail::SkippedDate,
+        CoreErrorDetail::CorruptSavedData => ErrorDetail::CorruptSavedData,
     }
 }
 
@@ -306,6 +337,7 @@ fn error_day(error: CoreError, date: String) -> FfiDaySnapshot {
     FfiDaySnapshot {
         ok: false,
         error_kind: map_error_kind(error.kind),
+        error_detail: map_error_detail(error.detail),
         error_message: error.message,
         date,
         day_start_utc_ms: 0,
@@ -417,6 +449,7 @@ fn compute_day(name: String, lat: f64, lon: f64, tz: String, date: String) -> Ff
         FfiDaySnapshot {
             ok: true,
             error_kind: ErrorKind::InvalidInput,
+            error_detail: ErrorDetail::Generic,
             error_message: String::new(),
             date: date_string(snapshot.date),
             day_start_utc_ms: snapshot.day_start_utc_ms,
@@ -444,6 +477,7 @@ fn sun_at_local(
         let err = |e: CoreError| FfiSunResult {
             ok: false,
             error_kind: map_error_kind(e.kind),
+            error_detail: map_error_detail(e.detail),
             error_message: e.message,
             azimuth_deg: 0.0,
             elevation_deg: 0.0,
@@ -464,6 +498,7 @@ fn sun_at_local(
         FfiSunResult {
             ok: true,
             error_kind: ErrorKind::InvalidInput,
+            error_detail: ErrorDetail::Generic,
             error_message: String::new(),
             azimuth_deg: pos.azimuth_deg,
             elevation_deg: pos.elevation_deg,
@@ -474,6 +509,7 @@ fn sun_at_local(
         Err(_) => FfiSunResult {
             ok: false,
             error_kind: ErrorKind::Internal,
+            error_detail: ErrorDetail::Generic,
             error_message: "rust panic caught at FFI boundary".into(),
             azimuth_deg: 0.0,
             elevation_deg: 0.0,
@@ -487,6 +523,7 @@ fn sun_at_instant(name: String, lat: f64, lon: f64, tz: String, epoch_ms: i64) -
         let err = |e: CoreError| FfiSunResult {
             ok: false,
             error_kind: map_error_kind(e.kind),
+            error_detail: map_error_detail(e.detail),
             error_message: e.message,
             azimuth_deg: 0.0,
             elevation_deg: 0.0,
@@ -507,6 +544,7 @@ fn sun_at_instant(name: String, lat: f64, lon: f64, tz: String, epoch_ms: i64) -
         FfiSunResult {
             ok: true,
             error_kind: ErrorKind::InvalidInput,
+            error_detail: ErrorDetail::Generic,
             error_message: String::new(),
             azimuth_deg: pos.azimuth_deg,
             elevation_deg: pos.elevation_deg,
@@ -517,6 +555,7 @@ fn sun_at_instant(name: String, lat: f64, lon: f64, tz: String, epoch_ms: i64) -
         Err(_) => FfiSunResult {
             ok: false,
             error_kind: ErrorKind::Internal,
+            error_detail: ErrorDetail::Generic,
             error_message: "rust panic caught at FFI boundary".into(),
             azimuth_deg: 0.0,
             elevation_deg: 0.0,
@@ -530,6 +569,7 @@ fn local_now(tz: String, epoch_ms: i64) -> FfiTimeResult {
         let err = |e: CoreError| FfiTimeResult {
             ok: false,
             error_kind: map_error_kind(e.kind),
+            error_detail: map_error_detail(e.detail),
             error_message: e.message,
             time: empty_resolved(),
         };
@@ -540,6 +580,7 @@ fn local_now(tz: String, epoch_ms: i64) -> FfiTimeResult {
         FfiTimeResult {
             ok: true,
             error_kind: ErrorKind::InvalidInput,
+            error_detail: ErrorDetail::Generic,
             error_message: String::new(),
             time: map_resolved(resolved),
         }
@@ -548,6 +589,7 @@ fn local_now(tz: String, epoch_ms: i64) -> FfiTimeResult {
         Err(_) => FfiTimeResult {
             ok: false,
             error_kind: ErrorKind::Internal,
+            error_detail: ErrorDetail::Generic,
             error_message: "rust panic caught at FFI boundary".into(),
             time: empty_resolved(),
         },
@@ -574,6 +616,7 @@ fn search_cities(query: String) -> FfiSearchResult {
         FfiSearchResult {
             ok: true,
             error_kind: ErrorKind::InvalidInput,
+            error_detail: ErrorDetail::Generic,
             error_message: String::new(),
             cities,
         }
@@ -582,6 +625,7 @@ fn search_cities(query: String) -> FfiSearchResult {
         Err(_) => FfiSearchResult {
             ok: false,
             error_kind: ErrorKind::Internal,
+            error_detail: ErrorDetail::Generic,
             error_message: "rust panic caught at FFI boundary".into(),
             cities: Vec::new(),
         },
@@ -593,6 +637,7 @@ fn validate_location(name: String, lat: f64, lon: f64, tz: String) -> FfiLocatio
         let err = |e: CoreError| FfiLocationResult {
             ok: false,
             error_kind: map_error_kind(e.kind),
+            error_detail: map_error_detail(e.detail),
             error_message: e.message,
             name: String::new(),
             lat: 0.0,
@@ -603,6 +648,7 @@ fn validate_location(name: String, lat: f64, lon: f64, tz: String) -> FfiLocatio
             Ok(l) => FfiLocationResult {
                 ok: true,
                 error_kind: ErrorKind::InvalidInput,
+                error_detail: ErrorDetail::Generic,
                 error_message: String::new(),
                 name: l.name,
                 lat: l.lat,
@@ -616,6 +662,7 @@ fn validate_location(name: String, lat: f64, lon: f64, tz: String) -> FfiLocatio
         Err(_) => FfiLocationResult {
             ok: false,
             error_kind: ErrorKind::Internal,
+            error_detail: ErrorDetail::Generic,
             error_message: "rust panic caught at FFI boundary".into(),
             name: String::new(),
             lat: 0.0,
@@ -649,6 +696,7 @@ fn encode_saved_locations(locations: Vec<FfiLocation>) -> FfiJsonResult {
         let err = |e: CoreError| FfiJsonResult {
             ok: false,
             error_kind: map_error_kind(e.kind),
+            error_detail: map_error_detail(e.detail),
             error_message: e.message,
             json: String::new(),
         };
@@ -660,6 +708,7 @@ fn encode_saved_locations(locations: Vec<FfiLocation>) -> FfiJsonResult {
             Ok(json) => FfiJsonResult {
                 ok: true,
                 error_kind: ErrorKind::InvalidInput,
+                error_detail: ErrorDetail::Generic,
                 error_message: String::new(),
                 json,
             },
@@ -670,6 +719,7 @@ fn encode_saved_locations(locations: Vec<FfiLocation>) -> FfiJsonResult {
         Err(_) => FfiJsonResult {
             ok: false,
             error_kind: ErrorKind::Internal,
+            error_detail: ErrorDetail::Generic,
             error_message: "rust panic caught at FFI boundary".into(),
             json: String::new(),
         },
@@ -681,6 +731,7 @@ fn decode_saved_locations(json: String) -> FfiLocationsResult {
         let err = |e: CoreError| FfiLocationsResult {
             ok: false,
             error_kind: map_error_kind(e.kind),
+            error_detail: map_error_detail(e.detail),
             error_message: e.message,
             locations: Vec::new(),
         };
@@ -688,6 +739,7 @@ fn decode_saved_locations(json: String) -> FfiLocationsResult {
             Ok(v) => FfiLocationsResult {
                 ok: true,
                 error_kind: ErrorKind::InvalidInput,
+                error_detail: ErrorDetail::Generic,
                 error_message: String::new(),
                 locations: from_core_locations(v),
             },
@@ -698,6 +750,7 @@ fn decode_saved_locations(json: String) -> FfiLocationsResult {
         Err(_) => FfiLocationsResult {
             ok: false,
             error_kind: ErrorKind::Internal,
+            error_detail: ErrorDetail::Generic,
             error_message: "rust panic caught at FFI boundary".into(),
             locations: Vec::new(),
         },
@@ -717,6 +770,7 @@ fn saved_add(json: String, name: String, lat: f64, lon: f64, tz: String) -> FfiJ
         let err = |e: CoreError| FfiJsonResult {
             ok: false,
             error_kind: map_error_kind(e.kind),
+            error_detail: map_error_detail(e.detail),
             error_message: e.message,
             json: String::new(),
         };
@@ -735,6 +789,7 @@ fn saved_add(json: String, name: String, lat: f64, lon: f64, tz: String) -> FfiJ
             Ok(encoded) => FfiJsonResult {
                 ok: true,
                 error_kind: ErrorKind::InvalidInput,
+                error_detail: ErrorDetail::Generic,
                 error_message: String::new(),
                 json: encoded,
             },
@@ -745,6 +800,7 @@ fn saved_add(json: String, name: String, lat: f64, lon: f64, tz: String) -> FfiJ
         Err(_) => FfiJsonResult {
             ok: false,
             error_kind: ErrorKind::Internal,
+            error_detail: ErrorDetail::Generic,
             error_message: "rust panic caught at FFI boundary".into(),
             json: String::new(),
         },
@@ -756,6 +812,7 @@ fn saved_rename(json: String, index: u32, new_name: String) -> FfiJsonResult {
         let err = |e: CoreError| FfiJsonResult {
             ok: false,
             error_kind: map_error_kind(e.kind),
+            error_detail: map_error_detail(e.detail),
             error_message: e.message,
             json: String::new(),
         };
@@ -775,6 +832,7 @@ fn saved_rename(json: String, index: u32, new_name: String) -> FfiJsonResult {
             Ok(encoded) => FfiJsonResult {
                 ok: true,
                 error_kind: ErrorKind::InvalidInput,
+                error_detail: ErrorDetail::Generic,
                 error_message: String::new(),
                 json: encoded,
             },
@@ -785,6 +843,7 @@ fn saved_rename(json: String, index: u32, new_name: String) -> FfiJsonResult {
         Err(_) => FfiJsonResult {
             ok: false,
             error_kind: ErrorKind::Internal,
+            error_detail: ErrorDetail::Generic,
             error_message: "rust panic caught at FFI boundary".into(),
             json: String::new(),
         },
@@ -796,6 +855,7 @@ fn saved_delete(json: String, index: u32) -> FfiJsonResult {
         let err = |e: CoreError| FfiJsonResult {
             ok: false,
             error_kind: map_error_kind(e.kind),
+            error_detail: map_error_detail(e.detail),
             error_message: e.message,
             json: String::new(),
         };
@@ -813,6 +873,7 @@ fn saved_delete(json: String, index: u32) -> FfiJsonResult {
             Ok(encoded) => FfiJsonResult {
                 ok: true,
                 error_kind: ErrorKind::InvalidInput,
+                error_detail: ErrorDetail::Generic,
                 error_message: String::new(),
                 json: encoded,
             },
@@ -823,6 +884,7 @@ fn saved_delete(json: String, index: u32) -> FfiJsonResult {
         Err(_) => FfiJsonResult {
             ok: false,
             error_kind: ErrorKind::Internal,
+            error_detail: ErrorDetail::Generic,
             error_message: "rust panic caught at FFI boundary".into(),
             json: String::new(),
         },
@@ -834,6 +896,7 @@ fn declination(lat: f64, lon: f64, epoch_ms: i64) -> FfiDeclinationResult {
         let err = |e: CoreError| FfiDeclinationResult {
             ok: false,
             error_kind: map_error_kind(e.kind),
+            error_detail: map_error_detail(e.detail),
             error_message: e.message,
             declination_deg: 0.0,
             horizontal_intensity_nt: 0.0,
@@ -843,6 +906,7 @@ fn declination(lat: f64, lon: f64, epoch_ms: i64) -> FfiDeclinationResult {
             Ok(v) => FfiDeclinationResult {
                 ok: true,
                 error_kind: ErrorKind::InvalidInput,
+                error_detail: ErrorDetail::Generic,
                 error_message: String::new(),
                 declination_deg: v.declination_deg,
                 horizontal_intensity_nt: v.horizontal_intensity_nt,
@@ -855,6 +919,7 @@ fn declination(lat: f64, lon: f64, epoch_ms: i64) -> FfiDeclinationResult {
         Err(_) => FfiDeclinationResult {
             ok: false,
             error_kind: ErrorKind::Internal,
+            error_detail: ErrorDetail::Generic,
             error_message: "rust panic caught at FFI boundary".into(),
             declination_deg: 0.0,
             horizontal_intensity_nt: 0.0,
@@ -884,6 +949,7 @@ mod tests {
         let bad = compute_day("X".into(), 91.0, 0.0, "UTC".into(), "2026-06-21".into());
         assert!(!bad.ok);
         assert!(bad.error_kind == ErrorKind::InvalidInput);
+        assert!(bad.error_detail == ErrorDetail::InvalidCoordinates);
 
         let skipped = compute_day(
             "Apia".into(),
@@ -894,6 +960,7 @@ mod tests {
         );
         assert!(!skipped.ok);
         assert!(skipped.error_kind == ErrorKind::SkippedDate);
+        assert!(skipped.error_detail == ErrorDetail::SkippedDate);
 
         let sun = sun_at_local(
             "Berlin".into(),
@@ -954,7 +1021,7 @@ mod tests {
         );
         assert!(added.ok);
         let added2 = saved_add(
-            added.json,
+            added.json.clone(),
             "Tallinn".into(),
             59.437,
             24.7536,
@@ -977,5 +1044,14 @@ mod tests {
         let corrupt = saved_add("not json".into(), "X".into(), 0.0, 0.0, "UTC".into());
         assert!(!corrupt.ok);
         assert!(corrupt.error_kind == ErrorKind::InvalidSavedData);
+        assert!(corrupt.error_detail == ErrorDetail::CorruptSavedData);
+        let empty_name = saved_add(String::new(), " ".into(), 0.0, 0.0, "UTC".into());
+        assert!(!empty_name.ok);
+        assert!(empty_name.error_kind == ErrorKind::InvalidInput);
+        assert!(empty_name.error_detail == ErrorDetail::EmptyName);
+        let dup = saved_add(added.json, "berlin".into(), 0.0, 0.0, "UTC".into());
+        assert!(!dup.ok);
+        assert!(dup.error_kind == ErrorKind::InvalidInput);
+        assert!(dup.error_detail == ErrorDetail::DuplicateName);
     }
 }

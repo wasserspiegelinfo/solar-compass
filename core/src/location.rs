@@ -2,7 +2,7 @@ use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 
-use crate::error::{CoreError, CoreResult};
+use crate::error::{CoreError, CoreResult, ErrorDetail};
 use crate::time::parse_tz;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -17,17 +17,22 @@ impl Location {
     pub fn new(name: &str, lat: f64, lon: f64, tz: &str) -> CoreResult<Self> {
         let name = name.trim();
         if name.is_empty() {
-            return Err(CoreError::invalid_input("location name must not be empty"));
+            return Err(CoreError::invalid_input_detail(
+                ErrorDetail::EmptyName,
+                "location name must not be empty",
+            ));
         }
         if !lat.is_finite() || !(-90.0..=90.0).contains(&lat) {
-            return Err(CoreError::invalid_input(format!(
-                "latitude out of range: {lat}"
-            )));
+            return Err(CoreError::invalid_input_detail(
+                ErrorDetail::InvalidCoordinates,
+                format!("latitude out of range: {lat}"),
+            ));
         }
         if !lon.is_finite() || !(-180.0..=180.0).contains(&lon) {
-            return Err(CoreError::invalid_input(format!(
-                "longitude out of range: {lon}"
-            )));
+            return Err(CoreError::invalid_input_detail(
+                ErrorDetail::InvalidCoordinates,
+                format!("longitude out of range: {lon}"),
+            ));
         }
         let tz_trimmed = tz.trim();
         parse_tz(tz_trimmed)?;
@@ -65,10 +70,10 @@ pub fn validate_saved_locations(saved: &[Location]) -> CoreResult<()> {
         loc.validate()?;
     }
     if let Some(dup) = contains_duplicate_names(saved) {
-        return Err(CoreError::invalid_saved_data(format!(
-            "duplicate saved location name: {}",
-            dup.name
-        )));
+        return Err(CoreError::invalid_saved_data_detail(
+            ErrorDetail::DuplicateName,
+            format!("duplicate saved location name: {}", dup.name),
+        ));
     }
     Ok(())
 }
@@ -79,10 +84,10 @@ pub fn add_saved_location(saved: &mut Vec<Location>, location: &Location) -> Cor
         .iter()
         .any(|existing| same_name(&existing.name, &location.name))
     {
-        return Err(CoreError::invalid_input(format!(
-            "saved location name already exists: {}",
-            location.name
-        )));
+        return Err(CoreError::invalid_input_detail(
+            ErrorDetail::DuplicateName,
+            format!("saved location name already exists: {}", location.name),
+        ));
     }
     saved.push(location);
     Ok(saved.len() - 1)
@@ -104,16 +109,20 @@ pub fn rename_saved_location(
         .ok_or_else(|| CoreError::not_found(format!("saved location index: {index}")))?;
     let canonical_name = new_name.trim();
     if canonical_name.is_empty() {
-        return Err(CoreError::invalid_input("location name must not be empty"));
+        return Err(CoreError::invalid_input_detail(
+            ErrorDetail::EmptyName,
+            "location name must not be empty",
+        ));
     }
     if saved
         .iter()
         .enumerate()
         .any(|(i, loc)| i != index && same_name(&loc.name, canonical_name))
     {
-        return Err(CoreError::invalid_input(format!(
-            "saved location name already exists: {canonical_name}"
-        )));
+        return Err(CoreError::invalid_input_detail(
+            ErrorDetail::DuplicateName,
+            format!("saved location name already exists: {canonical_name}"),
+        ));
     }
     let renamed = Location::new(canonical_name, old.lat, old.lon, &old.tz)?;
     if same_place(active, &old) {
@@ -148,16 +157,20 @@ pub fn encode_saved_locations(saved: &[Location]) -> CoreResult<String> {
 }
 
 pub fn decode_saved_locations(json: &str) -> CoreResult<Vec<Location>> {
-    let payload: SavedPayload = serde_json::from_str(json)
-        .map_err(|e| CoreError::invalid_saved_data(format!("invalid saved locations JSON: {e}")))?;
+    let payload: SavedPayload = serde_json::from_str(json).map_err(|e| {
+        CoreError::invalid_saved_data_detail(
+            ErrorDetail::CorruptSavedData,
+            format!("invalid saved locations JSON: {e}"),
+        )
+    })?;
     if payload.version != 1 {
-        return Err(CoreError::invalid_saved_data(format!(
-            "unsupported saved locations version: {}",
-            payload.version
-        )));
+        return Err(CoreError::invalid_saved_data_detail(
+            ErrorDetail::CorruptSavedData,
+            format!("unsupported saved locations version: {}", payload.version),
+        ));
     }
     validate_saved_locations(&payload.locations)
-        .map_err(|e| CoreError::invalid_saved_data(e.message))?;
+        .map_err(|e| CoreError::invalid_saved_data_detail(e.detail, e.message))?;
     Ok(payload.locations)
 }
 

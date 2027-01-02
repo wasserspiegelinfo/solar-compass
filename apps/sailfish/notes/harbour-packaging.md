@@ -34,7 +34,8 @@ Architectures: `aarch64`, `armv7hl`, `i486`, `noarch`. MVP supports `aarch64` de
 task deps            # host cargo fetch (network once)
 task test            # cargo test --workspace --locked --offline
 task lint            # cargo fmt --check + clippy -D warnings (offline)
-task smoke           # host C++ bridge (ffi-test) + state smoke tests
+task smoke           # host C++ bridge (ffi-test) + state tests + identifiers
+task i18n            # offline translation and identifier checks
 task engine:setup    # one-time SDK engine setup (Rust i686 host + aarch64 target + cross wrappers)
 task engine:deps     # optional: warm engine Cargo cache (network once)
 task engine:rust     # cross-build core + FFI staticlib for aarch64
@@ -75,6 +76,29 @@ task deploy          # install RPM, kill/relaunch app on device
   URLs from a normal launcher start of the installed RPM under Sailjail.
 - Qt target is 5.6.3: avoid Qt 5.7+ APIs and cast 64-bit FFI epoch integers to
   `qlonglong` before wrapping in `QVariant`/`QVariantMap`.
+
+## Localization and identifier maintenance
+
+- User-facing text is QML `qsTr` only; `components/SolarText.qml` owns shared
+  reason/warning/window/error mappings and the plural search-count label. Raw
+  Rust/C++ diagnostic `error_message` text is never bound to QML.
+- Stable tokens, settings keys, trace events, model fields, colors, and theme
+  icon URLs are centralized in `src/solarids.h/.cpp` and exposed to QML via the
+  `appConstants` context property. `task smoke` builds and runs
+  `identifiers_smoke` with `-Wswitch-enum -Werror=switch-enum`; keep existing
+  token/key values byte-identical for settings and wire compatibility.
+- Refresh both tracked catalogs in the SDK/Qt environment from `apps/sailfish`
+  with `lupdate -no-obsolete qml -ts translations/harbour-solarcompass.ts translations/harbour-solarcompass-de.ts`;
+  keep real German formal *Sie* translations including `<numerusform>` plural
+  forms and zero `unfinished` markers in the German catalog. The base catalog
+  remains the unfinished source template.
+- Run offline `task i18n` (checker `--self-test` plus repository check): it
+  rejects hard-coded QML/C++ user text, raw `error_message` bindings, inline
+  status/window/icon/color literals, `toFixed` display formatting, unfinished or
+  empty German translations, missing plural forms, and catalog/source drift.
+- After committing catalogs, a clean `task build` must leave both `.ts` files
+  unchanged; verify English and German UI on device including both cover sizes
+  and existing `settings.ini` reload compatibility.
 
 ## Cover page notes
 
@@ -352,3 +376,31 @@ launch path, so trace uses flushed `stderr`.
 - All planned device acceptance checks are recorded; calibration help/
   re-calibration diagnostics and nearby-metal guidance remain the documented
   follow-up change.
+
+## Localization and identifier device checks (2027-01-02)
+
+- `task test`, `task lint`, `task smoke` (bridge/state/identifiers), and `task i18n`
+  (self-test + repository check) passed offline. `task build` and `task check`
+  passed with 0 errors/0 warnings; lupdate/lrelease reported 153 finished German
+  translations and 0 unfinished; a clean rebuild left both tracked catalogs
+  unchanged; RPM contains `qml/components/SolarText.qml` and the German `.qm`,
+  and packaged desktop keeps `Permissions=Location` only.
+- English locale (`en_US.utf8`): main dial/schedule showed `1/2/27`, `1:46 PM`,
+  `12:00 AM`/`11:59 PM`, `8:22 AM`, `198.1°`/`+15.7°`, `MN +3.7° E`; home cover
+  card showed `1:50 PM`, `1/2/27`, `3:42 PM`,
+  `Next: Evening golden hour`, localized `above horizon` and `Live`.
+- German locale (`LANG=de_DE.UTF-8 LANGUAGE=de`): main dial/schedule showed
+  `Sonnenkompass`, `02.01.27`, `13:47`, `00:00`/`23:59`, `08:22`, decimal comma
+  (`198,3°`, `+15,6°`, `49,4826, 8,4468`), `MN +3,7° O`, `über dem Horizont`,
+  `Sensor`/`Kalibrierung`, `Zeitplan`; home cover card showed
+  `Als Nächstes: Abendliche goldene Stunde` wrapped in German and localized
+  date/time/sun values.
+- Locations search in German showed singular `Ergebnis: 1` (Berlin) and plural
+  `Ergebnisse: 436` (query `a`); corrupt saved-locations data showed the
+  localized `Die Daten der gespeicherten Orte sind beschädigt...` message and
+  `Gespeicherte Orte zurücksetzen`; startup flow showed German locating/cancel/
+  search/saved/last-resort labels; About page retained all German content.
+  Existing `settings.ini` active/saved data loaded unchanged and was restored
+  byte-identical after tests; no QML/runtime errors were logged.
+- Tests altered the device settings/launch locale only temporarily; original
+  `settings.ini` and normal app launch were restored.
