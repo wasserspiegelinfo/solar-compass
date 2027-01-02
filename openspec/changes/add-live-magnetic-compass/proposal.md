@@ -17,10 +17,13 @@ elements as more information is added.
 - Add a fixed Magnetic North (`MN`) tick on the static True North ring at the local
   declination offset, plus a compact declination readout (for example `MN +4.3° E`) under
   the dial. Turning the phone until the moving needle overlaps the fixed `MN` tick makes
-  the top of the dial True North and aligns the sun marker and light windows with reality.
+  the top of the dial True North and aligns the sun marker and light windows with reality
+  when the active location represents the phone's physical location. Remote/saved planning
+  locations are explicitly disclosed as estimate-only for physical alignment.
 - Add offline geomagnetic declination to `core/` using WMM2025 coefficients for the active
   location and the current real date, with host fixtures against reference values. The
-  model is valid through 2030 and its coefficients need later refresh.
+  model is valid over `[2025-01-01, 2030-01-01)` UTC (expires at the end of 2029) and its
+  coefficients need later refresh.
 - Add trust/status feedback under the dial: separate `Sensor` and `Calibration` indicators
   (distinct non-color state glyphs, labels, and accessibility descriptions, not color
   alone). The needle is shown only when the compass sensor, calibration, tilt, and
@@ -32,10 +35,11 @@ elements as more information is added.
   needle and show a transient localized `Hold phone flat` warning when the phone is tilted
   beyond a threshold, with hysteresis to avoid flicker. Missing/unusable accelerometer
   readings hide the needle with an explicit tilt-unavailable state.
-- Define WMM2025 validity/edge behavior: assume sea level (`0 m`), guard poles and
-  near-zero horizontal field, and fail closed (hide `MN` tick, declination readout, and
-  needle with a localized declination-unavailable state) when declination cannot be
-  computed or the current instant is outside the model window.
+- Define WMM2025 validity/edge behavior: assume `0 m` above the WGS84 ellipsoid, use the
+  UTC validity interval `[2025-01-01, 2030-01-01)`, treat NOAA blackout (`H < 2,000 nT`)
+  as unavailable and caution zone (`2,000 <= H < 6,000 nT`) as untrusted for the needle
+  with a localized caution state, and fail closed whenever declination cannot be computed
+  or validity expires while the foreground compass is running (including scrubbed mode).
 - Refresh the static solar dial visuals: degree labels every 30° around the ring
   (`30, 60`, `E`, `120, 150`, `S`, `210, 240`, `W`, `300, 330`; `N/E/S/W` stay
   unnumbered), a small yellow sun glyph with contrast outline instead of the plain dot
@@ -46,8 +50,9 @@ elements as more information is added.
   `qt5-qtdeclarative-import-sensors` runtime dependency and real German translations for
   all new strings.
 - Out of scope: background/cover compass, widget/Quick-launch compass, manual calibration
-  workflow, map/AR camera overlay, compass heading readout, and declination model updates
-  after the WMM2025 validity window.
+  workflow, map/AR camera overlay, compass heading readout, device-local declination
+  policy for remote planning locations, package version/changelog bump in this change, and
+  declination model updates after the WMM2025 validity window.
 
 ## Capabilities
 

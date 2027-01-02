@@ -3,11 +3,11 @@
 ## ADDED Requirements
 
 ### Requirement: Compass and declination disclosure
-The About page SHALL explain that the magnetic compass needle and tilt guidance use local device sensors only, that solar azimuths remain relative to True North, and that magnetic declination uses offline WMM2025 for the active location and current real date with a model valid through 2030.
+The About page SHALL explain that the magnetic compass needle and tilt guidance use local device sensors only, that solar azimuths remain relative to True North, and that magnetic declination uses offline WMM2025 for the active location and current real instant over `[2025-01-01, 2030-01-01)` UTC. It MUST state that physical True North alignment is only guaranteed when the active location represents the phone's actual location; remote/saved planning locations provide estimate-only declination.
 
 #### Scenario: Compass scope is visible
 - **WHEN** the user opens the About page
-- **THEN** the page explains the local-only magnetic compass/tilt sensors, the True North solar reference, and the WMM2025 declination scope/validity window
+- **THEN** the page explains the local-only magnetic compass/tilt sensors, the True North solar reference, the WMM2025 declination scope and UTC validity interval, and the remote-location alignment limitation
 
 ### Requirement: Sensor privacy disclosure
 The About page SHALL state that compass and tilt sensor readings are processed on-device only and are not persisted, logged, or transmitted, and that opt-in tracing may record sensor lifecycle events without headings, coordinates, or declination.
