@@ -36,18 +36,19 @@ Candidate boundaries are:
 Unavailable/invalid windows are skipped.
 
 ### Selection and ordering rules
-- If the selected instant lies in an available window `[start, end)`, select `current` with that window ID and no duration. This takes precedence over all boundaries.
-- Otherwise choose the earliest boundary strictly after the selected instant (`upcoming`).
+- Polar precedence runs before normal boundary selection: when no light window is available and both sunrise and sunset are unavailable due to `always_above` (or both `always_below`), return `unavailable` with `polarDay` (or `polarNight`) even if solar noon is available. A polar-twilight day with an available light window keeps normal selection.
+- If the selected instant lies in an available window `[start, end)`, select `current` with that window ID and no duration. This takes precedence over all boundaries; no window-end countdown is shown while the window is current.
+- Otherwise choose the earliest boundary strictly after the selected instant (`upcoming`). Because a current window wins while active, an available window’s end boundary can never be selected as `upcoming`; window ends only participate in past/just-ended selection.
 - If none exists, choose the latest boundary at or before the selected instant (`past`). Exact equality with an event instant or window end produces a `justNow` flag instead of a duration; exact equality with a window start is already handled as `current`.
 - Ties at the same instant use a deterministic order: window start, window end, sunrise, sunset, solar noon.
-- No candidate boundaries yields `unavailable` with a typed reason derived from availability reasons: `polarDay` when the sun stays above the horizon/threshold all day, `polarNight` when it stays below, `crossesMidnight` when midnight-crossing windows are the only reason, otherwise `noEvents`. Skipped-date and other day errors are controller-level typed states.
+- Otherwise (not polar, no candidate boundaries) return `unavailable` with a typed reason derived from availability reasons: `polarDay`/`polarNight` when applicable, `crossesMidnight` when midnight-crossing windows are the only reason, otherwise `noEvents`. Skipped-date and other day errors are controller-level typed states.
 
 Durations use `abs(boundaryEpochMs - selectedEpochMs)`, rounded to the nearest minute with `(deltaMs + 30_000) / 60_000`. A zero rounded value marks `lessThanMinute` unless the boundary is exact (then `justNow`). The result carries integer `hours` and `minutes` split in C++ so rounding/plural input is host-tested; QML only localizes the integers.
 
 ### Controller propagation and invalidation
 - Extend `EventUiData` with `hasTime` and `epochMs`, populated from `FfiEvent.has_time`/`instant_utc_ms` for sunrise, sunset, and solar noon; existing display fields remain unchanged.
 - Add `relativeStatus` (`QVariantMap`, NOTIFY `relativeStatusChanged`) with a stable default map (`kind` = loading/unavailable token). Compute it in one `refreshRelativeStatus()` helper called wherever day/sun/selected-epoch/startup state changes: day request start/clear, day apply/error, sun resolution/errors, location/date changes, startup completion, and live minute refresh.
-- Precedence: startup unresolved or day loading → `loading`; day error/skipped date → typed unavailable state; valid day with no boundaries → unavailable reason; otherwise selection result. Always clear/replace stale state before emitting loading/error so a previous location/date status cannot linger.
+- Precedence: startup unresolved or day loading → `loading`; day error/skipped date → typed unavailable state; polar day/night classification (no available windows and both sunrise/sunset always above/below) → `unavailable` polar reason before considering solar noon; valid day with no boundaries → unavailable reason; otherwise selection result. Always clear/replace stale state before emitting loading/error so a previous location/date status cannot linger.
 - Reuse `m_selectedEpochMs` (resolved UTC instant) and event/window epoch instants, never formatted local strings, so DST gaps/overlaps and fall-back hours are handled by instants.
 - No extra day request is issued for status updates.
 
@@ -60,8 +61,8 @@ Add stable tokens to `solarids` and expose them through `appConstants` in `main.
 Mapping helpers use exhaustive switches and are checked by `identifiers_smoke.cpp` with `-Wswitch-enum -Werror=switch-enum`; new QML constants are exposed only from these tokens.
 
 Extend `SolarText.qml` with one `relativeStatusText(status)` helper (and shared event/window label mapping) that returns:
-- current window: the localized morning/evening window title alone (for example `Morning golden hour`), without a `Now:` prefix, in both live and scrubbed modes;
-- upcoming event/window start/end: `<label> in <duration>`, `<window> ends in <duration>` (events include sunrise, sunset, and solar noon);
+- current window: the localized morning/evening window title alone (for example `Morning golden hour`), without a `Now:` prefix, in both live and scrubbed modes, and with no end countdown;
+- upcoming event/window start: `<label> in <duration>` (events include sunrise, sunset, and solar noon; window ends are never upcoming because the current-window rule wins);
 - past event/window end: `<event> <duration> ago`, `<window> ended <duration> ago`, or just-happened forms for exact boundaries;
 - duration text using Qt plural translations (`qsTr("%n hour(s)", "", n)`, `qsTr("%n minute(s)", "", n)`) and `less than a minute`;
 - typed loading/unavailable messages, including polar day/night, skipped date, and check-next-day wording.
@@ -69,7 +70,7 @@ Extend `SolarText.qml` with one `relativeStatusText(status)` helper (and shared 
 No prose is composed in C++; QML binds the row text and `Accessible.name` to the same helper output. All existing identifier bans apply (no inline status/window tokens or theme/color literals).
 
 ### Main-screen status row
-Place an always-present centered `Label` in `CompassPage.qml` directly below the time/live row and above the time slider. It uses small theme typography, wrapping/eliding for long German text, and `Accessible.name` bound to the status text. It remains visible while live and while scrubbing, and never shares visibility with the loading/error labels or the Reset button.
+Place an always-present centered `Label` in `CompassPage.qml` directly below the time/live row and above the time slider. It uses small theme typography, wrapping/eliding for long German text, and `Accessible.name` bound to the status text. It remains visible while live, while scrubbing, and during loading/error; it coexists with the existing day loading/error labels and Reset button rather than sharing their visibility bindings (the existing labels keep their schedule feedback role).
 
 ## Risks / Trade-offs
 

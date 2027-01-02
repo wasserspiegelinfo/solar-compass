@@ -7,7 +7,7 @@ Keep a human-friendly relative solar status visible on the main screen so users 
 ## ADDED Requirements
 
 ### Requirement: Always-visible relative solar status
-The main screen SHALL show a dedicated status row that is always populated whenever the main screen is visible, not only while the user scrubs the dial. It MUST show the current/next/past relative solar status when the day schedule is available, and explicit loading or unavailable wording otherwise. It MUST NOT be empty on a resolved location, including in live mode.
+The main screen SHALL show a dedicated status row always populated while the main screen is visible, not only while scrubbing. It MUST show current/next/past status when the schedule is available and explicit loading/unavailable text otherwise, never empty on a resolved location, including live mode. The row MUST coexist with existing day loading/error labels and the Reset button without sharing their visibility conditions.
 
 #### Scenario: Live app opens during a window
 - **WHEN** the app opens or resumes in live mode with the selected instant inside an available golden-hour window
@@ -15,7 +15,7 @@ The main screen SHALL show a dedicated status row that is always populated whene
 
 #### Scenario: Status during loading or error
 - **WHEN** the day schedule is loading or has failed and the main screen is visible
-- **THEN** the status row shows explicit localized loading or unavailable text instead of blank or stale relative text
+- **THEN** the status row remains visible alongside existing loading/error feedback and shows explicit localized loading or unavailable text instead of blank or stale relative text
 
 ### Requirement: Status selection from schedule instants
 The app SHALL select the status using the selected location’s resolved UTC instant and available schedule boundaries: sunrise, sunset, solar noon, and each available light-window start/end. Selection MUST use half-open `[start, end)` window membership, with an active window taking precedence over other candidates.
@@ -33,17 +33,17 @@ The app SHALL select the status using the selected location’s resolved UTC ins
 - **THEN** the status selects the earliest such boundary, skipping unavailable or zero-length windows and including solar noon when it is next
 
 ### Requirement: Current-window wording
-While the selected instant is inside an available window, the status SHALL show the localized morning/evening window name alone, without a “Now:” prefix, in both live and scrubbed modes.
+While the selected instant is inside an available window, the status SHALL show the localized morning/evening window name alone, without a “Now:” prefix, in both live and scrubbed modes. No window-end countdown is shown while the window is active.
 
 #### Scenario: Current window in live and scrubbed modes
 - **WHEN** the selected instant is inside an available golden-hour window
-- **THEN** the status shows “Morning golden hour” or “Evening golden hour” in the active locale, with no prefix
+- **THEN** the status shows “Morning golden hour” or “Evening golden hour” in the active locale, with no prefix or end countdown
 
 ### Requirement: Upcoming boundary wording
-For an upcoming boundary the status SHALL name the event or window and remaining duration, distinguishing a window start (“<window> in <duration>”), a window end (“<window> ends in <duration>”), and an event (“<event> in <duration>”).
+For an upcoming boundary the status SHALL name the event or window start and remaining duration, distinguishing a window start (“<window> in <duration>”) and an event (“<event> in <duration>”).
 
 #### Scenario: Upcoming window and event
-- **WHEN** the selected instant is before an available evening blue window, before sunset, or before solar noon with no earlier boundary
+- **WHEN** no window is current and the selected instant is before an available evening blue window, before sunset, or before solar noon
 - **THEN** the status shows “Evening blue hour in 5 hours”, “Sunset in 45 minutes”, or “Solar noon in 2 hours 15 minutes” respectively using localized names and duration units
 
 ### Requirement: Past boundary wording
@@ -84,11 +84,11 @@ The status MUST recompute whenever the selected minute, date, location, or live 
 - **THEN** relative selection uses the resolved UTC instant and the row shows loading/unavailable instead of the prior location/date status
 
 ### Requirement: Unavailable and edge-case statuses
-When the selected day has no usable status boundaries, the status MUST show clear typed unavailable wording rather than a misleading countdown. Polar day/night MUST be distinguished using schedule availability reasons; skipped dates MUST show the localized skipped-date message; midnight-crossing or otherwise unavailable windows with no usable boundaries MUST show an unavailable/check-next-day message. The app MUST NOT require a second day-schedule computation to produce these messages.
+Polar day/night MUST be classified before normal boundary selection, including solar noon, when no light window is available and both sunrise and sunset report always above/below; status then shows clear typed polar wording. Other days with no usable boundaries MUST show unavailable/check-next-day wording; skipped dates MUST show skipped-date text; no second day computation is required.
 
 #### Scenario: Polar day and polar night
-- **WHEN** the active location and date produce no available sunrise/sunset or light-window boundaries because the sun stays above or below the horizon all day
-- **THEN** the status states that the sun stays above or below the horizon all day instead of inventing an event time
+- **WHEN** the active location and date have no available light window and both sunrise and sunset are unavailable as always above or always below, even if solar noon is available
+- **THEN** the status states that the sun stays above or below the horizon all day instead of showing a solar-noon or event countdown
 
 #### Scenario: Midnight-crossing window with no usable boundary
 - **WHEN** the only light-window data is unavailable because it crosses local midnight and no other usable boundary exists
