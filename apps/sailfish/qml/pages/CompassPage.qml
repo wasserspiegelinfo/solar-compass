@@ -425,11 +425,11 @@ Page {
                     height: Math.max(sunriseIcon.height,
                                      Math.max(sunriseLabel.height, sunriseValue.height))
 
-                    Icon {
+                    ScheduleIcon {
                         id: sunriseIcon
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        source: appConstants.icon.sunrise
+                        kind: appConstants.boundaryKind.sunrise
                         color: Theme.secondaryColor
                         width: Theme.iconSizeSmall
                         height: Theme.iconSizeSmall
@@ -468,11 +468,11 @@ Page {
                     height: Math.max(noonIcon.height,
                                      Math.max(noonLabel.height, noonValue.height))
 
-                    Icon {
+                    ScheduleIcon {
                         id: noonIcon
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        source: appConstants.icon.solarNoon
+                        kind: appConstants.boundaryKind.solarNoon
                         color: Theme.secondaryColor
                         width: Theme.iconSizeSmall
                         height: Theme.iconSizeSmall
@@ -510,11 +510,11 @@ Page {
                     height: Math.max(sunsetIcon.height,
                                      Math.max(sunsetLabel.height, sunsetValue.height))
 
-                    Icon {
+                    ScheduleIcon {
                         id: sunsetIcon
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        source: appConstants.icon.sunset
+                        kind: appConstants.boundaryKind.sunset
                         color: Theme.secondaryColor
                         width: Theme.iconSizeSmall
                         height: Theme.iconSizeSmall

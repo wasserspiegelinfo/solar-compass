@@ -216,9 +216,6 @@ QVariantMap buildAppConstants() {
     icon.insert(QStringLiteral("edit"), token(solarids::kIconEdit));
     icon.insert(QStringLiteral("delete"), token(solarids::kIconDelete));
     icon.insert(QStringLiteral("coverRefresh"), token(solarids::kIconCoverRefresh));
-    icon.insert(QStringLiteral("sunrise"), token(solarids::kIconSunrise));
-    icon.insert(QStringLiteral("solarNoon"), token(solarids::kIconSolarNoon));
-    icon.insert(QStringLiteral("sunset"), token(solarids::kIconSunset));
 
     QVariantMap colors;
     colors.insert(QStringLiteral("windowMorningBlue"),
