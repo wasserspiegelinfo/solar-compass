@@ -138,6 +138,14 @@ Sailjail permission, relaunch the app; after `pkcon install-local`, never assume
 the old process was replaced (single-instance invoker). Set `DEVICE` or
 `JOLLA_SSH_PASSWORD` via environment, never commit secrets.
 
+GitHub releases are built and published by `.github/workflows/release.yml` on
+`v*` tags or manual dispatch. The workflow validates the tag against
+`apps/sailfish/rpm/harbour-solarcompass.spec`, builds and Harbour-validates the
+RPM in the pinned SDK container, signs it when the `HARBOUR_SIGNING_KEY`
+Actions secret is configured, uploads the RPM artifact, and creates/updates a
+`Solar Compass X.Y.Z` release with notes from `%changelog`. Without the secret
+the package is published unsigned.
+
 See also: https://docs.sailfishos.org/Develop/Apps/Harbour/
 
 ## Verified build & device notes (2026-12-31)
