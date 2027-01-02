@@ -1222,48 +1222,83 @@ fn dial_day_arc_contains(arc: FfiDayArc, azimuth_deg: f64) -> bool {
     .unwrap_or(false)
 }
 
+fn zero_rounded(places: u8) -> FfiRoundedDecimal {
+    FfiRoundedDecimal {
+        units: 0,
+        places: places as u32,
+        negative: false,
+    }
+}
+
 fn normalize_azimuth(deg: f64) -> f64 {
-    solar_core::normalize_azimuth_deg(deg)
+    catch_unwind(AssertUnwindSafe(|| solar_core::normalize_azimuth_deg(deg))).unwrap_or(0.0)
 }
 
 fn needle_heading_deg(rotation_deg: f64) -> u16 {
-    solar_core::needle_heading_deg(rotation_deg)
+    catch_unwind(AssertUnwindSafe(|| {
+        solar_core::needle_heading_deg(rotation_deg)
+    }))
+    .unwrap_or(0)
 }
 
 fn format_degrees(value: f64) -> FfiRoundedDecimal {
-    map_rounded(solar_core::degrees_display(value))
+    catch_unwind(AssertUnwindSafe(|| {
+        map_rounded(solar_core::degrees_display(value))
+    }))
+    .unwrap_or_else(|_| zero_rounded(1))
 }
 
 fn format_signed_degrees(value: f64) -> FfiSignedDegreesDisplay {
-    let d = solar_core::signed_degrees_display(value);
-    FfiSignedDegreesDisplay {
-        value: map_rounded(d.value),
-        leading_plus: d.leading_plus,
-    }
+    catch_unwind(AssertUnwindSafe(|| {
+        let d = solar_core::signed_degrees_display(value);
+        FfiSignedDegreesDisplay {
+            value: map_rounded(d.value),
+            leading_plus: d.leading_plus,
+        }
+    }))
+    .unwrap_or(FfiSignedDegreesDisplay {
+        value: zero_rounded(1),
+        leading_plus: false,
+    })
 }
 
 fn format_coordinates(lat: f64, lon: f64) -> FfiCoordinatesDisplay {
-    let d = solar_core::coordinates_display(lat, lon);
-    FfiCoordinatesDisplay {
-        lat: map_rounded(d.lat),
-        lon: map_rounded(d.lon),
-    }
+    catch_unwind(AssertUnwindSafe(|| {
+        let d = solar_core::coordinates_display(lat, lon);
+        FfiCoordinatesDisplay {
+            lat: map_rounded(d.lat),
+            lon: map_rounded(d.lon),
+        }
+    }))
+    .unwrap_or(FfiCoordinatesDisplay {
+        lat: zero_rounded(4),
+        lon: zero_rounded(4),
+    })
 }
 
 fn format_declination(declination_deg: f64, available: bool) -> FfiDeclinationDisplay {
-    let d = solar_core::declination_display(declination_deg, available);
-    FfiDeclinationDisplay {
-        state: map_declination_state(d.state),
-        magnitude: map_rounded(d.magnitude),
-    }
+    catch_unwind(AssertUnwindSafe(|| {
+        let d = solar_core::declination_display(declination_deg, available);
+        FfiDeclinationDisplay {
+            state: map_declination_state(d.state),
+            magnitude: map_rounded(d.magnitude),
+        }
+    }))
+    .unwrap_or(FfiDeclinationDisplay {
+        state: DeclinationState::Unavailable,
+        magnitude: zero_rounded(1),
+    })
 }
 
 fn format_utc_offset(offset_seconds: i32) -> String {
-    solar_core::utc_offset_text(offset_seconds)
+    catch_unwind(AssertUnwindSafe(|| {
+        solar_core::utc_offset_text(offset_seconds)
+    }))
+    .unwrap_or_default()
 }
 
 fn clamp_minute_of_day(minute: i32) -> u16 {
-    solar_core::clamp_minute_of_day(minute)
+    catch_unwind(AssertUnwindSafe(|| solar_core::clamp_minute_of_day(minute))).unwrap_or(0)
 }
 
 fn core_relative_event(event: &FfiRelativeEvent) -> CoreRelativeEventInput {
@@ -1393,7 +1428,7 @@ fn order_schedule_events(events: Vec<FfiScheduleEventOrderInput>) -> Vec<u32> {
             .collect();
         core_order_schedule_events(&inputs)
             .into_iter()
-            .map(|index| index as u32)
+            .map(|index| u32::try_from(index).unwrap_or(u32::MAX))
             .collect()
     }))
     .unwrap_or_default()

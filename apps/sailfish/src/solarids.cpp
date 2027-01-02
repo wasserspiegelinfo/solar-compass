@@ -227,6 +227,7 @@ const char *relativeUnavailableReasonToken(FfiRelativeUnavailableReason reason) 
 
 std::vector<AppConstantEntry> appConstantsEntries() {
     std::vector<AppConstantEntry> e;
+    e.reserve(96);
     const auto add = [&](const char *group, const char *key, const char *token) {
         e.push_back(AppConstantEntry{group, key, token});
     };

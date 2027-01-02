@@ -86,20 +86,8 @@ pub struct RelativeStatusSelection {
 }
 
 impl RelativeStatusSelection {
-    pub fn window_id_token(&self) -> String {
-        self.window_id
-            .map(window_id_token)
-            .unwrap_or_default()
-            .to_string()
-    }
-}
-
-fn window_id_token(id: WindowId) -> &'static str {
-    match id {
-        WindowId::MorningBlue => "morning_blue",
-        WindowId::MorningGolden => "morning_golden",
-        WindowId::EveningGolden => "evening_golden",
-        WindowId::EveningBlue => "evening_blue",
+    pub fn window_id_token(&self) -> &'static str {
+        self.window_id.map(WindowId::as_str).unwrap_or_default()
     }
 }
 

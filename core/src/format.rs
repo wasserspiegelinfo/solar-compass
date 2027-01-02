@@ -71,7 +71,21 @@ pub fn round_js(value: f64, places: u8) -> RoundedDecimal {
         };
     }
     let scaled = value * scale_factor(places);
+    if !scaled.is_finite() {
+        return RoundedDecimal {
+            units: 0,
+            places,
+            negative: false,
+        };
+    }
     let rounded = (scaled + 0.5).floor();
+    if !rounded.is_finite() || rounded.abs() > i64::MAX as f64 {
+        return RoundedDecimal {
+            units: 0,
+            places,
+            negative: false,
+        };
+    }
     let negative = value.is_sign_negative() && rounded <= 0.0;
     RoundedDecimal {
         units: rounded.abs() as i64,
@@ -90,7 +104,21 @@ pub fn round_half_away(value: f64, places: u8) -> RoundedDecimal {
         };
     }
     let scaled = value * scale_factor(places);
+    if !scaled.is_finite() {
+        return RoundedDecimal {
+            units: 0,
+            places,
+            negative: false,
+        };
+    }
     let rounded = scaled.round();
+    if !rounded.is_finite() || rounded.abs() > i64::MAX as f64 {
+        return RoundedDecimal {
+            units: 0,
+            places,
+            negative: false,
+        };
+    }
     let negative = (value.is_sign_negative() && rounded == 0.0) || rounded < 0.0;
     RoundedDecimal {
         units: rounded.abs() as i64,
@@ -121,7 +149,7 @@ pub fn degrees_display(value: f64) -> RoundedDecimal {
 pub fn signed_degrees_display(value: f64) -> SignedDegreesDisplay {
     SignedDegreesDisplay {
         value: round_half_away(value, 1),
-        leading_plus: value >= 0.0,
+        leading_plus: value.is_finite() && !value.is_sign_negative(),
     }
 }
 

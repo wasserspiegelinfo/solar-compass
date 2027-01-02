@@ -363,10 +363,13 @@ int main() {
     check(relative_status_gate(gate) == RelativeGateDecision::Loading,
           "startup-required state shows loading even with stale data");
     gate = RelativeGateInput{};
+    gate.startupRequired = true;
+    gate.hasDayError = true;
     gate.dayErrorSkippedDate = true;
     check(relative_status_gate(gate) == RelativeGateDecision::Loading,
           "day error is ignored while startup is unresolved");
     gate.startupRequired = false;
+    gate.hasDayError = false;
     check(relative_status_gate(gate) == RelativeGateDecision::Loading,
           "skipped flag alone without error does not change loading");
     gate.hasDayError = true;

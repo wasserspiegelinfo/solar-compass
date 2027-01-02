@@ -27,24 +27,25 @@ static bool findEntryToken(const std::vector<solarids::AppConstantEntry> &entrie
                            const char *group, const char *key, const char *token,
                            bool *found) {
     *found = false;
+    const char *targetGroup = group ? group : "";
     for (const auto &entry : entries) {
         const char *entryGroup = entry.group ? entry.group : "";
-        if (std::strcmp(entryGroup, group) == 0 && std::strcmp(entry.key, key) == 0) {
+        if (std::strcmp(entryGroup, targetGroup) == 0 && std::strcmp(entry.key, key) == 0) {
             *found = true;
             return std::strcmp(entry.token, token) == 0;
         }
     }
-    return true;
+    return false;
 }
 
 static bool validateAppConstants(const std::vector<solarids::AppConstantEntry> &entries) {
     for (std::size_t i = 0; i < entries.size(); ++i) {
         for (std::size_t j = i + 1; j < entries.size(); ++j) {
-            if (entries[i].group == nullptr || entries[j].group == nullptr) {
-                continue;
-            }
-            if (std::strcmp(entries[i].group, entries[j].group) == 0
-                && std::strcmp(entries[i].key, entries[j].key) == 0) {
+            const bool sameGroup =
+                (entries[i].group == nullptr && entries[j].group == nullptr)
+                || (entries[i].group != nullptr && entries[j].group != nullptr
+                    && std::strcmp(entries[i].group, entries[j].group) == 0);
+            if (sameGroup && std::strcmp(entries[i].key, entries[j].key) == 0) {
                 return false;
             }
         }

@@ -338,7 +338,7 @@ QString SolarController::formatDegrees(double value) const {
 
 QString SolarController::formatSignedDegrees(double value) const {
     const FfiSignedDegreesDisplay display = format_signed_degrees(value);
-    return (display.leading_plus ? QStringLiteral("+") : QString())
+    return (display.leading_plus && !display.value.negative ? QStringLiteral("+") : QString())
         + localizedDegrees(display.value);
 }
 
@@ -703,7 +703,7 @@ void SolarController::applyDayData(const DayUiData &data) {
     m_dialWedges.clear();
     for (const auto &wedge : data.dialWedges) {
         QVariantMap map;
-        map.insert(QStringLiteral("id"), wedge.id);
+        map.insert(fromToken(solarids::kFieldId), wedge.id);
         map.insert(QStringLiteral("valid"), wedge.valid);
         map.insert(QStringLiteral("startAzimuthDeg"), wedge.startAzimuthDeg);
         map.insert(QStringLiteral("deltaDeg"), wedge.deltaDeg);

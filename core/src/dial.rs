@@ -82,11 +82,10 @@ fn finite_azimuth(event: &DialEventInput) -> Option<f64> {
 }
 
 fn shortest_signed_delta(start_deg: f64, end_deg: f64) -> f64 {
-    let mut delta = end_deg - start_deg;
-    while delta > 180.0 {
+    let mut delta = normalize_azimuth_deg(end_deg) - normalize_azimuth_deg(start_deg);
+    if delta > 180.0 {
         delta -= 360.0;
-    }
-    while delta <= -180.0 {
+    } else if delta <= -180.0 {
         delta += 360.0;
     }
     delta

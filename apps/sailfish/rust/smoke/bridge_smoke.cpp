@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
@@ -119,10 +120,9 @@ int main() {
     check(day.sunrise.has_time && day.sunrise.local_minute_of_day == 4 * 60 + 43,
           "sunrise typed local minute matches Berlin baseline");
     check(day.dial.wedges.size() == 4, "dial wedges returned for four windows");
-    bool anyValidWedge = false;
-    for (std::size_t i = 0; i < day.dial.wedges.size(); ++i) {
-        anyValidWedge = anyValidWedge || day.dial.wedges[i].valid;
-    }
+    const bool anyValidWedge = std::any_of(
+        day.dial.wedges.begin(), day.dial.wedges.end(),
+        [](const FfiDialWedge &wedge) { return wedge.valid; });
     check(anyValidWedge, "at least one dial wedge is valid");
     const FfiDayArc positiveArc{DayArcKind::Arc, 100.0, 40.0};
     check(dial_day_arc_contains(positiveArc, 100.0), "positive arc includes start");
