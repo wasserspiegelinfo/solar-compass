@@ -404,3 +404,36 @@ launch path, so trace uses flushed `stderr`.
   byte-identical after tests; no QML/runtime errors were logged.
 - Tests altered the device settings/launch locale only temporarily; original
   `settings.ini` and normal app launch were restored.
+
+## Relative event status device checks (2027-01-02)
+
+- `task test`, `task lint`, `task smoke` (bridge/state/identifiers), and
+  `task i18n` passed offline; `task build` and `task check` passed with 0
+  errors/0 warnings; lupdate/lrelease reported 171 finished German translations
+  and 0 unfinished; a clean rebuild left both tracked catalogs unchanged; RPM
+  contains `qml/components/ScheduleIcon.qml`.
+- Live main screen showed the current window name without a prefix
+  (`Evening golden hour` / `Abendliche goldene Stunde`), the `Live` indicator on
+  the clock-time row, and Sensor/Calibration/declination compacted onto one row
+  (long `Declination unavailable` also fits without clipping). The status row
+  stays visible in live and scrubbed modes.
+- Scrubbing updated the status live: `Morning golden hour` while inside the
+  window, `Morning blue hour in 15 minutes` / `Morgendliche blaue Stunde in 15
+  Minuten` before it, `Solar noon in 2 hours 31 minutes` at 09:59, `Solar noon
+  in 1 minute` singular form, and `Evening blue hour ended 4 hours 46 minutes
+  ago` late evening; tapping Reset returned to live. Live minute refresh moved
+  4:28 PM to 4:29 PM while staying `Live` with the status updated.
+- Schedule rows are ordered Sunrise → Solar noon → Sunset with aligned icon/swatch
+  and text columns, theme-aware mono icons, and solar-noon bearing shown as
+  `180.0°` (core now includes solar-noon azimuth; host fixture verifies it
+  matches sun position at the refined noon instant).
+- Longyearbyen polar night (current date) showed `Die Sonne bleibt den ganzen
+  Tag unter dem Horizont.`; temporarily moving the device clock to 2026-06-21
+  showed polar day `Die Sonne bleibt den ganzen Tag über dem Horizont.` even
+  with solar noon available. Setting location to Apia, clock to 2011-12-29, and
+  selecting 2011-12-30 via the date picker showed `This date does not exist in
+  the selected time zone.` All device clock/settings changes were restored
+  afterwards (original active location and current time).
+- DST overlap/gap instant selection and the midnight-crossing-only unavailable
+  reason are covered by `state_smoke`; a DST-transition date and a synthetic
+  crosses-midnight-only schedule were not separately recreated on device.
