@@ -23,6 +23,13 @@
 - [x] 4.2 On device, verify live status opens showing the localized current window name with remaining time until end (for example “Morning golden hour ends in 25 minutes”) and no `Now:` prefix; scrubbing updates immediately across upcoming/past boundaries, solar-noon boundaries, and exact boundaries; live minute ticks update without leaving live mode; German text and plural forms render without clipping and accessible status is readable; DST overlap/gap dates, Longyearbyen polar day/night, a skipped Apia date, and a cross-midnight/unavailable schedule show explicit unavailable/next-day text; record results in notes.
 - [x] 4.3 Review the implementation against `docs/review-learnings.md` (derived-state invalidation and NOTIFY signals, typed identifiers/no raw UI diagnostics, no sentinel epochs, plural/translation catalog completeness, clean-build stability, install/relaunch) and record any new reusable findings.
 
+## 5. UI polish (implemented during review and device verification)
+
+- [x] 5.1 Compact the main-screen control layout: move the `Live` indicator onto the clock-time row, place Sensor, Calibration, and the magnetic-declination (`MN`) readout on one row, and verify English/German rendering without clipping on device.
+- [x] 5.2 Improve the schedule section: order primary rows chronologically, add custom theme-aware `ScheduleIcon` symbols, align event icon/swatch and label columns, expose and display solar-noon azimuth (`180.0°` in Berlin), sort rows by resolved UTC instants for non-standard time-zone/location pairings, and verify with host smoke tests and device screenshots.
+- [x] 5.3 Add day/night sky context inside the dial: paint the sunrise-to-sunset azimuth sector (through solar noon) with a yellow/gold radial sky gradient, paint the remaining night sector dark navy with deterministic stars, handle confirmed polar day/night and incomplete sunrise/sunset arcs without scrub-time flipping, avoid unnecessary background repaints during scrubbing, and verify in English/German on device.
+- [x] 5.4 Fix localized plural duration wording and German dative phrasing during review (`15 minutes`, `1 minute`, `weniger als einer Minute`) and verify offline `task i18n` plus clean-build catalog stability.
+
 ## Workflow follow-up
 
 - Archive this change after review/acceptance and sync the `relative-event-status` capability spec into `openspec/specs/`.
