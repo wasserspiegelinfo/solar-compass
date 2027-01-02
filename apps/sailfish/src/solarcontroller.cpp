@@ -1654,7 +1654,7 @@ void SolarController::handleGpsPosition(const QGeoPositionInfo &info, quint64 ge
     }
     QString kind;
     QString detail;
-    if (!applyActiveLocation(QStringLiteral("Current location"), coord.latitude(),
+    if (!applyActiveLocation(fromToken(solarids::kCurrentLocationName), coord.latitude(),
                              coord.longitude(), tz, &kind, &detail, true,
                              StartupSelection::Gps)) {
         finishGpsWithError(kind.isEmpty() ? fromToken(solarids::kGpsInvalidInput) : kind,

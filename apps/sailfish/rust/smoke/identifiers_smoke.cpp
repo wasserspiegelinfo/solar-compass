@@ -129,6 +129,8 @@ int main() {
                   "weak_field_caution"),
           "warning weak_field_caution");
 
+    check(std::strcmp(solarids::kCurrentLocationName, "Current location") == 0,
+          "stored current-location name");
     check(std::strcmp(solarids::kSettingsActiveName, "active/name") == 0,
           "settings active/name");
     check(std::strcmp(solarids::kSettingsActiveLat, "active/lat") == 0,

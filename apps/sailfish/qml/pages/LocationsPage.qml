@@ -84,7 +84,7 @@ Page {
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.secondaryColor
                 text: qsTr("Current: %1 • %2")
-                    .arg(appController.locationName)
+                    .arg(labels.locationName(appController.locationName))
                     .arg(appController.locationTz)
             }
 

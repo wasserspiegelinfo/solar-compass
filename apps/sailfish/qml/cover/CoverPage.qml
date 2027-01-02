@@ -72,7 +72,7 @@ CoverBackground {
             truncationMode: TruncationMode.Fade
             font.pixelSize: Theme.fontSizeExtraSmall
             color: Theme.secondaryColor
-            text: cover.hasLocation ? appController.locationName : qsTr("Choose a location")
+            text: cover.hasLocation ? labels.locationName(appController.locationName) : qsTr("Choose a location")
         }
 
         Label {

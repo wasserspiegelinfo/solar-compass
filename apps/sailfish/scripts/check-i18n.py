@@ -80,12 +80,15 @@ ALLOWED_DATA = {
     "LocationsPage.qml",
     "AboutPage.qml",
     "CompassPage.qml",
-    "Current location",
     "[startup-trace] %s\\n",
     "[startup-trace] %s %s\\n",
     "%1, %2",
     "%1 %2",
+    "UTC%1%2:%3",
 }
+# Stable persisted sentinel used only for built-in GPS labels; UI text is
+# localized at the QML presentation boundary.
+CXX_STABLE_DATA_LITERALS = {"Current location"}
 ALLOWED_LITERAL_PREFIXES = ("http://", "https://", "../", "image://")
 
 
@@ -243,9 +246,9 @@ class Checker:
     def load_catalog(self, path: Path):
         try:
             tree = ET.parse(path)
-        except ET.ParseError as exc:
-            self.error(f"{path}: invalid TS XML: {exc}")
-            return {}
+        except (ET.ParseError, OSError) as exc:
+            self.error(f"{path}: invalid or unreadable TS catalog: {exc}")
+            return None
         result = {}
         for ctx in tree.getroot().findall("context"):
             name = (ctx.findtext("name") or "").strip()
@@ -261,6 +264,12 @@ class Checker:
         de_path = self.ts_dir / "harbour-solarcompass-de.ts"
         base = self.load_catalog(base_path)
         de = self.load_catalog(de_path)
+        if base is None or de is None:
+            return
+        if not base:
+            self.error(f"{base_path}: catalog is empty or has no contexts")
+        if not de:
+            self.error(f"{de_path}: catalog is empty or has no contexts")
         if not base or not de:
             return
 
@@ -287,12 +296,14 @@ class Checker:
                 dmsg = de.get(context, {}).get(source)
                 if dmsg is None:
                     continue
-                if "%n" in source and bmsg.get("numerus") != "yes":
+                plural_source = "%n" in source
+                plural_message = bmsg.get("numerus") == "yes"
+                if plural_source and not plural_message:
                     self.error(
                         f"{base_path}: plural source without numerus in {context}: {source!r}"
                     )
                 btr = bmsg.find("translation")
-                if bmsg.get("numerus") == "yes":
+                if plural_message:
                     if btr is None or len(btr.findall("numerusform")) == 0:
                         self.error(
                             f"{base_path}: numerus source lacks numerusform in {context}: {source!r}"
@@ -305,7 +316,16 @@ class Checker:
                     self.error(
                         f"{de_path}: {dtr.get('type')} translation in {context}: {source!r}"
                     )
-                if dmsg.get("numerus") == "yes":
+                german_plural = dmsg.get("numerus") == "yes"
+                if plural_message and not german_plural:
+                    self.error(
+                        f"{de_path}: German plural message lacks numerus in {context}: {source!r}"
+                    )
+                if german_plural and not plural_message:
+                    self.error(
+                        f"{de_path}: unexpected numerus metadata in {context}: {source!r}"
+                    )
+                if plural_message or german_plural:
                     forms = [f.text or "" for f in dtr.findall("numerusform")]
                     if len(forms) < 2 or any(not f.strip() for f in forms):
                         self.error(
@@ -329,7 +349,7 @@ class Checker:
                     continue
                 if re.fullmatch(r"rgba?\([^)]*\)", value):
                     continue
-                if "%" in value:
+                if path.name == "solarids.h" and value in CXX_STABLE_DATA_LITERALS:
                     continue
                 if value and all(not ch.isalnum() for ch in value):
                     continue
@@ -476,6 +496,51 @@ def self_test():
         [],
         lambda s: "        <translation>Hallo</translation>",
     )
+    run_case(
+        "C++ current-location prose",
+        "hard-coded user-facing C++ text",
+        'import QtQuick 2.0\nLabel { text: qsTr("Hello") }\n',
+        ["Hello"],
+        lambda s: "        <translation>Hallo</translation>",
+        cpp='QString x = "Current location";\n',
+    )
+    run_case(
+        "parameterized C++ prose",
+        "hard-coded user-facing C++ text",
+        'import QtQuick 2.0\nLabel { text: qsTr("Hello") }\n',
+        ["Hello"],
+        lambda s: "        <translation>Hallo</translation>",
+        cpp='QString x = "Could not save location: %1";\n',
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        write_fixture(
+            root,
+            'import QtQuick 2.0\nLabel { text: qsTr("Hello") }\n',
+            ["Hello"],
+            lambda s: "        <translation>Hallo</translation>",
+        )
+        (root / "translations" / "harbour-solarcompass.ts").write_text(
+            '<TS version="2.1"/>', encoding="utf-8"
+        )
+        errors = Checker(root).run()
+        if not any("catalog is empty or has no contexts" in e for e in errors):
+            raise AssertionError(f"self-test empty catalog: got {errors}")
+        cases.append("empty catalog")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        write_fixture(
+            root,
+            'import QtQuick 2.0\nLabel { text: qsTr("Results: %n", "", 2) }\n',
+            ["Results: %n"],
+            lambda s: "        <translation><numerusform>Ergebnis: %n</numerusform><numerusform>Ergebnisse: %n</numerusform></translation>",
+        )
+        de_path = root / "translations" / "harbour-solarcompass-de.ts"
+        de_path.write_text(de_path.read_text(encoding="utf-8").replace(' numerus="yes"', ""), encoding="utf-8")
+        errors = Checker(root).run()
+        if not any("German plural message lacks numerus" in e for e in errors):
+            raise AssertionError(f"self-test German plural metadata: got {errors}")
+        cases.append("German plural metadata")
     print("i18n self-test OK:", ", ".join(cases))
 
 

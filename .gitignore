@@ -22,3 +22,7 @@ documentation.list
 harbour-solarcompass
 *.qm
 screenshots/
+
+# Python
+__pycache__/
+*.pyc

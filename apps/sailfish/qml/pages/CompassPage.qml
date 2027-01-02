@@ -155,7 +155,7 @@ Page {
 
                 PageHeader {
                     title: qsTr("Solar Compass")
-                    description: appController.locationName + " • " + appController.dateText
+                    description: labels.locationName(appController.locationName) + " • " + appController.dateText
                 }
 
                 Label {
@@ -527,7 +527,7 @@ Page {
                                 width: Math.max(4, Theme.paddingSmall / 2)
                                 height: winTitle.height * 0.72
                                 radius: width / 2
-                                color: compassDial.windowColor(modelData.id)
+                                color: labels.windowColor(modelData.id)
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
                             }

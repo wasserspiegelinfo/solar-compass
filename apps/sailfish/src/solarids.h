@@ -8,6 +8,7 @@
 // persistence/wire/UI-contract tokens and must not be localized or renamed.
 namespace solarids {
 
+constexpr const char *kCurrentLocationName = "Current location";
 constexpr const char *kSettingsActiveName = "active/name";
 constexpr const char *kSettingsActiveLat = "active/lat";
 constexpr const char *kSettingsActiveLon = "active/lon";

@@ -1,6 +1,12 @@
 import QtQml 2.0
 
 QtObject {
+    function locationName(name) {
+        if (name === appConstants.currentLocationName)
+            return qsTr("Current location")
+        return name
+    }
+
     function windowTitle(id) {
         if (id === appConstants.window.morningBlue)
             return qsTr("Morning blue hour")
@@ -82,7 +88,11 @@ QtObject {
 
     function searchErrorText(kind, detail) {
         if (kind === appConstants.errorKind.invalidInput)
-            return qsTr("Could not search cities. Try again.")
+            return invalidLocationText(detail)
+        if (kind === appConstants.errorKind.invalidTimezone)
+            return qsTr("The time zone is unavailable.")
+        if (kind === appConstants.gpsError.persistFailed)
+            return qsTr("Could not save the location. Check available storage and try again.")
         return qsTr("City search is unavailable. Try again.")
     }
 

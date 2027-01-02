@@ -178,6 +178,8 @@ QVariantMap buildAppConstants() {
     colors.insert(QStringLiteral("dialHalo"), token(solarids::kDialHaloColor));
 
     QVariantMap constants;
+    constants.insert(QStringLiteral("currentLocationName"),
+                     token(solarids::kCurrentLocationName));
     constants.insert(QStringLiteral("resolution"), resolution);
     constants.insert(QStringLiteral("occurrence"), occurrence);
     constants.insert(QStringLiteral("reason"), reason);
