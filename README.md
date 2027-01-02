@@ -76,6 +76,65 @@ Local equivalents are `task deps`, `task lint`, `task test`, `task smoke`,
 `rpmvalidation`, while local `task check` runs the full-SDK `sfdk check`
 suites.
 
+## Releasing
+
+Prepare a release commit on `main`:
+
+1. Update `apps/sailfish/rpm/harbour-solarcompass.spec`: set `Version` (for
+   example `0.2`), keep `Release: 1`, and add a `* ... - 0.2-1` entry at the
+   top of `%changelog`.
+2. Update the package/version identity and changelog text in
+   `apps/sailfish/qml/pages/AboutPage.qml` to match (for example `0.2.0`).
+   The spec uses the two-part version (`0.2`), while tags and the About page
+   use the three-part version (`v0.2.0` / `0.2.0`); the workflow normalizes
+   both to `0.2.0`.
+3. Merge the changes, then create and push the matching tag:
+
+   ```sh
+   git tag -a v0.2.0 -m "Solar Compass 0.2.0"
+   git push origin v0.2.0
+   ```
+
+The tag push triggers `.github/workflows/release.yml`, which:
+
+- validates that the tag matches the spec `Version` (`v0.2.0` <-> `0.2`);
+- cross-compiles the Rust core/FFI and builds/validates the `aarch64` RPM in
+  the pinned Sailfish OS `5.1.0.11` platform SDK container (`mb2` +
+  `rpmvalidation`);
+- signs the RPM with `HARBOUR_SIGNING_KEY` when configured;
+- publishes or updates the GitHub release titled `Solar Compass X.Y.Z`, with
+  release notes generated from the spec `%changelog` and the
+  `harbour-solarcompass-*.aarch64.rpm` asset attached (with its SHA-256);
+- uploads the RPM as a downloadable workflow artifact.
+
+Manual run against an existing tag:
+
+```sh
+# build, sign, and publish/update the GitHub release
+gh workflow run release.yml --ref main -f tag=v0.2.0 -f publish=true
+
+# build and upload only the workflow artifact (leave the GitHub release alone)
+gh workflow run release.yml --ref main -f tag=v0.2.0 -f publish=false
+```
+
+Re-running on an existing release replaces its RPM asset and refreshes the
+generated release notes.
+
+#### Signing secret
+
+The workflow signs the RPM using the repository Actions secret
+`HARBOUR_SIGNING_KEY`, an ASCII-armored, passphrase-less RSA private key
+matching the local signing setup. Configure it once:
+
+```sh
+gh secret set HARBOUR_SIGNING_KEY < <(gpg --batch --armor --export-secret-keys "Timo Sulg (Harbour signing)")
+```
+
+Without the secret the workflow still builds and validates the RPM, but
+publishes it unsigned. Signing uses a separate unprivileged SDK container
+invocation that receives only the built RPM, imports the key into a temporary
+GPG home, and verifies the signature before the artifact is collected.
+
 ## Attribution
 
 Solar position formulas and the embedded city database are extracted from
