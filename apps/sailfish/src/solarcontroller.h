@@ -132,7 +132,7 @@ class SolarController : public QObject
     Q_PROPERTY(QString compassCalibrationState READ compassCalibrationState NOTIFY compassStateChanged)
     Q_PROPERTY(QString compassWarning READ compassWarning NOTIFY compassStateChanged)
     Q_PROPERTY(bool compassNeedleVisible READ compassNeedleVisible NOTIFY compassStateChanged)
-    Q_PROPERTY(double compassNeedleRotationDeg READ compassNeedleRotationDeg NOTIFY compassStateChanged)
+    Q_PROPERTY(double compassNeedleRotationDeg READ compassNeedleRotationDeg NOTIFY compassNeedleRotationChanged)
 
 public:
     explicit SolarController(QObject *parent = nullptr);
@@ -254,6 +254,7 @@ signals:
     void declinationChanged();
     void compassSensorActiveChanged();
     void compassStateChanged();
+    void compassNeedleRotationChanged();
 
 private:
     struct SavedLocationUi {

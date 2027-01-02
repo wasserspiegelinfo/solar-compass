@@ -149,8 +149,7 @@ pub fn magnetic_declination(
     let crlat2 = crlat * crlat;
 
     let q = (a2 - c2 * srlat2).sqrt();
-    let q1 = 0.0_f64;
-    let q2 = ((q1 + a2) / (q1 + b2)) * ((q1 + a2) / (q1 + b2));
+    let q2 = (a2 / b2) * (a2 / b2);
     let ct = srlat / (q2 * crlat2 + srlat2).sqrt();
     let st = (1.0 - ct * ct).max(0.0).sqrt();
     if st < 1e-12 {
@@ -166,10 +165,8 @@ pub fn magnetic_declination(
 
     let mut sp = [0.0_f64; SIZE];
     let mut cp = [0.0_f64; SIZE];
-    let mut pp = [0.0_f64; SIZE];
     sp[0] = 0.0;
     cp[0] = 1.0;
-    pp[0] = 1.0;
     sp[1] = srlon;
     cp[1] = crlon;
     for m in 2..=MAX_ORDER {
@@ -183,7 +180,6 @@ pub fn magnetic_declination(
     let mut br = 0.0_f64;
     let mut bt = 0.0_f64;
     let mut bp = 0.0_f64;
-    let mut bpp = 0.0_f64;
     let aor = re / r;
     let mut ar = aor * aor;
 
@@ -220,24 +216,10 @@ pub fn magnetic_declination(
             bt -= ar * temp1 * dp[m][n];
             bp += fm[m] * temp2 * par;
             br += fn_[n] * temp1 * par;
-
-            if st == 0.0 && n == m {
-                pp[n] = if n == 1 {
-                    pp[n - 1]
-                } else {
-                    ct * pp[n - 1] - k[m][n] * pp[n - 2]
-                };
-                let parp = ar * pp[n];
-                bpp += fm[m] * temp2 * parp;
-            }
         }
     }
 
-    if st == 0.0 {
-        bp = bpp;
-    } else {
-        bp /= st;
-    }
+    bp /= st;
 
     let bx = -bt * ca - br * sa;
     let by = bp;

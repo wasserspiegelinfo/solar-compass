@@ -283,6 +283,9 @@ double shortest_angle_delta(double fromDeg, double toDeg) {
 } // namespace
 
 double normalize_azimuth_deg(double deg) {
+    if (!std::isfinite(deg)) {
+        return 0.0;
+    }
     double r = std::fmod(deg, 360.0);
     if (r < 0.0) {
         r += 360.0;
@@ -305,7 +308,7 @@ bool wmm_instant_valid(int64_t epochMs) {
 }
 
 bool compass_declination_refresh_due(int64_t lastUtcMs, int64_t nowUtcMs) {
-    if (lastUtcMs <= 0) {
+    if (lastUtcMs == 0) {
         return true;
     }
     if (nowUtcMs < lastUtcMs) {
@@ -325,9 +328,9 @@ void CompassTrust::activate(int64_t monoMs) {
     compassEverValid = false;
     compassInvalid = false;
     lastCompassMonoMs = 0;
-    calibrationKnown = false;
     calibrationTrusted = false;
     hasHeading = false;
+    lastOrientationDeg = 0;
     headingDeg = 0.0;
     accelEverValid = false;
     accelInvalid = false;
@@ -341,9 +344,9 @@ void CompassTrust::deactivate() {
     compassEverValid = false;
     compassInvalid = false;
     lastCompassMonoMs = 0;
-    calibrationKnown = false;
     calibrationTrusted = false;
     hasHeading = false;
+    lastOrientationDeg = 0;
     accelEverValid = false;
     accelInvalid = false;
     lastAccelMonoMs = 0;
@@ -365,15 +368,18 @@ void CompassTrust::onCompassSample(int64_t monoMs, double azimuthDeg,
         onCompassUnavailable();
         return;
     }
+    const bool wasStale =
+        !compassEverValid || monoMs - lastCompassMonoMs >= kFreshnessMs;
     compassEverValid = true;
     compassInvalid = false;
     lastCompassMonoMs = monoMs;
-    calibrationKnown = true;
     calibrationTrusted = calibrationLevel >= 0.0 && calibrationLevel <= 1.0
         && calibrationLevel >= kCalibrationThreshold;
 
     const double target = needle_rotation_from_native(azimuthDeg, pageOrientationDeg);
-    if (!hasHeading || pageOrientationDeg != lastOrientationDeg) {
+    if (!calibrationTrusted) {
+        hasHeading = false;
+    } else if (!hasHeading || wasStale || pageOrientationDeg != lastOrientationDeg) {
         headingDeg = target;
         hasHeading = true;
     } else {
@@ -386,7 +392,6 @@ void CompassTrust::onCompassSample(int64_t monoMs, double azimuthDeg,
 void CompassTrust::onCompassUnavailable() {
     compassInvalid = true;
     compassEverValid = false;
-    calibrationKnown = false;
     calibrationTrusted = false;
     hasHeading = false;
 }
@@ -411,6 +416,11 @@ void CompassTrust::onAccelerometerSample(int64_t monoMs, double x, double y, dou
         ratio = -1.0;
     }
     const double tiltDeg = std::acos(ratio) * 180.0 / kPi;
+    const bool accelStale =
+        !accelEverValid || accelInvalid || monoMs - lastAccelMonoMs >= kFreshnessMs;
+    if (accelStale) {
+        tiltStateKnown = false;
+    }
     if (!tiltStateKnown) {
         tiltAcceptable = tiltDeg < kTiltLowerDeg;
     } else if (tiltAcceptable) {
@@ -459,10 +469,8 @@ CompassTrustSnapshot CompassTrust::snapshot(int64_t monoMs) const {
         out.calibration = TrustIndicator::NotApplicable;
     } else if (out.sensor == TrustIndicator::Pending) {
         out.calibration = TrustIndicator::Pending;
-    } else if (calibrationKnown) {
-        out.calibration = calibrationTrusted ? TrustIndicator::Good : TrustIndicator::Bad;
     } else {
-        out.calibration = TrustIndicator::Pending;
+        out.calibration = calibrationTrusted ? TrustIndicator::Good : TrustIndicator::Bad;
     }
 
     const bool compassHealthy = out.sensor == TrustIndicator::Good

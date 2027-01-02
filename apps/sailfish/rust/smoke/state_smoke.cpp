@@ -513,6 +513,100 @@ int main() {
     check(!snap.needleVisible && snap.warning == CompassWarning::WeakFieldCaution,
           "caution hides needle even with healthy sensor/tilt");
 
+    // OCR review regressions: non-finite helpers/samples, exact calibration
+    // boundary, stale/untrusted smoothing rebase, stale tilt hysteresis reset,
+    // deactivate ignore, and midnight/pre-1970 declination refresh policy.
+    check(std::fabs(normalize_azimuth_deg(std::nan(""))) < 1e-9,
+          "non-finite azimuth normalizes safely to zero");
+    check(std::fabs(normalize_azimuth_deg(INFINITY)) < 1e-9,
+          "infinite azimuth normalizes safely to zero");
+
+    CompassTrust boundaries;
+    boundaries.activate(0);
+    boundaries.setDeclination(true, false);
+    boundaries.onAccelerometerSample(0, 0.0, 0.0, 9.81);
+    boundaries.onCompassSample(0, 90.0, 0.60, 0);
+    snap = boundaries.snapshot(0);
+    check(snap.calibration == TrustIndicator::Good && snap.needleVisible,
+          "calibration exactly at 0.60 is trusted");
+    boundaries.onCompassSample(10, 90.0, 0.599, 0);
+    snap = boundaries.snapshot(10);
+    check(snap.calibration == TrustIndicator::Bad && !snap.needleVisible,
+          "calibration just below 0.60 is untrusted");
+    boundaries.onCompassSample(20, 90.0, -0.1, 0);
+    snap = boundaries.snapshot(20);
+    check(snap.calibration == TrustIndicator::Bad && !snap.needleVisible,
+          "negative calibration is untrusted");
+
+    CompassTrust untrustedRebase;
+    untrustedRebase.activate(0);
+    untrustedRebase.setDeclination(true, false);
+    untrustedRebase.onAccelerometerSample(0, 0.0, 0.0, 9.81);
+    untrustedRebase.onCompassSample(0, 90.0, 0.10, 0);
+    untrustedRebase.onCompassSample(100, 180.0, 0.80, 0);
+    snap = untrustedRebase.snapshot(100);
+    check(snap.needleVisible && std::fabs(snap.needleRotationDeg - 180.0) < 1e-6,
+          "first trusted heading rebases after an untrusted sample");
+
+    CompassTrust staleRebase;
+    staleRebase.activate(0);
+    staleRebase.setDeclination(true, false);
+    staleRebase.onAccelerometerSample(0, 0.0, 0.0, 9.81);
+    staleRebase.onCompassSample(0, 90.0, 0.80, 0);
+    staleRebase.onCompassSample(2500, 180.0, 0.80, 0);
+    snap = staleRebase.snapshot(2500);
+    check(std::fabs(snap.needleRotationDeg - 180.0) < 1e-6,
+          "first heading after a stale gap rebases instead of blending");
+
+    CompassTrust staleTilt;
+    staleTilt.activate(0);
+    staleTilt.setDeclination(true, false);
+    staleTilt.onCompassSample(0, 0.0, 0.80, 0);
+    const double rad24b = 24.0 * pi / 180.0;
+    const double rad28b = 28.0 * pi / 180.0;
+    staleTilt.onAccelerometerSample(0, 9.81 * std::sin(rad24b), 0.0,
+                                    9.81 * std::cos(rad24b));
+    check(staleTilt.snapshot(0).needleVisible, "tilt below lower threshold accepted");
+    staleTilt.onCompassSample(2500, 0.0, 0.80, 0);
+    staleTilt.onAccelerometerSample(2500, 9.81 * std::sin(rad28b), 0.0,
+                                    9.81 * std::cos(rad28b));
+    snap = staleTilt.snapshot(2500);
+    check(!snap.needleVisible && snap.warning == CompassWarning::HoldFlat,
+          "tilt hysteresis resets after a stale accelerometer gap");
+
+    CompassTrust inactive;
+    inactive.activate(0);
+    inactive.deactivate();
+    inactive.onCompassSample(20, 10.0, 0.9, 0);
+    inactive.onAccelerometerSample(20, 0.0, 0.0, 9.81);
+    snap = inactive.snapshot(20);
+    check(!snap.active && !snap.needleVisible && snap.sensor == TrustIndicator::Pending,
+          "deactivated trust ignores samples until reactivation");
+    inactive.activate(30);
+    snap = inactive.snapshot(30);
+    check(snap.active && snap.sensor == TrustIndicator::Pending && !snap.needleVisible,
+          "reactivation starts fresh warm-up");
+
+    CompassTrust nonFinite;
+    nonFinite.activate(0);
+    nonFinite.setDeclination(true, false);
+    nonFinite.onCompassSample(0, std::nan(""), 0.8, 0);
+    snap = nonFinite.snapshot(0);
+    check(snap.sensor == TrustIndicator::Bad && !snap.needleVisible,
+          "non-finite compass sample marks sensor unavailable");
+    nonFinite.onCompassSample(10, 0.0, 0.8, 0);
+    nonFinite.onAccelerometerSample(10, 0.0, 0.0, std::nan(""));
+    snap = nonFinite.snapshot(10);
+    check(!snap.needleVisible && snap.warning == CompassWarning::TiltUnavailable,
+          "non-finite accelerometer sample marks tilt unavailable");
+
+    check(compass_declination_refresh_due(1782086399999LL, 1782086400000LL),
+          "UTC midnight boundary refreshes declination");
+    check(!compass_declination_refresh_due(-1000, -500),
+          "non-sentinel pre-1970 timestamps do not refresh every tick");
+    check(compass_declination_refresh_due(0, -500),
+          "zero sentinel forces initial declination refresh");
+
     std::cout << "state smoke OK\n";
     return 0;
 }

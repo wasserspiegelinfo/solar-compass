@@ -408,16 +408,15 @@ void SolarController::initialize() {
     m_liveSession = LiveSession();
     m_liveSession.setAppActive(isApplicationActive());
 
+    m_declinationCheckedUtcMs = 0;
+    refreshDeclination(true);
     emit locationChanged();
     emit savedChanged();
-    m_declinationCheckedUtcMs = 0;
     if (hasValidStoredActive) {
         m_liveSession.initialize(m_startup.appActive);
         applyLiveCurrentEpoch(QDateTime::currentMSecsSinceEpoch(), true);
-        refreshDeclination(true);
         emit liveModeChanged();
     } else {
-        refreshDeclination(true);
         emit startupLocationRequiredChanged();
     }
     publishCompassState();
@@ -504,8 +503,8 @@ bool SolarController::applyActiveLocation(const QString &name, double lat, doubl
     m_locationLon = valid.lon;
     m_locationTz = newTz;
     clearSearchState();
-    emit locationChanged();
     refreshDeclination(true);
+    emit locationChanged();
 
     if (wasLive) {
         applyLiveCurrentEpoch(QDateTime::currentMSecsSinceEpoch(), true);
@@ -981,7 +980,6 @@ void SolarController::updateCompassActiveState() {
     if (shouldRun == m_compassSensorActive) {
         return;
     }
-    m_compassSensorActive = shouldRun;
     if (shouldRun) {
         if (!m_compassWatchdogTimer) {
             m_compassWatchdogTimer = new QTimer(this);
@@ -990,11 +988,13 @@ void SolarController::updateCompassActiveState() {
                     &SolarController::onCompassWatchdogTick);
         }
         m_compassMono.start();
-        refreshDeclination(true);
         m_compassTrust.activate(m_compassMono.elapsed());
+        refreshDeclination(true);
+        m_compassSensorActive = true;
         m_compassWatchdogTimer->start();
         traceStartup(QStringLiteral("compass_sensor_start"));
     } else {
+        m_compassSensorActive = false;
         if (m_compassWatchdogTimer) {
             m_compassWatchdogTimer->stop();
         }
@@ -1043,9 +1043,11 @@ void SolarController::publishCompassState() {
     const QString calibration = indicatorString(snapshot.calibration);
     const QString warning = warningString(snapshot.warning);
     const double rotation = snapshot.needleRotationDeg;
-    if (sensor == m_compassSensorState && calibration == m_compassCalibrationState
-        && warning == m_compassWarning && snapshot.needleVisible == m_compassNeedleVisible
-        && rotation == m_compassNeedleRotationDeg) {
+    const bool stateChanged = sensor != m_compassSensorState
+        || calibration != m_compassCalibrationState || warning != m_compassWarning
+        || snapshot.needleVisible != m_compassNeedleVisible;
+    const bool rotationChanged = rotation != m_compassNeedleRotationDeg;
+    if (!stateChanged && !rotationChanged) {
         return;
     }
     m_compassSensorState = sensor;
@@ -1053,7 +1055,12 @@ void SolarController::publishCompassState() {
     m_compassWarning = warning;
     m_compassNeedleVisible = snapshot.needleVisible;
     m_compassNeedleRotationDeg = rotation;
-    emit compassStateChanged();
+    if (stateChanged) {
+        emit compassStateChanged();
+    }
+    if (rotationChanged) {
+        emit compassNeedleRotationChanged();
+    }
 }
 
 void SolarController::onCompassWatchdogTick() {

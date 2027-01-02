@@ -13,7 +13,7 @@
     </message>
     <message>
         <source>Solar Compass shows the sun&apos;s azimuth and elevation, sunrise and sunset times and bearings, and morning/evening blue and golden hour windows for a chosen place and local time. All calculations run offline and azimuths are relative to True North.</source>
-        <translation>Sonnenkompass zeigt den Azimut und die Höhe der Sonne, Sonnenauf- und -untergangszeiten und -peilungen sowie die blauen und goldenen Stunden morgens und abends für einen gewählten Ort und eine lokale Uhrzeit. Alle Berechnungen laufen offline und die Azimute beziehen sich auf Wahr Nord.</translation>
+        <translation>Sonnenkompass zeigt den Azimut und die Höhe der Sonne, Sonnenauf- und -untergangszeiten und -peilungen sowie die blauen und goldenen Stunden morgens und abends für einen gewählten Ort und eine lokale Uhrzeit. Alle Berechnungen laufen offline und die Azimute beziehen sich auf rechtweisend Nord.</translation>
     </message>
     <message>
         <source>Offline limits</source>
@@ -69,7 +69,7 @@
     </message>
     <message>
         <source>Solar position formulas and the embedded city database are a minimal vendored subset of solunatus 0.2.0 (https://github.com/FunKite/solunatus), MIT License, Copyright (c) 2025 Michael A. McLarney. The subset is patched for this project. Magnetic declination uses the public-domain NOAA NCEI World Magnetic Model 2025 (WMM2025.COF, valid 2025–2029 UTC) developed by NGA and DGC; source and validity notes are included in the packaged notices.</source>
-        <translation>Die Sonnenstandformeln und die eingebettete Städtedatenbank stammen aus einem minimalen, für dieses Projekt angepassten Auszug von solunatus 0.2.0 (https://github.com/FunKite/solunatus), MIT-Lizenz, Copyright (c) 2025 Michael A. McLarney. Die vollständigen Lizenz- und Hinweistexte sind in der App enthalten. Die magnetische Deklination nutzt das gemeinfreie NOAA-NCEI-World-Magnetic-Model-2025 (WMM2025.COF, gültig 2025–2029 UTC) von NGA und DGC; Quell- und Gültigkeitshinweise sind in den mitgelieferten Hinweisen enthalten.</translation>
+        <translation>Die Sonnenstandformeln und die eingebettete Städtedatenbank stammen aus einem minimalen, für dieses Projekt angepassten Auszug von solunatus 0.2.0 (https://github.com/FunKite/solunatus), MIT-Lizenz, Copyright (c) 2025 Michael A. McLarney. Die magnetische Deklination nutzt das gemeinfreie NOAA-NCEI-World-Magnetic-Model-2025 (WMM2025.COF, gültig 2025–2029 UTC) von NGA und DGC; Quell- und Gültigkeitshinweise sind in den mitgelieferten Hinweisen enthalten.</translation>
     </message>
     <message>
         <source>Magnetic compass</source>
@@ -77,7 +77,7 @@
     </message>
     <message>
         <source>The moving magnetic needle uses the device compass locally and remains phone-relative magnetic north. Only the fixed MN tick and declination readout use the active location&apos;s model: offline WMM2025 for the current real instant, valid 2025-01-01 through 2029-12-31 (UTC), with blackout and weak-field caution limits. Solar azimuths remain relative to True North. Physical True North alignment requires the active location to be your current location; remote or saved planning locations give estimate-only declination. Compass and tilt sensor readings are processed on-device only, are not stored or logged, and any opt-in sensor lifecycle trace omits headings, coordinates, and declination.</source>
-        <translation>Die bewegte Magnetnadel nutzt den Gerätekompass lokal und bleibt magnetisch Nord relativ zum Telefon. Nur die feste MN-Marke und die Deklinationsanzeige verwenden das Modell des aktiven Orts: offline WMM2025 für den aktuellen realen Zeitpunkt, gültig vom 01.01.2025 bis 31.12.2029 (UTC), mit Schwarzzonen- und Schwachfeldgrenzen. Sonnenazimute beziehen sich weiterhin auf Wahr Nord. Die physische Ausrichtung nach Wahr Nord erfordert, dass der aktive Ort Ihr aktueller Standort ist; entfernte oder gespeicherte Planungsorte liefern nur eine geschätzte Deklination. Kompass- und Neigungssensorwerte werden ausschließlich auf dem Gerät verarbeitet, nicht gespeichert oder protokolliert; eine optionale Sensor-Lebenszyklusdiagnose enthält keine Kurse, Koordinaten oder Deklination.</translation>
+        <translation>Die bewegte Magnetnadel nutzt den Gerätekompass lokal und bleibt magnetisch Nord relativ zum Telefon. Nur die feste MN-Marke und die Deklinationsanzeige verwenden das Modell des aktiven Orts: offline WMM2025 für den aktuellen realen Zeitpunkt, gültig vom 01.01.2025 bis 31.12.2029 (UTC), mit Blackout-Zonen- und Schwachfeld-Warngrenzen. Sonnenazimute beziehen sich weiterhin auf rechtweisend Nord. Die physische Ausrichtung nach rechtweisend Nord erfordert, dass der aktive Ort Ihr aktueller Standort ist; entfernte oder gespeicherte Planungsorte liefern nur eine geschätzte Deklination. Kompass- und Neigungssensorwerte werden ausschließlich auf dem Gerät verarbeitet, nicht gespeichert oder protokolliert; eine optionale Sensor-Lebenszyklusdiagnose enthält keine Kurse, Koordinaten oder Deklination.</translation>
     </message>
 </context>
 <context>
@@ -219,7 +219,7 @@
     </message>
     <message>
         <source>Azimuths relative to True North • Offline calculations</source>
-        <translation>Azimut relativ zu Wahr Nord • Offline-Berechnungen</translation>
+        <translation>Azimut relativ zu rechtweisend Nord • Offline-Berechnungen</translation>
     </message>
     <message>
         <source>Compass sensor ready</source>
@@ -263,7 +263,7 @@
     </message>
     <message>
         <source>Uses the active location. Physical True North alignment requires the active location to be your current location.</source>
-        <translation>Verwendet den aktiven Ort. Die physische Ausrichtung nach Wahr Nord erfordert, dass der aktive Ort Ihr aktueller Standort ist.</translation>
+        <translation>Verwendet den aktiven Ort. Die physische Ausrichtung nach rechtweisend Nord erfordert, dass der aktive Ort Ihr aktueller Standort ist.</translation>
     </message>
     <message>
         <source>Hold phone flat</source>

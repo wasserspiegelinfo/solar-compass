@@ -192,7 +192,6 @@ private:
     bool compassEverValid = false;
     bool compassInvalid = false;
     int64_t lastCompassMonoMs = 0;
-    bool calibrationKnown = false;
     bool calibrationTrusted = false;
     bool hasHeading = false;
     int lastOrientationDeg = 0;
